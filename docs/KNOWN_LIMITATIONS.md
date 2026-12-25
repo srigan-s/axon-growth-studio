@@ -27,4 +27,4 @@
 
 ## The reference video
 
-The Beacon Health demo was studied from low-resolution preview frames. It has no captions and the audio wasn't heard, so narrated details may be missing.
+The Beacon Health demo was studied from low-resolution preview frames. Its automatic captions were read later; the audio itself wasn't heard, so small details may be missing.
