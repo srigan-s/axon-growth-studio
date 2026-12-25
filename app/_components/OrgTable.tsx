@@ -2,11 +2,11 @@
 
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { Download, Search } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { Download, Search, SlidersHorizontal } from "lucide-react";
+import { type ReactNode, useMemo, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { human, STAGES } from "../../domain/stages";
-import { MODALITIES, ORG_TYPES, THERAPEUTIC_AREAS, WORKFLOWS } from "../../domain/taxonomy";
+import { ORG_TYPES, THERAPEUTIC_AREAS, WORKFLOWS } from "../../domain/taxonomy";
 import { download, toCsv } from "../_lib/csv";
 import { formatInt } from "../_lib/format";
 import {
@@ -37,7 +37,7 @@ const SORTS = [
   { value: "updated", label: "Recently updated" },
 ];
 
-export function exportOrgs(rows: OrgRow[], name: string) {
+function exportOrgs(rows: OrgRow[], name: string) {
   download(
     name,
     toCsv(
@@ -108,17 +108,18 @@ export function OrgTable({
   const { run, feedback } = useTask();
   const { get, set } = useUrlState();
   const filter = (patch: Record<string, string | null>) => set({ page: null, ...patch });
-  const [q, type, focus, area, modality, country, disposition, stage, sort] = [
+  const [q, type, focus, area, country, disposition, stage, sort] = [
     "q",
     "type",
     "focus",
     "area",
-    "modality",
     "country",
     "rel",
     "stage",
     "sort",
-  ].map(get) as [string, string, string, string, string, string, string, string, string];
+  ].map(get) as [string, string, string, string, string, string, string, string];
+  const extra = [focus, area, country, disposition, stage].filter(Boolean).length;
+  const [more, setMore] = useState(extra > 0);
   const countries = useMemo(
     () =>
       [...new Set(rows.flatMap((o) => o.country ?? []))]
@@ -153,21 +154,18 @@ export function OrgTable({
           (!type || o.orgType === type) &&
           (!focus || o.focus.includes(focus)) &&
           (!area || o.therapeuticAreas.includes(area)) &&
-          (!modality || o.modalities.includes(modality)) &&
           (!country || o.country === country) &&
           (!disposition || o.disposition === disposition) &&
           (!stage || o.stage === stage) &&
           words.every((w) => hay(o).includes(w)),
       )
       .sort((a, b) => (by[sort] ?? by[""])?.(a, b) || a.name.localeCompare(b.name));
-  }, [rows, q, type, focus, area, modality, country, disposition, stage, sort]);
+  }, [rows, q, type, focus, area, country, disposition, stage, sort]);
 
   if (!rows.length) return <>{empty}</>;
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
   const page = Math.min(pages, Math.max(1, Number(get("page")) || 1));
-  const filtered = Boolean(
-    q || type || focus || area || modality || country || disposition || stage,
-  );
+  const filtered = Boolean(q || type || focus || area || country || disposition || stage);
   return (
     <>
       {feedback}
@@ -191,51 +189,60 @@ export function OrgTable({
           onChange={(v) => filter({ type: v })}
           options={Object.entries(ORG_TYPES).map(([value, l]) => ({ value, label: l }))}
         />
-        <Select
-          name="Research focus"
-          all="Any focus"
-          value={focus}
-          onChange={(v) => filter({ focus: v })}
-          options={opts(WORKFLOWS)}
-        />
-        <Select
-          name="Therapeutic area"
-          all="Any area"
-          value={area}
-          onChange={(v) => filter({ area: v })}
-          options={opts(THERAPEUTIC_AREAS)}
-        />
-        <Select
-          name="Modality"
-          all="Any modality"
-          value={modality}
-          onChange={(v) => filter({ modality: v })}
-          options={opts(MODALITIES)}
-        />
-        <Select
-          name="Country"
-          all="Any country"
-          value={country}
-          onChange={(v) => filter({ country: v })}
-          options={countries}
-        />
-        <Select
-          name="Relationship"
-          all="Any"
-          value={disposition}
-          onChange={(v) => filter({ rel: v })}
-          options={["prospect", "potential_competitor", "existing_association", "out_of_scope"].map(
-            (v) => ({ value: v, label: human(v) }),
-          )}
-        />
-        <Select
-          name="Stage"
-          all="Any stage"
-          value={stage}
-          onChange={(v) => filter({ stage: v })}
-          options={STAGES.map((v) => ({ value: v, label: human(v) }))}
-        />
         <Select name="Sort by" value={sort} onChange={(v) => filter({ sort: v })} options={SORTS} />
+        <button
+          type="button"
+          className="btn"
+          aria-expanded={more}
+          onClick={() => setMore((x) => !x)}
+        >
+          <SlidersHorizontal size={14} aria-hidden /> More filters
+          {extra ? <span className="seg-count num">{extra}</span> : null}
+        </button>
+        {more ? (
+          <div className="more-filters">
+            <Select
+              name="Research focus"
+              all="Any focus"
+              value={focus}
+              onChange={(v) => filter({ focus: v })}
+              options={opts(WORKFLOWS)}
+            />
+            <Select
+              name="Therapeutic area"
+              all="Any area"
+              value={area}
+              onChange={(v) => filter({ area: v })}
+              options={opts(THERAPEUTIC_AREAS)}
+            />
+            <Select
+              name="Country"
+              all="Any country"
+              value={country}
+              onChange={(v) => filter({ country: v })}
+              options={countries}
+            />
+            <Select
+              name="Relationship"
+              all="Any"
+              value={disposition}
+              onChange={(v) => filter({ rel: v })}
+              options={[
+                "prospect",
+                "potential_competitor",
+                "existing_association",
+                "out_of_scope",
+              ].map((v) => ({ value: v, label: human(v) }))}
+            />
+            <Select
+              name="Stage"
+              all="Any stage"
+              value={stage}
+              onChange={(v) => filter({ stage: v })}
+              options={STAGES.map((v) => ({ value: v, label: human(v) }))}
+            />
+          </div>
+        ) : null}
       </search>
       <div className="result-bar">
         <span role="status">
@@ -251,7 +258,6 @@ export function OrgTable({
                 type: null,
                 focus: null,
                 area: null,
-                modality: null,
                 country: null,
                 rel: null,
                 stage: null,
@@ -280,10 +286,8 @@ export function OrgTable({
                 </th>
                 <th>Organization</th>
                 <th>Research focus</th>
-                <th>Tools named</th>
-                <th>Relevant papers</th>
-                <th>Observed fit</th>
-                <th>Status</th>
+                <th>Fit</th>
+                <th>Stage</th>
               </tr>
             </thead>
             <tbody>
@@ -311,26 +315,16 @@ export function OrgTable({
                     <DispositionBadge value={o.disposition} />
                   </td>
                   <td>
-                    <Chips keys={o.focus} max={3} />
-                  </td>
-                  <td>
-                    <Chips keys={o.tools} max={2} />
-                  </td>
-                  <td className="num">
-                    {o.topicWorks === null ? "Unknown" : formatInt(o.topicWorks)}
+                    <Chips keys={o.focus} max={2} />
                   </td>
                   <td>
                     <Fit fit={o.observedFit} coverage={o.coverage} />
                   </td>
                   <td>
-                    {o.researchStatus === "none" ? (
-                      <span className="sub">{human(o.stage)}</span>
-                    ) : (
-                      <>
-                        <StatusBadge status={o.researchStatus} />
-                        <span className="sub">{human(o.stage)}</span>
-                      </>
-                    )}
+                    {human(o.stage)}
+                    {o.researchStatus === "running" || o.researchStatus === "failed" ? (
+                      <StatusBadge status={o.researchStatus} />
+                    ) : null}
                   </td>
                 </tr>
               ))}

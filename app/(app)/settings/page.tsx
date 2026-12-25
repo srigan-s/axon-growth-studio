@@ -6,6 +6,7 @@ import { api } from "../../../convex/_generated/api";
 import { ROLES } from "../../../domain/authz";
 import { CATALOG_VERSION } from "../../../domain/capabilities";
 import { human } from "../../../domain/stages";
+import { Evaluation } from "../../_components/Evaluation";
 import { PageHeader, Section } from "../../_components/kit";
 import { DOC_LABEL } from "../../_components/Opportunity";
 import {
@@ -19,12 +20,14 @@ import {
 } from "../../_components/studio";
 import { Badge, EmptyState, Notice } from "../../_components/ui";
 import { useWorkspace } from "../../_components/Workspace";
-import { formatInt, formatUsd } from "../../_lib/format";
+import { formatInt, formatTimestamp, formatUsd } from "../../_lib/format";
 
 const VIEWS = [
   { value: "catalog", label: "Axon capabilities" },
-  { value: "data", label: "Data and duplicates" },
+  { value: "data", label: "Data" },
   { value: "budget", label: "AI budget" },
+  { value: "accuracy", label: "Accuracy" },
+  { value: "log", label: "Activity log" },
   { value: "members", label: "Members" },
 ] as const;
 
@@ -44,7 +47,7 @@ function Catalog() {
       <h2 className="sr-only">Capability catalog</h2>
       <ul className="catalog">
         {rows.map((c) => (
-          <li key={c._id} className="panel">
+          <li key={c._id}>
             <header>
               <h3>{c.name}</h3>
               <Badge tone={c.verificationStatus === "documented" ? "success" : "warning"}>
@@ -82,8 +85,8 @@ function Catalog() {
                   <dd>{[c.limitations].flat().join(" ")}</dd>
                 </div>
               </dl>
+              <External href={c.documentationUrl}>Public source</External>
             </details>
-            <External href={c.documentationUrl}>Public source</External>
           </li>
         ))}
       </ul>
@@ -121,7 +124,7 @@ function Data() {
               run(
                 "load",
                 () => load({ workspaceId }),
-                "Snapshot load started. See Discovery for progress.",
+                "Snapshot load started. See Discover for progress.",
               )
             }
           >
@@ -137,7 +140,7 @@ function Data() {
               void run(
                 "reg",
                 () => registry({ workspaceId, type: type as "company", limit }),
-                "Search started. See Discovery for progress.",
+                "Search started. See Discover for progress.",
               );
             }}
           >
@@ -437,6 +440,47 @@ function Members() {
   );
 }
 
+function Log() {
+  const { workspaceId } = useWorkspace();
+  const rows = useQuery(api.dashboard.activity, { workspaceId });
+  if (!rows) return <Loading what="activity log" />;
+  if (!rows.length)
+    return (
+      <EmptyState title="Nothing recorded yet">
+        Changes, approvals and runs are listed here.
+      </EmptyState>
+    );
+  return (
+    <>
+      <h2 className="sr-only">Activity log</h2>
+      <div className="tbl-wrap">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>What</th>
+              <th>On</th>
+              <th>Details</th>
+              <th>Who</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r._id}>
+                <td className="nowrap">{formatTimestamp(r.at)}</td>
+                <td>{human(r.action.replace(/[._]/g, " "))}</td>
+                <td>{r.target}</td>
+                <td>{r.details}</td>
+                <td>{r.actor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
 export default function SettingsPage() {
   const { isAdmin } = useWorkspace();
   const { get, set } = useUrlState();
@@ -445,7 +489,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        sub="What the app knows about Axon, where its data comes from, and what it may spend."
+        sub="What the app knows about Axon, where its data comes from, and what it did."
       />
       <Segments
         label="Settings section"
@@ -460,6 +504,10 @@ export default function SettingsPage() {
           <Data />
         ) : view === "budget" ? (
           <Budget />
+        ) : view === "accuracy" ? (
+          <Evaluation />
+        ) : view === "log" ? (
+          <Log />
         ) : isAdmin ? (
           <Members />
         ) : (

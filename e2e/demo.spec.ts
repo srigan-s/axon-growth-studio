@@ -45,7 +45,8 @@ test("loads the public snapshot", async () => {
   await page.goto("/discovery");
   await button("Load public snapshot").click();
   await expect(button("Discover next batch")).toBeVisible({ timeout: 30_000 });
-  await expect(main().getByText("190 of 190", { exact: true })).toBeVisible({ timeout: 60_000 });
+  await page.goto("/organizations");
+  await expect(main().getByText("190 of 190 organizations")).toBeVisible({ timeout: 60_000 });
 });
 
 test("searches, filters, pages and exports the directory", async () => {
@@ -66,7 +67,7 @@ test("searches, filters, pages and exports the directory", async () => {
 });
 
 test("adds a strategy, previews it and saves it", async () => {
-  await page.goto("/strategies");
+  await page.goto("/discovery");
   await button("New strategy").click();
   await page
     .getByRole("dialog")
@@ -81,33 +82,36 @@ test("adds a strategy, previews it and saves it", async () => {
 
 test("discovers a batch and shortlists from it", async () => {
   await page.goto("/discovery");
-  const strategy = main().getByRole("combobox", { name: "Strategy" });
-  const option = strategy.locator("option", { hasText: "Computational chemistry biotech" });
-  await strategy.selectOption((await option.getAttribute("value")) as string);
+  await button(/^Computational chemistry biotech/).click();
   await button("Discover next batch").click();
   const rows = main().locator(".org-tbl tbody tr");
   await expect(rows).toHaveCount(10, { timeout: 30_000 });
   org = (await rows.first().locator(".org-link").innerText()).trim();
   await button(`Add ${org} to shortlist`).click();
   await expect(button(`Remove ${org} from shortlist`)).toBeVisible();
-  await page.goto("/shortlist");
+  await page.goto("/organizations?view=shortlist");
   await expect(main().getByText(org).first()).toBeVisible();
 });
 
 test("explains the score and shows its evidence", async () => {
-  await page.goto("/shortlist");
+  await page.goto("/organizations?view=shortlist");
   await main().getByRole("link", { name: org, exact: true }).first().click();
   await page.waitForURL(/\/organizations\//);
   orgUrl = page.url().split("?")[0] as string;
-  await tab("qualification");
+  await tab("fit");
   for (const d of ["Scientific alignment", "Workflow compatibility", "Commercial timing"])
     await expect(main().getByText(d).first()).toBeVisible();
   await tab("evidence");
-  await expect(main().locator('a[href^="https://"]').first()).toBeVisible();
+  await expect(
+    main()
+      .getByRole("link", { name: /Open source/ })
+      .first(),
+  ).toBeVisible();
+  await expect(main().locator("blockquote").first()).toBeVisible();
 });
 
 test("refuses an unearned stage and says why", async () => {
-  await tab("overview");
+  await tab("fit");
   await main()
     .getByRole("combobox", { name: "Stage" })
     .selectOption({ label: "Outreach approved" });
@@ -132,7 +136,7 @@ test("runs all seven agents offline and records each one", async () => {
 });
 
 test("shows an opportunity with evidence, hypothesis and unknowns, then records a view", async () => {
-  await tab("opportunities");
+  await tab("match");
   for (const h of ["Observed in public sources", "Hypothesis", "Not known"])
     await expect(main().getByRole("heading", { name: h }).first()).toBeVisible();
   await button("Worth pursuing").first().click();
@@ -144,7 +148,7 @@ test("shows an opportunity with evidence, hypothesis and unknowns, then records 
 });
 
 test("contacts are sourced or openly absent, never guessed", async () => {
-  await tab("contacts");
+  await tab("outreach");
   await expect(
     main()
       .getByText(/No contacts found|does not find or guess email/)
@@ -153,7 +157,7 @@ test("contacts are sourced or openly absent, never guessed", async () => {
 });
 
 test("edits and exports the pilot proposal", async () => {
-  await tab("proposal");
+  await tab("pilot");
   await expect(main().locator(".brief-doc section")).toHaveCount(18);
   await button("Edit Organization overview").click();
   await main().getByRole("textbox", { name: "Organization overview" }).fill("Edited in the test.");
@@ -192,28 +196,27 @@ test("approval covers exact wording, and an edit reopens review", async () => {
 });
 
 test("tracks owner, next step and stage", async () => {
-  await tab("overview");
+  await tab("fit");
   await main().getByLabel("Owner", { exact: true }).fill("Test owner");
   await main().getByLabel("Next action").fill("Prepare questions");
   await main().getByRole("combobox", { name: "Stage" }).selectOption({ label: "Qualified" });
   await button("Save").click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
-  await page.goto("/pipeline");
+  await page.goto("/organizations?view=pipeline");
   await expect(main().getByRole("combobox", { name: `Stage of ${org}` })).toHaveValue("qualified");
-  await button("Table").click();
   await expect(main().getByText("Test owner").first()).toBeVisible();
 });
 
-test("shows cost, runs, evaluation and the audit trail", async () => {
-  await page.goto("/activity");
+test("shows cost, accuracy and the audit trail", async () => {
+  await page.goto("/settings?tab=budget");
   await expect(main().getByText("$0.00").first()).toBeVisible();
-  await button("Evaluation").click();
+  await button("Accuracy").click();
   await expect(
     main()
       .getByText(/precision/i)
       .first(),
   ).toBeVisible();
-  await button("Audit log").click();
+  await button("Activity log").click();
   await expect(
     main()
       .getByText(/approved/i)
@@ -235,15 +238,15 @@ test("saves the AI budget", async () => {
 
 test("every page passes axe and fits a phone", async () => {
   test.setTimeout(180_000);
-  const top = ["overview", "organizations", "strategies", "discovery", "shortlist", "research"];
-  const rest = ["opportunities", "outreach", "pipeline", "activity", "settings"];
-  const tabs =
-    "overview evidence qualification workflows opportunities contacts proposal outreach activity";
+  const pages = "overview discovery organizations research outreach settings".split(" ");
+  const tabs = "fit evidence match pilot outreach history".split(" ");
   const urls = [
     "/",
-    ...[...top, ...rest].map((p) => `/${p}`),
-    "/activity?view=evaluation",
-    ...tabs.split(" ").map((t) => `${orgUrl}?tab=${t}`),
+    ...pages.map((p) => `/${p}`),
+    "/organizations?view=shortlist",
+    "/organizations?view=pipeline",
+    ...["data", "budget", "accuracy", "log", "members"].map((t) => `/settings?tab=${t}`),
+    ...tabs.map((t) => `${orgUrl}?tab=${t}`),
   ];
   const failures: string[] = [];
   for (const url of urls) {
@@ -263,6 +266,13 @@ test("every page passes axe and fits a phone", async () => {
     if (over > 0) failures.push(`${url} overflows a phone by ${over}px`);
   }
   expect(failures).toEqual([]);
+});
+
+test("old links still land on the right page", async () => {
+  await page.goto("/shortlist");
+  await expect(page).toHaveURL(/\/organizations\?view=shortlist/);
+  await tab("proposal");
+  await expect(main().locator(".brief-doc")).toBeVisible();
 });
 
 test("no page logged an error", () => {

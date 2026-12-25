@@ -15,7 +15,7 @@ const workflow = [
 const navigation = [
   [LayoutGrid, "Overview"],
   [Building2, "Organizations"],
-  [Search, "Discovery"],
+  [Search, "Discover"],
   [FileText, "Research"],
   [Inbox, "Outreach"],
 ] as const;
@@ -167,8 +167,7 @@ export default async function HomePage() {
         </section>
       </main>
       <footer className={styles.footer}>
-        <p>Built on the Growth Studio design by Praveena Chenthooran</p>
-        <p>Independent demonstration · Not affiliated with Mirror Physics or Beacon Health</p>
+        <p>Independent demonstration · Not affiliated with Mirror Physics</p>
       </footer>
     </div>
   );

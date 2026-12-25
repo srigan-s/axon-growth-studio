@@ -5,15 +5,12 @@ import type { FunctionReturnType } from "convex/server";
 import { RotateCcw, Square } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import { human } from "../../domain/stages";
-import { formatDuration, formatInt, formatTimestamp, formatUsd } from "../_lib/format";
+import { formatTimestamp } from "../_lib/format";
 import { StatusBadge, useTask } from "./studio";
 import { Notice } from "./ui";
 import { useWorkspace } from "./Workspace";
 
 export type RunData = NonNullable<FunctionReturnType<typeof api.research.forOrg>>;
-
-const span = (a: number | null, b: number | null) =>
-  a === null ? "Not started" : formatDuration((b ?? Date.now()) - a);
 
 function change(name: string, before: number | null, after: number | null, unit = "") {
   if (after === null) return null;
@@ -21,7 +18,7 @@ function change(name: string, before: number | null, after: number | null, unit 
   return `${name} ${f(before)} → ${f(after)}`;
 }
 
-/** One research run: what each agent did, step by step, with its real counts and cost. */
+/** One research run: what each agent did, step by step, with its real counts. */
 export function RunView({ run }: { run: RunData }) {
   const { workspaceId } = useWorkspace();
   const cancel = useMutation(api.research.cancel);
@@ -42,8 +39,6 @@ export function RunView({ run }: { run: RunData }) {
         <span className="num" role="status">
           {done} of {run.agents.length} agents finished
         </span>
-        <span className="muted">{span(run.startedAt, run.finishedAt)}</span>
-        <span className="muted">{formatUsd(run.costMicros)} AI cost</span>
         <span className="muted">
           {run.mode === "model" ? "Claude with source checks" : "Rules only, no AI model"}
         </span>
@@ -94,9 +89,6 @@ export function RunView({ run }: { run: RunData }) {
                 <span className="agent-name">{human(a.agent)}</span>
                 <StatusBadge status={a.status} />
                 <span className="agent-result">{a.error ?? a.result ?? ""}</span>
-                <span className="muted num">
-                  {a.startedAt === null ? "" : span(a.startedAt, a.finishedAt)}
-                </span>
               </summary>
               <div className="agent-body">
                 {a.steps.length ? (
@@ -129,22 +121,6 @@ export function RunView({ run }: { run: RunData }) {
                   <div>
                     <dt>Claims rejected</dt>
                     <dd className="num">{a.claimsRejected}</dd>
-                  </div>
-                  <div>
-                    <dt>Model</dt>
-                    <dd>{a.model ?? "None"}</dd>
-                  </div>
-                  <div>
-                    <dt>Tokens</dt>
-                    <dd className="num">{formatInt(a.inputTokens + a.outputTokens)}</dd>
-                  </div>
-                  <div>
-                    <dt>Cost</dt>
-                    <dd className="num">{formatUsd(a.costMicros)}</dd>
-                  </div>
-                  <div>
-                    <dt>Attempts</dt>
-                    <dd className="num">{a.attempts}</dd>
                   </div>
                 </dl>
               </div>

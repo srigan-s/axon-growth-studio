@@ -121,7 +121,6 @@
 .fact-list,
 .sources,
 .evidence,
-.bars,
 .choices,
 .catalog,
 .agents,
@@ -159,16 +158,6 @@
   margin: 4px 0 0;
   color: var(--muted);
   max-width: 78ch;
-}
-.bars li {
-  display: grid;
-  grid-template-columns: minmax(0, 150px) 1fr 34px;
-  align-items: center;
-  gap: var(--s3);
-  padding: 6px 0;
-}
-.bars .num {
-  text-align: right;
 }
 .list-btn {
   display: block;
@@ -418,12 +407,6 @@ input[type="checkbox"] {
 }
 
 /* Strategies and catalog */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
-  gap: var(--s4);
-  margin: var(--s4) 0;
-}
 .strategy {
   display: flex;
   flex-direction: column;
@@ -435,13 +418,12 @@ input[type="checkbox"] {
 .strategy .row {
   margin-top: auto;
 }
-.big-stat strong {
-  font-size: 24px;
-  font-weight: 600;
+.catalog > li {
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--border);
 }
-.catalog {
-  display: grid;
-  gap: var(--s3);
+.catalog p {
+  margin: 4px 0;
 }
 
 /* Two-pane research view */
@@ -471,7 +453,7 @@ input[type="checkbox"] {
 }
 .agents summary {
   display: grid;
-  grid-template-columns: 104px 130px minmax(0, 1fr) auto;
+  grid-template-columns: 104px 130px minmax(0, 1fr);
   align-items: center;
   gap: var(--s3);
   padding: var(--s3) 0;
@@ -511,14 +493,24 @@ input[type="checkbox"] {
 
 /* Evidence and opportunities */
 .sources > li {
-  padding: var(--s4) 0;
+  padding: var(--s3) 0;
   border-bottom: 1px solid var(--border);
 }
 .sources h3 {
   margin: 0;
   font-size: var(--text-component);
 }
-.sources header .sub {
+.sources > li > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  cursor: pointer;
+}
+.sources > li > details > summary .sub {
+  flex: none;
+}
+.sources details > p.sub {
   margin: 4px 0 var(--s3);
 }
 .evidence li + li {
@@ -578,10 +570,6 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
   gap: var(--s4);
-}
-.draft-wrap > .sub {
-  display: inline-block;
-  margin-bottom: 6px;
 }
 .letter {
   padding: var(--s5);
@@ -680,47 +668,6 @@ input[type="checkbox"] {
   overflow-x: auto;
   align-items: flex-start;
 }
-.lane {
-  flex: 0 0 236px;
-  min-height: 180px;
-  padding: var(--s3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.lane-over {
-  border-color: var(--accent);
-}
-.lane h2 {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 var(--s3);
-  font-size: var(--text-body);
-}
-.lane h2 .num {
-  color: var(--muted);
-}
-.lane ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--s2);
-}
-.deal {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: var(--s3);
-  background: var(--elevated);
-  border-radius: var(--radius-sm);
-  cursor: grab;
-}
-.deal p {
-  margin: 0;
-  font-size: var(--text-meta);
-}
-.deal select,
 .tbl select {
   min-height: 32px;
   width: 100%;
@@ -815,15 +762,12 @@ input[type="checkbox"] {
 .list-btn .row {
   flex-wrap: nowrap;
 }
-.opp header h3 {
-  color: var(--text);
-}
 
 .tbl tbody th[scope="row"] {
   vertical-align: middle;
 }
 
-/* Eight workspace tabs do not fit beside the sidebar on a small laptop. */
+/* The workspace tabs do not fit beside the sidebar on a small laptop. */
 @media (max-width: 1400px) {
   .tabs ul {
     overflow-x: auto;
@@ -843,9 +787,6 @@ input[type="checkbox"] {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-  }
-  .nav-group {
-    flex-wrap: nowrap;
   }
   .nav a {
     white-space: nowrap;
@@ -876,4 +817,162 @@ input[type="checkbox"] {
 
 .ph-actions .seg {
   margin: 0;
+}
+
+/* Strategy picker on Discover */
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--s3);
+  margin: 0 0 var(--s5);
+  padding: 0;
+  list-style: none;
+}
+.picker button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s2);
+  width: 100%;
+  height: 100%;
+  padding: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.picker button:hover {
+  border-color: var(--accent);
+}
+.picker button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.picker span {
+  color: var(--muted);
+  font-size: var(--text-meta);
+}
+.lead {
+  max-width: 72ch;
+  margin: 0 0 var(--s4);
+}
+.view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.more-filters {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+.form-more {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
+}
+.form-more > summary {
+  color: var(--text);
+  font-weight: 550;
+}
+.form-more[open] > * + * {
+  margin-top: var(--s4);
+}
+.tbl td.end {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Cards that open in place: opportunities and drafts */
+.opp > details > summary,
+.draft > details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  cursor: pointer;
+}
+.opp > details > summary h3,
+.draft > details > summary h3 {
+  margin: 0;
+}
+.opp > details[open] > summary,
+.draft > details[open] > summary {
+  margin-bottom: var(--s4);
+}
+.draft > details > summary .sub {
+  flex: 1 1 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.draft > details[open] > summary .sub {
+  display: none;
+}
+.kpi-label a {
+  color: inherit;
+  text-decoration: none;
+}
+.kpi-label a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.kpi:has(a) {
+  position: relative;
+}
+.kpi:has(a):hover .kpi-label {
+  color: var(--accent);
+}
+.opp.panel,
+.draft.panel {
+  padding: var(--s4) var(--s5);
+}
+.opp > details > summary h3,
+.draft > details > summary h3 {
+  font-size: var(--text-component);
+}
+.draft-foot a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.sources > li > details > summary::before,
+.opp > details > summary::before,
+.draft > details > summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.sources > li > details[open] > summary::before,
+.opp > details[open] > summary::before,
+.draft > details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.sources > li > details > summary h3 {
+  flex: 1;
+}
+.catalog header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+.catalog h3 {
+  margin: 0;
+  font-size: var(--text-component);
+}
+@media (max-width: 600px) {
+  .tbl th,
+  .tbl td {
+    padding-inline: 6px;
+  }
 }

@@ -17,9 +17,11 @@ export const DOC_LABEL: Record<string, string> = {
 
 export function Opportunity({
   o,
+  first,
   sourceUrl,
 }: {
   o: Opp;
+  first: boolean;
   sourceUrl: (key: string) => { url: string; title: string } | null;
 }) {
   const { workspaceId } = useWorkspace();
@@ -28,93 +30,99 @@ export function Opportunity({
   const cap = CAPABILITIES.find((c) => c.key === o.capabilityKey);
   const set = (value: "hypothesis" | "accepted" | "dismissed") =>
     run(value, () => review({ workspaceId, opportunityId: o._id, review: value }));
+  const quote = (x: Opp["observed"][number]) => {
+    const s = sourceUrl(x.sourceKey);
+    return (
+      <li key={x.ref}>
+        <blockquote>{x.excerpt}</blockquote>
+        {s ? <External href={s.url}>{s.title}</External> : x.statement}
+      </li>
+    );
+  };
   return (
     <article className="panel opp">
-      <header>
-        <h3>{o.title}</h3>
-        <StatusBadge status={o.review} />
-        <span className="opp-score num" title="Match score">
-          {Math.round(o.score)}
-          <span className="sub"> match</span>
-        </span>
-      </header>
-      {feedback}
-      <div className="opp-map">
-        <section>
-          <h4>Observed in public sources</h4>
-          <ul className="evidence">
-            {o.observed.map((x) => {
-              const s = sourceUrl(x.sourceKey);
-              return (
-                <li key={x.ref}>
-                  <p>{x.statement}</p>
-                  <blockquote>{x.excerpt}</blockquote>
-                  {s ? <External href={s.url}>{s.title}</External> : null}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-        <section>
-          <h4>Hypothesis</h4>
-          <p>{o.problem}</p>
-          <h4>Proposed Axon integration</h4>
-          <p>{o.integration}</p>
-          <p className="row">
-            <Badge tone={o.documentation === "documented" ? "success" : "warning"}>
-              {DOC_LABEL[o.documentation] ?? o.documentation}
-            </Badge>
-            {cap ? <External href={cap.documentationUrl}>Capability source</External> : null}
-          </p>
-          <p className="muted small">{o.plausibility}</p>
-        </section>
-        <section>
-          <h4>Not known</h4>
-          <ul>
-            {o.unknowns.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-          <h4>Ask in discovery</h4>
-          <ul>
-            {o.validate.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      <div className="row">
-        {o.review !== "accepted" ? (
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={busy !== null}
-            onClick={() => set("accepted")}
-          >
-            Worth pursuing
-          </button>
-        ) : null}
-        {o.review !== "dismissed" ? (
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={busy !== null}
-            onClick={() => set("dismissed")}
-          >
-            Dismiss
-          </button>
-        ) : null}
-        {o.review !== "hypothesis" ? (
-          <button
-            type="button"
-            className="btn btn-sm btn-ghost"
-            disabled={busy !== null}
-            onClick={() => set("hypothesis")}
-          >
-            Reset
-          </button>
-        ) : null}
-      </div>
+      <details open={first}>
+        <summary>
+          <h3>{o.title}</h3>
+          <StatusBadge status={o.review} />
+          <span className="opp-score num" title="Match score">
+            {Math.round(o.score)}
+            <span className="sub"> match</span>
+          </span>
+        </summary>
+        {feedback}
+        <div className="opp-map">
+          <section>
+            <h4>Observed in public sources</h4>
+            <ul className="evidence">{o.observed.slice(0, 2).map(quote)}</ul>
+            {o.observed.length > 2 ? (
+              <details className="more">
+                <summary>{o.observed.length - 2} more from public sources</summary>
+                <ul className="evidence">{o.observed.slice(2).map(quote)}</ul>
+              </details>
+            ) : null}
+          </section>
+          <section>
+            <h4>Hypothesis</h4>
+            <p>{o.problem}</p>
+            <h4>Proposed Axon integration</h4>
+            <p>{o.integration}</p>
+            <p className="row">
+              <Badge tone={o.documentation === "documented" ? "success" : "warning"}>
+                {DOC_LABEL[o.documentation] ?? o.documentation}
+              </Badge>
+              {cap ? <External href={cap.documentationUrl}>Capability source</External> : null}
+            </p>
+            <p className="muted small">{o.plausibility}</p>
+          </section>
+          <section>
+            <h4>Not known</h4>
+            <ul>
+              {o.unknowns.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <h4>Ask in discovery</h4>
+            <ul>
+              {o.validate.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <div className="row">
+          {o.review !== "accepted" ? (
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={busy !== null}
+              onClick={() => set("accepted")}
+            >
+              Worth pursuing
+            </button>
+          ) : null}
+          {o.review !== "dismissed" ? (
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={busy !== null}
+              onClick={() => set("dismissed")}
+            >
+              Dismiss
+            </button>
+          ) : null}
+          {o.review !== "hypothesis" ? (
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              disabled={busy !== null}
+              onClick={() => set("hypothesis")}
+            >
+              Reset
+            </button>
+          ) : null}
+        </div>
+      </details>
     </article>
   );
 }

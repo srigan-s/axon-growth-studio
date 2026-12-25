@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   devIndicators: false,
+  // Pages that were merged into others. Old links keep working.
+  redirects: async () =>
+    Object.entries({
+      "/strategies": "/discovery",
+      "/shortlist": "/organizations?view=shortlist",
+      "/pipeline": "/organizations?view=pipeline",
+      "/opportunities": "/organizations",
+      "/activity": "/settings?tab=log",
+    }).map(([source, destination]) => ({ source, destination, permanent: false })),
 };
 
 export default nextConfig;

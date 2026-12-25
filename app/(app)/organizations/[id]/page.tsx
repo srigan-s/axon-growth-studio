@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { CircleHelp, FlaskConical } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -36,16 +36,23 @@ import { formatDate, formatTimestamp } from "../../../_lib/format";
 type Data = FunctionReturnType<typeof api.organizations.get>;
 type Claim = Data["claims"][number];
 const TABS = [
-  ["overview", "Overview"],
+  ["fit", "Fit"],
   ["evidence", "Evidence"],
-  ["qualification", "Qualification"],
-  ["workflows", "Scientific workflows"],
-  ["opportunities", "Axon opportunities"],
-  ["contacts", "Contacts"],
-  ["proposal", "Pilot proposal"],
+  ["match", "Axon match"],
+  ["pilot", "Pilot"],
   ["outreach", "Outreach"],
-  ["activity", "Activity"],
+  ["history", "History"],
 ] as const;
+/** Earlier tab names, so saved links still open the right place. */
+const RENAMED: Record<string, (typeof TABS)[number][0]> = {
+  overview: "fit",
+  qualification: "fit",
+  workflows: "match",
+  opportunities: "match",
+  proposal: "pilot",
+  contacts: "outreach",
+  activity: "history",
+};
 const day = (n: number | null | undefined) =>
   n ? formatDate(new Date(n).toISOString().slice(0, 10)) : "Never";
 
@@ -62,129 +69,6 @@ function useStartResearch(d: Data) {
         "Research started",
       ),
   };
-}
-
-function Overview({ d }: { d: Data }) {
-  const o = d.org;
-  const a = d.assessment;
-  const strong = a
-    ? [...a.dimensions]
-        .filter((x) => x.score !== null)
-        .sort((x, y) => (y.score ?? 0) - (x.score ?? 0))
-        .slice(0, 3)
-    : [];
-  const gaps = a ? [...new Set(a.dimensions.flatMap((x) => x.missing))].slice(0, 6) : [];
-  const facts: [string, React.ReactNode][] = [
-    ["Type", label(o.orgType)],
-    ["Location", [o.city, o.country].filter(Boolean).join(", ") || "Unknown"],
-    [
-      "Website",
-      o.website ? (
-        <External key="site" href={o.website}>
-          {o.domain ?? o.website}
-        </External>
-      ) : (
-        "Unknown"
-      ),
-    ],
-    ["Relevant publications", o.topicWorks ?? "Unknown"],
-    ["All publications", o.worksCount ?? "Unknown"],
-    ["Trial phases", o.stages.length ? o.stages.map(human).join(", ") : "None found"],
-    [
-      "Registry IDs",
-      o.rorId ? (
-        <External
-          key="ror"
-          href={o.rorId.startsWith("http") ? o.rorId : `https://ror.org/${o.rorId}`}
-        >
-          ROR
-        </External>
-      ) : (
-        "None"
-      ),
-    ],
-    ["Updated", day(o.updatedAt)],
-  ];
-  return (
-    <div className="grid-main">
-      <div>
-        <Section id="why" title="Why this organization">
-          {strong.length ? (
-            <ul className="reasons">
-              {strong.map((x) => (
-                <li key={x.dimension}>
-                  <strong>
-                    {DIMENSION_LABELS[x.dimension as Dimension]}:{" "}
-                    <span className="num">{Math.round(x.score ?? 0)}</span>
-                  </strong>
-                  <p>{x.rationale}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">No public evidence supports a score yet.</p>
-          )}
-        </Section>
-        <Section id="gaps" title="What is still unknown">
-          {gaps.length ? (
-            <ul className="checklist unknowns">
-              {gaps.map((g) => (
-                <li key={g}>
-                  <CircleHelp size={16} aria-hidden />
-                  {g}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">No open gaps recorded.</p>
-          )}
-        </Section>
-        <Section id="science" title="Research profile">
-          <dl className="profile">
-            <div>
-              <dt>Focus</dt>
-              <dd>
-                <Chips keys={o.focus} max={12} />
-              </dd>
-            </div>
-            <div>
-              <dt>Tools named</dt>
-              <dd>
-                <Chips keys={o.tools} max={12} />
-              </dd>
-            </div>
-            <div>
-              <dt>Modalities</dt>
-              <dd>
-                <Chips keys={o.modalities} max={12} />
-              </dd>
-            </div>
-            <div>
-              <dt>Therapeutic areas</dt>
-              <dd>
-                <Chips keys={o.therapeuticAreas} max={12} />
-              </dd>
-            </div>
-          </dl>
-        </Section>
-      </div>
-      <div>
-        <Section id="track" title="Tracking" tone="panel">
-          <Tracking key={o._id} org={o} />
-        </Section>
-        <Section id="facts" title="Facts" tone="panel">
-          <dl className="counts">
-            {facts.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
-      </div>
-    </div>
-  );
 }
 
 function Evidence({ d }: { d: Data }) {
@@ -240,46 +124,55 @@ function Evidence({ d }: { d: Data }) {
       </div>
       <h2 className="sr-only">Findings by source</h2>
       <ul className="sources">
-        {[...groups].map(([key, claims]) => {
+        {[...groups].map(([key, claims], i) => {
           const s = source.get(key);
           return (
             <li key={key}>
-              <header>
-                <h3>{s ? <External href={s.url}>{s.title}</External> : key}</h3>
+              <details open={i === 0 || Boolean(focus)}>
+                <summary>
+                  <h3>{s?.title ?? key}</h3>
+                  <span className="sub">
+                    {claims.length} {claims.length === 1 ? "finding" : "findings"}
+                  </span>
+                </summary>
                 <p className="sub">
-                  {s
-                    ? `${[...new Set([label(s.sourceType), human(s.provider)])].join(" · ")} · ${s.publishedAt ? `published ${formatDate(s.publishedAt)}` : "undated"} · retrieved ${day(s.retrievedAt)}`
-                    : ""}
+                  {s ? (
+                    <>
+                      <External href={s.url}>Open source</External>
+                      {` · ${[...new Set([label(s.sourceType), human(s.provider)])].join(" · ")} · ${s.publishedAt ? `published ${formatDate(s.publishedAt)}` : "undated"} · retrieved ${day(s.retrievedAt)}`}
+                    </>
+                  ) : null}
                 </p>
-              </header>
-              <ul className="evidence">
-                {claims.map((c) => (
-                  <li key={c.ref}>
-                    <p>
-                      {c.statement}{" "}
-                      {c.status === "eligible" ? null : (
-                        <Badge tone="warning">{human(c.status)}</Badge>
-                      )}
-                    </p>
-                    <blockquote>{c.excerpt}</blockquote>
-                    <details className="more">
-                      <summary>
-                        {human(c.classification)}, {c.confidence} confidence,{" "}
-                        {c.checks.filter((x) => x.passed).length} of {c.checks.length} checks passed
-                      </summary>
-                      <ul className="fact-list">
-                        {c.checks.map((x) => (
-                          <li key={x.name}>
-                            {x.passed ? "Passed" : "Failed"}: {human(x.name)}
-                            {x.note ? ` (${x.note})` : ""}
-                          </li>
-                        ))}
-                        <li>Extracted by {c.extractor}</li>
-                      </ul>
-                    </details>
-                  </li>
-                ))}
-              </ul>
+                <ul className="evidence">
+                  {claims.map((c) => (
+                    <li key={c.ref}>
+                      <p>
+                        {c.statement}{" "}
+                        {c.status === "eligible" ? null : (
+                          <Badge tone="warning">{human(c.status)}</Badge>
+                        )}
+                      </p>
+                      <blockquote>{c.excerpt}</blockquote>
+                      <details className="more">
+                        <summary>
+                          {human(c.classification)}, {c.confidence} confidence,{" "}
+                          {c.checks.filter((x) => x.passed).length} of {c.checks.length} checks
+                          passed
+                        </summary>
+                        <ul className="fact-list">
+                          {c.checks.map((x) => (
+                            <li key={x.name}>
+                              {x.passed ? "Passed" : "Failed"}: {human(x.name)}
+                              {x.note ? ` (${x.note})` : ""}
+                            </li>
+                          ))}
+                          <li>Extracted by {c.extractor}</li>
+                        </ul>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </li>
           );
         })}
@@ -288,144 +181,171 @@ function Evidence({ d }: { d: Data }) {
   );
 }
 
-function Qualification({ d }: { d: Data }) {
+function FitTab({ d }: { d: Data }) {
+  const o = d.org;
   const a = d.assessment;
-  if (!a)
-    return (
-      <EmptyState title="Not scored yet">
-        Run research to collect the evidence a score needs.
-      </EmptyState>
-    );
+  const facts: [string, React.ReactNode][] = [
+    [
+      "Website",
+      o.website ? (
+        <External key="site" href={o.website}>
+          {o.domain ?? o.website}
+        </External>
+      ) : (
+        "Unknown"
+      ),
+    ],
+    ["Relevant publications", o.topicWorks ?? "Unknown"],
+    ["Trial phases", o.stages.length ? o.stages.map(human).join(", ") : "None found"],
+    [
+      "Registry IDs",
+      o.rorId ? (
+        <External
+          key="ror"
+          href={o.rorId.startsWith("http") ? o.rorId : `https://ror.org/${o.rorId}`}
+        >
+          ROR
+        </External>
+      ) : (
+        "None"
+      ),
+    ],
+  ];
   return (
     <div className="grid-main">
       <div>
-        <Section id="dims" title="Six dimensions">
-          <ul className="dims">
-            {a.dimensions.map((x) => {
-              const name = DIMENSION_LABELS[x.dimension as Dimension];
-              return (
-                <li className="dim" key={x.dimension}>
-                  <span className="dim-name">
-                    {name}
-                    <span className="w num">{DEFAULT_WEIGHTS[x.dimension as Dimension]}%</span>
-                  </span>
-                  <Meter value={x.score} max={100} label={name} />
-                  <span className="dim-tier num">
-                    {x.score === null ? "Unknown" : Math.round(x.score)}
-                  </span>
-                  <div className="dim-basis">
-                    <p>{x.rationale}</p>
-                    {x.supporting.length || x.missing.length || x.contradicting.length ? (
-                      <details className="more">
-                        <summary>
-                          {x.supporting.length} supporting, {x.contradicting.length} contradicting,{" "}
-                          {x.missing.length} missing
-                          {x.score === null ? "" : `, ${x.confidence ?? "unknown"} confidence`}
-                        </summary>
-                        {(
-                          [
-                            ["Supporting", x.supporting],
-                            ["Contradicting", x.contradicting],
-                          ] as const
-                        ).map(([t, list]) =>
-                          list.length ? (
-                            <div key={t}>
-                              <h4>{t}</h4>
-                              <ul className="fact-list">
-                                {list.map((e) => (
-                                  <li key={e.claimId ?? `${e.label} ${e.url}`}>
-                                    {e.claimId ? (
-                                      <>
-                                        <Link
-                                          href={`${orgHref(d.org._id, "evidence")}&claim=${e.claimId}`}
-                                        >
-                                          {e.label}
-                                        </Link>{" "}
-                                        <External href={e.url}>Source</External>
-                                      </>
-                                    ) : (
-                                      <External href={e.url}>{e.label}</External>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ) : null,
-                        )}
-                        {x.missing.length ? (
-                          <>
-                            <h4>Missing</h4>
-                            <ul className="fact-list">
-                              {x.missing.map((m) => (
-                                <li key={m}>{m}</li>
-                              ))}
-                            </ul>
-                          </>
+        {a ? (
+          <>
+            <p className="muted lead">
+              <strong>Fit</strong> averages only the dimensions with evidence.{" "}
+              <strong>Coverage</strong> is how much of the scoring weight has evidence. An unknown
+              is never counted as zero.
+            </p>
+            <Section id="dims" title="How well it fits">
+              <ul className="dims">
+                {a.dimensions.map((x) => {
+                  const name = DIMENSION_LABELS[x.dimension as Dimension];
+                  return (
+                    <li className="dim" key={x.dimension}>
+                      <span className="dim-name">
+                        {name}
+                        <span className="w num">{DEFAULT_WEIGHTS[x.dimension as Dimension]}%</span>
+                      </span>
+                      <Meter value={x.score} max={100} label={name} />
+                      <span className="dim-tier num">
+                        {x.score === null ? "Unknown" : Math.round(x.score)}
+                      </span>
+                      <div className="dim-basis">
+                        <p>{x.rationale}</p>
+                        {x.supporting.length || x.missing.length || x.contradicting.length ? (
+                          <details className="more">
+                            <summary>
+                              {x.supporting.length} supporting, {x.contradicting.length}{" "}
+                              contradicting, {x.missing.length} missing
+                              {x.score === null ? "" : `, ${x.confidence ?? "unknown"} confidence`}
+                            </summary>
+                            {(
+                              [
+                                ["Supporting", x.supporting],
+                                ["Contradicting", x.contradicting],
+                              ] as const
+                            ).map(([t, list]) =>
+                              list.length ? (
+                                <div key={t}>
+                                  <h4>{t}</h4>
+                                  <ul className="fact-list">
+                                    {list.map((e) => (
+                                      <li key={e.claimId ?? `${e.label} ${e.url}`}>
+                                        {e.claimId ? (
+                                          <>
+                                            <Link
+                                              href={`${orgHref(d.org._id, "evidence")}&claim=${e.claimId}`}
+                                            >
+                                              {e.label}
+                                            </Link>{" "}
+                                            <External href={e.url}>Source</External>
+                                          </>
+                                        ) : (
+                                          <External href={e.url}>{e.label}</External>
+                                        )}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              ) : null,
+                            )}
+                            {x.missing.length ? (
+                              <>
+                                <h4>Missing</h4>
+                                <ul className="fact-list">
+                                  {x.missing.map((m) => (
+                                    <li key={m}>{m}</li>
+                                  ))}
+                                </ul>
+                              </>
+                            ) : null}
+                          </details>
                         ) : null}
-                      </details>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Section>
+
+            <details className="more">
+              <summary>Score details</summary>
+              <dl className="counts">
+                <div>
+                  <dt>Observed fit</dt>
+                  <dd className="num">
+                    {a.observedFit === null ? "Unknown" : a.observedFit.toFixed(1)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Coverage</dt>
+                  <dd className="num">{Math.round(a.coverage)}%</dd>
+                </div>
+                <div>
+                  <dt>Ranking score</dt>
+                  <dd className="num">
+                    {a.rankingScore === null ? "None" : a.rankingScore.toFixed(1)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Checked</dt>
+                  <dd>{day(a.checkedAt)}</dd>
+                </div>
+              </dl>
+            </details>
+          </>
+        ) : (
+          <EmptyState title="Not scored yet">
+            Run research to collect the evidence a score needs.
+          </EmptyState>
+        )}
       </div>
       <div>
-        <Section id="how" title="How to read this" tone="panel">
-          <p>
-            <strong>Fit</strong> averages only the dimensions with evidence.{" "}
-            <strong>Coverage</strong> is how much of the scoring weight has evidence. An unknown is
-            never counted as zero.
-          </p>
-          <dl className="counts">
-            <div>
-              <dt>Observed fit</dt>
-              <dd className="num">
-                {a.observedFit === null ? "Unknown" : a.observedFit.toFixed(1)}
-              </dd>
-            </div>
-            <div>
-              <dt>Coverage</dt>
-              <dd className="num">{Math.round(a.coverage)}%</dd>
-            </div>
-            <div>
-              <dt>Ranking score</dt>
-              <dd className="num">
-                {a.rankingScore === null ? "None" : a.rankingScore.toFixed(1)}
-              </dd>
-            </div>
-            <div>
-              <dt>Checked</dt>
-              <dd>{day(a.checkedAt)}</dd>
-            </div>
-            <div>
-              <dt>Algorithm</dt>
-              <dd>{a.pipelineVersion}</dd>
-            </div>
-          </dl>
+        <Section id="track" title="Tracking" tone="panel">
+          <Tracking key={o._id} org={o} />
         </Section>
-        <Section id="hist" title="Score history" tone="panel">
-          <ul className="plain-list">
-            {d.history.map((h) => (
-              <li key={h.version}>
-                <span className="num">
-                  <strong>{h.observedFit === null ? "Unknown" : Math.round(h.observedFit)}</strong>{" "}
-                  fit, {Math.round(h.coverage)}% coverage
-                </span>
-                <span className="sub">
-                  {human(h.trigger)}, {formatTimestamp(h.at)}
-                </span>
-              </li>
+        <Section id="facts" title="Facts" tone="panel">
+          <dl className="counts">
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </Section>
       </div>
     </div>
   );
 }
 
-function Workflows({ d }: { d: Data }) {
+function MatchTab({ d }: { d: Data }) {
+  const [all, setAll] = useState(false);
   const claims = new Map(d.claims.map((c) => [c.ref, c]));
   const work = new Map<string, Claim[]>();
   for (const c of d.claims)
@@ -439,7 +359,26 @@ function Workflows({ d }: { d: Data }) {
     );
   return (
     <>
-      <Section id="wf" title="Observed workflows">
+      <Section id="opps" title="Where Axon might help">
+        {d.opportunities.length ? (
+          <div className="stack">
+            {d.opportunities.map((x, i) => (
+              <Opportunity
+                key={x._id}
+                o={x}
+                first={i === 0}
+                sourceUrl={(k) => d.sources.find((s) => s.key === k) ?? null}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState title="No opportunities yet">
+            Research proposes one only when an observed workflow matches a capability Axon
+            documents.
+          </EmptyState>
+        )}
+      </Section>
+      <Section id="wf" title="Work they publish">
         <div className="tbl-wrap">
           <table className="tbl">
             <thead>
@@ -452,6 +391,7 @@ function Workflows({ d }: { d: Data }) {
             <tbody>
               {[...work]
                 .sort((x, y) => y[1].length - x[1].length)
+                .slice(0, all ? undefined : 5)
                 .map(([k, cs]) => (
                   <tr key={k}>
                     <td>
@@ -464,50 +404,60 @@ function Workflows({ d }: { d: Data }) {
             </tbody>
           </table>
         </div>
+        {work.size > 5 && !all ? (
+          <button type="button" className="btn btn-sm" onClick={() => setAll(true)}>
+            Show all {work.size}
+          </button>
+        ) : null}
       </Section>
-      <Section id="match" title="Axon capability matches">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th>Match</th>
-                <th>Shared workflows</th>
-                <th>Shared tools</th>
-                <th>Evidence</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(d.assessment?.matches ?? []).map((m) => (
-                <tr key={m.capabilityKey}>
-                  <td>
-                    <strong>
-                      {CAPABILITIES.find((c) => c.key === m.capabilityKey)?.name ?? m.capabilityKey}
-                    </strong>
-                  </td>
-                  <td className="num">{Math.round(m.score)}</td>
-                  <td>
-                    <Chips keys={m.workflowKeys} />
-                  </td>
-                  <td>
-                    <Chips keys={m.toolKeys} />
-                  </td>
-                  <td>{m.claimIds.filter((c) => claims.has(c)).length} findings</td>
+      {d.assessment?.matches.length ? (
+        <details className="more">
+          <summary>All {d.assessment.matches.length} capability matches</summary>
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>Capability</th>
+                  <th>Match</th>
+                  <th>Shared workflows</th>
+                  <th>Shared tools</th>
+                  <th>Evidence</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="muted small">
-          Matches compare observed work with capabilities Mirror Physics describes publicly. A match
-          is a reason to ask, not proof of need.
-        </p>
-      </Section>
+              </thead>
+              <tbody>
+                {d.assessment.matches.map((m) => (
+                  <tr key={m.capabilityKey}>
+                    <td>
+                      <strong>
+                        {CAPABILITIES.find((c) => c.key === m.capabilityKey)?.name ??
+                          m.capabilityKey}
+                      </strong>
+                    </td>
+                    <td className="num">{Math.round(m.score)}</td>
+                    <td>
+                      <Chips keys={m.workflowKeys} />
+                    </td>
+                    <td>
+                      <Chips keys={m.toolKeys} />
+                    </td>
+                    <td>{m.claimIds.filter((c) => claims.has(c)).length} findings</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">
+            Matches compare observed work with capabilities Mirror Physics describes publicly. A
+            match is a reason to ask, not proof of need.
+          </p>
+        </details>
+      ) : null}
     </>
   );
 }
 
 function Contacts({ d }: { d: Data }) {
+  const [all, setAll] = useState(false);
   if (!d.contacts.length)
     return (
       <EmptyState title="No contacts found">
@@ -523,12 +473,11 @@ function Contacts({ d }: { d: Data }) {
             <tr>
               <th>Person</th>
               <th>Role</th>
-              <th>Why them</th>
               <th>Source</th>
             </tr>
           </thead>
           <tbody>
-            {d.contacts.map((c) => (
+            {d.contacts.slice(0, all ? undefined : 5).map((c) => (
               <tr key={c._id}>
                 <td>
                   <strong>{c.name}</strong>
@@ -543,7 +492,6 @@ function Contacts({ d }: { d: Data }) {
                         : "Paper author, may have moved"}
                   </span>
                 </td>
-                <td>{c.reason}</td>
                 <td>
                   <External href={c.sourceUrl}>{c.sourceTitle}</External>
                   <span className="sub">Seen {formatDate(c.seenOn ?? "")}</span>
@@ -553,6 +501,11 @@ function Contacts({ d }: { d: Data }) {
           </tbody>
         </table>
       </div>
+      {d.contacts.length > 5 && !all ? (
+        <button type="button" className="btn btn-sm" onClick={() => setAll(true)}>
+          Show all {d.contacts.length}
+        </button>
+      ) : null}
       <p className="muted small">
         Confirm each person's current role before writing. This app does not find or guess email
         addresses.
@@ -561,7 +514,7 @@ function Contacts({ d }: { d: Data }) {
   );
 }
 
-function Outreach({ d }: { d: Data }) {
+function OutreachTab({ d }: { d: Data }) {
   const { workspaceId } = useWorkspace();
   const create = useMutation(api.outreach.create);
   const { busy, run, feedback } = useTask();
@@ -570,74 +523,85 @@ function Outreach({ d }: { d: Data }) {
   const [cap, setCap] = useState("");
   return (
     <>
-      {feedback}
-      {d.org.disposition !== "prospect" ? (
-        <Notice tone="warning" title={`${human(d.org.disposition)}: check before contacting`}>
-          {d.org.dispositionReason}
-        </Notice>
-      ) : null}
-      {d.opportunities.length ? (
-        <form
-          className="launch"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(
-              "create",
-              () =>
-                create({
-                  workspaceId,
-                  organizationId: d.org._id,
-                  kind,
-                  recipient: to || null,
-                  capabilityKey: cap || null,
-                }),
-              "Draft written",
-            );
-          }}
-        >
-          <Select
-            name="Message type"
-            value={kind}
-            onChange={(v) => setKind(v as typeof kind)}
-            options={OUTREACH_KINDS.map((k) => ({ value: k, label: human(k) }))}
-          />
-          <Select
-            name="Recipient"
-            all="Choose later"
-            value={to}
-            onChange={setTo}
-            options={d.contacts.map((c) => ({
-              value: c.name,
-              label: c.role ? `${c.name}, ${c.role}` : c.name,
-            }))}
-          />
-          <Select
-            name="About"
-            all="Strongest opportunity"
-            value={cap}
-            onChange={setCap}
-            options={d.opportunities.map((o) => ({ value: o.capabilityKey, label: o.title }))}
-          />
-          <button type="submit" className="btn btn-primary" disabled={busy !== null}>
-            {busy ? "Writing…" : "Write draft"}
-          </button>
-        </form>
-      ) : (
-        <EmptyState title="Nothing to write about yet">
-          A draft must cite an observed workflow. Run research first.
-        </EmptyState>
-      )}
-      <h2 className="sr-only">Drafts</h2>
-      <div className="stack">
-        {d.drafts.map((x) => (
-          <DraftCard key={x._id} draft={x} orgName={d.org.name} issues={x.issues} />
-        ))}
-      </div>
+      <Section id="people" title="People to contact">
+        <Contacts d={d} />
+      </Section>
+      <Section id="drafts" title="Messages">
+        {feedback}
+        {d.org.disposition !== "prospect" ? (
+          <Notice tone="warning" title={`${human(d.org.disposition)}: check before contacting`}>
+            {d.org.dispositionReason}
+          </Notice>
+        ) : null}
+        {d.opportunities.length ? (
+          <form
+            className="launch"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void run(
+                "create",
+                () =>
+                  create({
+                    workspaceId,
+                    organizationId: d.org._id,
+                    kind,
+                    recipient: to || null,
+                    capabilityKey: cap || null,
+                  }),
+                "Draft written",
+              );
+            }}
+          >
+            <Select
+              name="Message type"
+              value={kind}
+              onChange={(v) => setKind(v as typeof kind)}
+              options={OUTREACH_KINDS.map((k) => ({ value: k, label: human(k) }))}
+            />
+            <Select
+              name="Recipient"
+              all="Choose later"
+              value={to}
+              onChange={setTo}
+              options={d.contacts.map((c) => ({
+                value: c.name,
+                label: c.role ? `${c.name}, ${c.role}` : c.name,
+              }))}
+            />
+            <Select
+              name="About"
+              all="Strongest opportunity"
+              value={cap}
+              onChange={setCap}
+              options={d.opportunities.map((o) => ({ value: o.capabilityKey, label: o.title }))}
+            />
+            <button type="submit" className="btn btn-primary" disabled={busy !== null}>
+              {busy ? "Writing…" : "Write draft"}
+            </button>
+          </form>
+        ) : (
+          <EmptyState title="Nothing to write about yet">
+            A draft must cite an observed workflow. Run research first.
+          </EmptyState>
+        )}
+        <div className="stack">
+          {d.drafts.map((x, i) => (
+            <DraftCard
+              key={x._id}
+              draft={x}
+              orgName={d.org.name}
+              title={human(x.kind)}
+              issues={x.issues}
+              first={i === 0}
+            />
+          ))}
+        </div>
+      </Section>
     </>
   );
 }
 
-function ActivityTab({ d }: { d: Data }) {
+function HistoryTab({ d }: { d: Data }) {
   const { workspaceId } = useWorkspace();
   const latest = useQuery(api.research.forOrg, { workspaceId, organizationId: d.org._id });
   const add = useMutation(api.organizations.addNote);
@@ -690,6 +654,21 @@ function ActivityTab({ d }: { d: Data }) {
             ))}
           </ul>
         </Section>
+        <Section id="hist" title="Score history" tone="panel">
+          <ul className="plain-list">
+            {d.history.map((h) => (
+              <li key={h.version}>
+                <span className="num">
+                  <strong>{h.observedFit === null ? "Unknown" : Math.round(h.observedFit)}</strong>{" "}
+                  fit, {Math.round(h.coverage)}% coverage
+                </span>
+                <span className="sub">
+                  {human(h.trigger)}, {formatTimestamp(h.at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
         <Section id="stages" title="Stage history" tone="panel">
           {d.events.length ? (
             <ul className="plain-list">
@@ -710,8 +689,8 @@ function ActivityTab({ d }: { d: Data }) {
             <p className="muted">No stage changes yet.</p>
           )}
         </Section>
-        <Section id="decisions" title="Outreach decisions" tone="panel">
-          {d.approvals.length ? (
+        {d.approvals.length ? (
+          <Section id="decisions" title="Outreach decisions" tone="panel">
             <ul className="plain-list">
               {d.approvals.map((x) => (
                 <li key={x._id}>
@@ -723,10 +702,8 @@ function ActivityTab({ d }: { d: Data }) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="muted">No decisions yet.</p>
-          )}
-        </Section>
+          </Section>
+        ) : null}
       </div>
     </div>
   );
@@ -738,11 +715,11 @@ function Workspace({ d }: { d: Data }) {
   const { get } = useUrlState();
   const { busy, begin, run, feedback } = useStartResearch(d);
   const o = d.org;
-  const tab = TABS.find(([k]) => k === get("tab"))?.[0] ?? "overview";
+  const asked = get("tab");
+  const tab = TABS.find(([k]) => k === asked)?.[0] ?? RENAMED[asked] ?? "fit";
   const count: Partial<Record<(typeof TABS)[number][0], number>> = {
     evidence: d.claims.length,
-    opportunities: d.opportunities.length,
-    contacts: d.contacts.length,
+    match: d.opportunities.length,
     outreach: d.drafts.length,
   };
   return (
@@ -758,7 +735,7 @@ function Workspace({ d }: { d: Data }) {
               size={64}
             />
             <span className="ring-note">
-              Observed fit<strong className="num">{Math.round(o.coverage)}% covered</strong>
+              Fit<strong className="num">{Math.round(o.coverage)}% covered</strong>
             </span>
             <StarButton
               on={o.shortlisted}
@@ -770,7 +747,7 @@ function Workspace({ d }: { d: Data }) {
               }
             />
             {o.researchStatus === "running" ? (
-              <Link className="btn" href={orgHref(o._id, "activity")}>
+              <Link className="btn" href={orgHref(o._id, "history")}>
                 Research running
               </Link>
             ) : (
@@ -821,40 +798,18 @@ function Workspace({ d }: { d: Data }) {
         </ul>
       </nav>
       <div className="tab-body">
-        {tab === "overview" ? (
-          <Overview d={d} />
+        {tab === "fit" ? (
+          <FitTab d={d} />
         ) : tab === "evidence" ? (
           <Evidence d={d} />
-        ) : tab === "qualification" ? (
-          <Qualification d={d} />
-        ) : tab === "workflows" ? (
-          <Workflows d={d} />
-        ) : tab === "opportunities" ? (
-          d.opportunities.length ? (
-            <div className="stack">
-              <h2 className="sr-only">Opportunities to validate</h2>
-              {d.opportunities.map((x) => (
-                <Opportunity
-                  key={x._id}
-                  o={x}
-                  sourceUrl={(k) => d.sources.find((s) => s.key === k) ?? null}
-                />
-              ))}
-            </div>
-          ) : (
-            <EmptyState title="No opportunities yet">
-              Research proposes one only when an observed workflow matches a capability Axon
-              documents.
-            </EmptyState>
-          )
-        ) : tab === "contacts" ? (
-          <Contacts d={d} />
-        ) : tab === "proposal" ? (
+        ) : tab === "match" ? (
+          <MatchTab d={d} />
+        ) : tab === "pilot" ? (
           <Proposal data={d} />
         ) : tab === "outreach" ? (
-          <Outreach d={d} />
+          <OutreachTab d={d} />
         ) : (
-          <ActivityTab d={d} />
+          <HistoryTab d={d} />
         )}
       </div>
     </>

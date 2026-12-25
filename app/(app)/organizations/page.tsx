@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { Plus } from "lucide-react";
+import { FlaskConical, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,7 +9,8 @@ import { api } from "../../../convex/_generated/api";
 import { ORG_TYPES } from "../../../domain/taxonomy";
 import { Drawer, PageHeader } from "../../_components/kit";
 import { OrgTable } from "../../_components/OrgTable";
-import { Loading, orgHref, Select, useTask } from "../../_components/studio";
+import { Pipeline } from "../../_components/Pipeline";
+import { Loading, orgHref, Segments, Select, useTask, useUrlState } from "../../_components/studio";
 import { EmptyState } from "../../_components/ui";
 import { useWorkspace } from "../../_components/Workspace";
 
@@ -68,36 +69,94 @@ function AddOrganization({ onClose }: { onClose: () => void }) {
 
 export default function OrganizationsPage() {
   const { workspaceId } = useWorkspace();
-  const rows = useQuery(api.organizations.list, { workspaceId });
+  const all = useQuery(api.organizations.list, { workspaceId });
+  const start = useMutation(api.research.start);
+  const { busy, run, feedback } = useTask();
+  const { get, set } = useUrlState();
   const [adding, setAdding] = useState(false);
+  const starred = (all ?? []).filter((o) => o.shortlisted);
+  // Untouched directory records are not being worked on, so they stay out of the pipeline.
+  const deals = (all ?? []).filter((o) => o.stage !== "discovered" || o.shortlisted);
+  const view = (["shortlist", "pipeline"] as const).find((v) => v === get("view")) ?? "all";
+  const todo = starred
+    .filter((o) => o.researchStatus !== "completed" && o.researchStatus !== "running")
+    .slice(0, 10);
   return (
     <>
       <PageHeader
         title="Organizations"
-        sub="Companies and laboratories doing preclinical discovery work, with what public sources say about it."
+        sub="Companies and labs doing preclinical discovery, with what public sources say about them."
         actions={
           <button type="button" className="btn" onClick={() => setAdding(true)}>
             <Plus size={15} aria-hidden /> Add organization
           </button>
         }
       />
-      {rows ? (
-        <OrgTable
-          rows={rows}
-          fileName="axon-organizations.csv"
-          empty={
-            <EmptyState
-              title="The directory is empty"
-              action={
-                <Link className="btn btn-primary" href="/discovery">
-                  Go to Discovery
-                </Link>
+      {feedback}
+      {all ? (
+        <>
+          <div className="view-bar">
+            <Segments
+              label="View"
+              value={view}
+              onChange={(v) => set({ view: v === "all" ? null : v, page: null })}
+              options={[
+                { value: "all", label: "All", count: all.length },
+                { value: "shortlist", label: "Shortlist", count: starred.length },
+                { value: "pipeline", label: "Pipeline", count: deals.length },
+              ]}
+            />
+            {view === "shortlist" && todo.length ? (
+              <button
+                type="button"
+                className="btn btn-primary push"
+                disabled={busy !== null}
+                onClick={() =>
+                  run(
+                    "research",
+                    async () => {
+                      for (const o of todo)
+                        await start({
+                          workspaceId,
+                          organizationId: o._id,
+                          fresh: true,
+                          mode: "rules",
+                        });
+                    },
+                    `Research started for ${todo.length}`,
+                  )
+                }
+              >
+                <FlaskConical size={15} aria-hidden />{" "}
+                {busy ? "Starting…" : `Research ${todo.length} not yet researched`}
+              </button>
+            ) : null}
+          </div>
+          {view === "pipeline" ? (
+            <Pipeline rows={deals} />
+          ) : (
+            <OrgTable
+              rows={view === "shortlist" ? starred : all}
+              fileName={view === "shortlist" ? "axon-shortlist.csv" : "axon-organizations.csv"}
+              empty={
+                <EmptyState
+                  title={
+                    view === "shortlist" ? "Nothing shortlisted yet" : "The directory is empty"
+                  }
+                  action={
+                    <Link className="btn btn-primary" href="/discovery">
+                      {view === "shortlist" ? "Find organizations" : "Go to Discover"}
+                    </Link>
+                  }
+                >
+                  {view === "shortlist"
+                    ? "Star an organization to add it here."
+                    : "Load the public snapshot to begin."}
+                </EmptyState>
               }
-            >
-              Load the public snapshot to begin.
-            </EmptyState>
-          }
-        />
+            />
+          )}
+        </>
       ) : (
         <Loading what="organizations" />
       )}

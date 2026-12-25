@@ -10,6 +10,8 @@ A light, neutral workspace styled after the look of mirrorphysics.com, built on 
 - Blue (`--accent`) is for links, scores, meters and focus. Grey marks the selected menu item or filter. Orange appears only in the landing page artwork.
 - Show what a person needs to decide by default. Put methods, hashes and raw fields behind a disclosure.
 - State a caveat once, where it matters.
+- Six pages, six workspace tabs. Before adding a page, look for the one it belongs in.
+- Long lists show the first five and a "Show all" button. Sources, opportunities and drafts fold, with the first one open.
 
 ## Showing evidence honestly
 

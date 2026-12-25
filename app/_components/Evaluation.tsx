@@ -107,38 +107,41 @@ export function Evaluation() {
         </div>
       </Section>
       <Section title="Where the rules and the reviewer disagreed">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Record</th>
-                <th>Organization</th>
-                <th>Found by rules only</th>
-                <th>Found by reviewer only</th>
-              </tr>
-            </thead>
-            <tbody>
-              {workflows.errors.map((e) => (
-                <tr key={e.source}>
-                  <td className="quote">{e.source}</td>
-                  <td>{e.organization}</td>
-                  <td>{list(e.extra)}</td>
-                  <td>{list(e.missed)}</td>
+        <details className="more">
+          <summary>Show every disagreement</summary>
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>Record</th>
+                  <th>Organization</th>
+                  <th>Found by rules only</th>
+                  <th>Found by reviewer only</th>
                 </tr>
-              ))}
-              {entities.disagreements.map((e) => (
-                <tr key={`${e.a}${e.b}`}>
-                  <td>
-                    {e.a} / {e.b}
-                  </td>
-                  <td>Name pair: {e.why}</td>
-                  <td>{ACTION[e.got]}</td>
-                  <td>{ACTION[e.expected]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {workflows.errors.map((e) => (
+                  <tr key={e.source}>
+                    <td className="quote">{e.source}</td>
+                    <td>{e.organization}</td>
+                    <td>{list(e.extra)}</td>
+                    <td>{list(e.missed)}</td>
+                  </tr>
+                ))}
+                {entities.disagreements.map((e) => (
+                  <tr key={`${e.a}${e.b}`}>
+                    <td>
+                      {e.a} / {e.b}
+                    </td>
+                    <td>Name pair: {e.why}</td>
+                    <td>{ACTION[e.got]}</td>
+                    <td>{ACTION[e.expected]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </Section>
       <Section title="How much is known">
         <p>

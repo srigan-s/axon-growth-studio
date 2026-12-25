@@ -115,8 +115,7 @@
       transform: scaleX(0);
     }
   }
-  .meter > span,
-  .budget-bar > span {
+  .meter > span {
     transform-origin: left center;
     transition: width var(--dur-data) var(--ease-out);
     animation: bar-in var(--dur-data) var(--ease-out) backwards;
@@ -153,24 +152,16 @@
   .icon-btn:active:not(:disabled) {
     transform: translateY(1px) scale(0.98);
   }
-  .tab,
-  .tab-btn,
-  .disc-tabs button {
+  .tab {
     transition:
       color var(--dur-fast),
       border-color var(--dur-base) var(--ease-out),
       background var(--dur-fast);
   }
-  .star-on svg,
-  .star-off svg,
   .btn svg[data-star] {
     transition:
       fill var(--dur-base) var(--ease-out),
       transform var(--dur-base) var(--ease-out);
-  }
-  .star-off:hover svg,
-  .star-on:hover svg {
-    transform: scale(1.12);
   }
   @keyframes confirm-pop {
     35% {
@@ -198,9 +189,7 @@
   }
 
   /* Disclosures, row menus, evidence drawer and popovers. */
-  details[open] > :not(summary),
-  .disc-detail td > *,
-  .row-menu-list {
+  details[open] > :not(summary) {
     animation: fade-in var(--dur-base) var(--ease-out);
   }
   @keyframes slide-in-right {

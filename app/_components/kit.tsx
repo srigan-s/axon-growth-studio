@@ -51,7 +51,7 @@ export function PageHeader({
   );
 }
 
-export type KpiItem = { icon?: ReactNode; value: ReactNode; label: string; hint?: string };
+export type KpiItem = { value: ReactNode; label: string; hint?: string | undefined; href?: string };
 
 /** A divided metric strip: numbers are the hierarchy, not boxes. */
 export function KpiStrip({ items, label }: { items: KpiItem[]; label: string }) {
@@ -59,16 +59,13 @@ export function KpiStrip({ items, label }: { items: KpiItem[]; label: string }) 
     <ul className="kpis" aria-label={label}>
       {items.map((k) => (
         <li key={k.label} className="kpi">
-          {k.icon ? (
-            <span className="kpi-icon" aria-hidden>
-              {k.icon}
-            </span>
-          ) : null}
           <span className="kpi-body">
             <span className={`kpi-value num${typeof k.value === "string" ? " kpi-text" : ""}`}>
               {k.value}
             </span>
-            <span className="kpi-label">{k.label}</span>
+            <span className="kpi-label">
+              {k.href ? <Link href={k.href}>{k.label}</Link> : k.label}
+            </span>
             {k.hint ? <span className="kpi-hint">{k.hint}</span> : null}
           </span>
         </li>

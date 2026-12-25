@@ -3,11 +3,12 @@
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { Check, Copy, Download } from "lucide-react";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { human } from "../../domain/stages";
 import { download, slug } from "../_lib/csv";
-import { formatTimestamp, shortHash } from "../_lib/format";
+import { formatTimestamp } from "../_lib/format";
 import { StatusBadge, useTask } from "./studio";
 import { Notice } from "./ui";
 import { useWorkspace } from "./Workspace";
@@ -19,11 +20,17 @@ type Issue = { rule: string; message: string };
 export function DraftCard({
   draft: d,
   orgName,
+  title,
+  href,
   issues,
+  first,
 }: {
   draft: Omit<Row, "orgName">;
   orgName: string;
+  title: string;
+  href?: string;
   issues?: Issue[];
+  first: boolean;
 }) {
   const { workspaceId, roles } = useWorkspace();
   const can = {
@@ -49,166 +56,178 @@ export function DraftCard({
     );
   return (
     <article className="panel draft" aria-labelledby={head}>
-      <header>
-        <h3 id={head}>
-          {human(d.kind)} for {orgName}
-        </h3>
-        <StatusBadge status={d.status} />
-        <span className="sub push">Updated {formatTimestamp(d.updatedAt)}</span>
-      </header>
-      {feedback}
-      {form ? (
-        <form
-          className="form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(
-              "save",
-              async () => {
-                await edit({ ...args, ...form });
-                setForm(null);
-              },
-              "Draft saved. It needs review again.",
-            );
-          }}
-        >
-          <label className="field">
-            <span>Subject</span>
-            <input
-              required
-              maxLength={400}
-              value={form.subject}
-              onChange={(e) => setForm({ ...form, subject: e.target.value })}
-            />
-          </label>
-          <label className="field">
-            <span>Message</span>
-            <textarea
-              required
-              rows={14}
-              maxLength={8000}
-              value={form.body}
-              onChange={(e) => setForm({ ...form, body: e.target.value })}
-            />
-          </label>
-          <div className="row">
-            <button type="submit" className="btn btn-primary" disabled={busy !== null}>
-              Save draft
-            </button>
-            <button type="button" className="btn" onClick={() => setForm(null)}>
-              Cancel
-            </button>
+      <details name="drafts" open={first}>
+        <summary>
+          <h3 id={head}>{title}</h3>
+          <span className="sub">{d.subject}</span>
+          <StatusBadge status={d.status} />
+        </summary>
+        {feedback}
+        {form ? (
+          <form
+            className="form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void run(
+                "save",
+                async () => {
+                  await edit({ ...args, ...form });
+                  setForm(null);
+                },
+                "Draft saved. It needs review again.",
+              );
+            }}
+          >
+            <label className="field">
+              <span>Subject</span>
+              <input
+                required
+                maxLength={400}
+                value={form.subject}
+                onChange={(e) => setForm({ ...form, subject: e.target.value })}
+              />
+            </label>
+            <label className="field">
+              <span>Message</span>
+              <textarea
+                required
+                rows={14}
+                maxLength={8000}
+                value={form.body}
+                onChange={(e) => setForm({ ...form, body: e.target.value })}
+              />
+            </label>
+            <div className="row">
+              <button type="submit" className="btn btn-primary" disabled={busy !== null}>
+                Save draft
+              </button>
+              <button type="button" className="btn" onClick={() => setForm(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="letter">
+            <p className="sub">To: {d.recipient ?? "No recipient chosen"}</p>
+            <p className="letter-subject">{d.subject}</p>
+            <div className="letter-body">{d.body}</div>
           </div>
-        </form>
-      ) : (
-        <div className="letter">
-          <p className="sub">To: {d.recipient ?? "No recipient chosen"}</p>
-          <p className="letter-subject">{d.subject}</p>
-          <div className="letter-body">{d.body}</div>
-        </div>
-      )}
-      {issues?.length && !ready ? (
-        <Notice tone="warning" title="Fix before review">
-          <ul>
-            {issues.map((i) => (
-              <li key={i.rule + i.message}>{i.message}</li>
-            ))}
-          </ul>
-        </Notice>
-      ) : null}
-      {d.reviewNote ? <Notice compact title={`Note: ${d.reviewNote}`} /> : null}
-      {form ? null : (
-        <div className="row draft-foot">
-          {(d.status === "draft" || d.status === "rejected") && can.edit ? (
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy !== null || Boolean(issues?.length)}
-              onClick={() => run("submit", () => submit(args), "Sent for review")}
-            >
-              Submit for review
-            </button>
-          ) : null}
-          {d.status === "pending_review" ? (
-            can.review ? (
+        )}
+        {issues?.length && !ready ? (
+          <Notice tone="warning" title="Fix before review">
+            <ul>
+              {issues.map((i) => (
+                <li key={i.rule + i.message}>{i.message}</li>
+              ))}
+            </ul>
+          </Notice>
+        ) : null}
+        {d.reviewNote ? <Notice compact title={`Note: ${d.reviewNote}`} /> : null}
+        {form ? null : (
+          <div className="row draft-foot">
+            {(d.status === "draft" || d.status === "rejected") && can.edit ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy !== null || Boolean(issues?.length)}
+                onClick={() => run("submit", () => submit(args), "Sent for review")}
+              >
+                Submit for review
+              </button>
+            ) : null}
+            {d.status === "pending_review" ? (
+              can.review ? (
+                <>
+                  <label className="field grow">
+                    <span>Review note (required to reject)</span>
+                    <input
+                      value={note}
+                      maxLength={1000}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busy !== null}
+                    onClick={() => judge("approved")}
+                  >
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busy !== null || !note.trim()}
+                    onClick={() => judge("rejected")}
+                  >
+                    Reject
+                  </button>
+                </>
+              ) : (
+                <span className="muted">Waiting for someone with the reviewer role.</span>
+              )
+            ) : null}
+            {ready ? (
               <>
-                <label className="field grow">
-                  <span>Review note (required to reject)</span>
-                  <input value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} />
-                </label>
                 <button
                   type="button"
                   className="btn btn-primary"
                   disabled={busy !== null}
-                  onClick={() => judge("approved")}
+                  onClick={() =>
+                    run(
+                      "copy",
+                      async () => {
+                        await navigator.clipboard.writeText(text);
+                        await exported(args);
+                      },
+                      "Copied. Send it yourself from your own account.",
+                    )
+                  }
                 >
-                  Approve
+                  {d.status === "exported" ? (
+                    <Check size={14} aria-hidden />
+                  ) : (
+                    <Copy size={14} aria-hidden />
+                  )}{" "}
+                  Copy message
                 </button>
                 <button
                   type="button"
                   className="btn"
-                  disabled={busy !== null || !note.trim()}
-                  onClick={() => judge("rejected")}
+                  disabled={busy !== null}
+                  onClick={() =>
+                    run("download", async () => {
+                      download(`${slug(orgName)}-${slug(d.kind)}.txt`, text, "text/plain");
+                      await exported(args);
+                    })
+                  }
                 >
-                  Reject
+                  <Download size={14} aria-hidden /> Download
                 </button>
               </>
-            ) : (
-              <span className="muted">Waiting for someone with the reviewer role.</span>
-            )
-          ) : null}
-          {ready ? (
-            <>
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={busy !== null}
-                onClick={() =>
-                  run(
-                    "copy",
-                    async () => {
-                      await navigator.clipboard.writeText(text);
-                      await exported(args);
-                    },
-                    "Copied. Send it yourself from your own account.",
-                  )
-                }
-              >
-                {d.status === "exported" ? (
-                  <Check size={14} aria-hidden />
-                ) : (
-                  <Copy size={14} aria-hidden />
-                )}{" "}
-                Copy message
-              </button>
+            ) : null}
+            {can.edit ? (
               <button
                 type="button"
                 className="btn"
                 disabled={busy !== null}
-                onClick={() =>
-                  run("download", async () => {
-                    download(`${slug(orgName)}-${slug(d.kind)}.txt`, text, "text/plain");
-                    await exported(args);
-                  })
-                }
+                onClick={() => setForm({ subject: d.subject, body: d.body })}
               >
-                <Download size={14} aria-hidden /> Download
+                Edit
               </button>
-            </>
-          ) : null}
-          {can.edit ? (
-            <button
-              type="button"
-              className="btn"
-              disabled={busy !== null}
-              onClick={() => setForm({ subject: d.subject, body: d.body })}
-            >
-              Edit
-            </button>
-          ) : null}
-          <span className="sub push">Text fingerprint {shortHash(d.contentHash)}</span>
-        </div>
-      )}
+            ) : null}
+            <span className="sub push">
+              {href ? (
+                <>
+                  <Link href={href}>Open organization</Link>
+                  {" · "}
+                </>
+              ) : null}
+              Updated {formatTimestamp(d.updatedAt)}
+            </span>
+          </div>
+        )}
+      </details>
     </article>
   );
 }

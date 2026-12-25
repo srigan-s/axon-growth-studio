@@ -8,9 +8,9 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { PageHeader, Section } from "../../_components/kit";
 import { RunView } from "../../_components/RunView";
 import { Loading, OrgLink, StatusBadge, useTask, useUrlState } from "../../_components/studio";
-import { EmptyState, Notice } from "../../_components/ui";
+import { EmptyState } from "../../_components/ui";
 import { useWorkspace } from "../../_components/Workspace";
-import { formatTimestamp, formatUsd } from "../../_lib/format";
+import { formatTimestamp } from "../../_lib/format";
 
 export default function ResearchPage() {
   const { workspaceId } = useWorkspace();
@@ -32,7 +32,7 @@ export default function ResearchPage() {
     <>
       <PageHeader
         title="Research"
-        sub="Seven agents collect public sources, check every claim against its source, rescore the organization and prepare a pilot."
+        sub="Seven agents collect public sources, check every claim, score the fit and prepare a pilot."
       />
       {feedback}
       <form
@@ -100,9 +100,7 @@ export default function ResearchPage() {
                       <span>{r.orgName}</span>
                       <StatusBadge status={r.status} />
                     </span>
-                    <span className="sub">
-                      {formatTimestamp(r.startedAt)} · {formatUsd(r.costMicros)}
-                    </span>
+                    <span className="sub">{formatTimestamp(r.startedAt)}</span>
                   </button>
                 </li>
               ))}
@@ -121,10 +119,6 @@ export default function ResearchPage() {
           Choose an organization above. A run usually takes under ten seconds without AI reading.
         </EmptyState>
       )}
-      <Notice
-        compact
-        title="These are recorded steps of a workflow, not agents that keep running. A failed source is reported as a warning and never filled in."
-      />
     </>
   );
 }

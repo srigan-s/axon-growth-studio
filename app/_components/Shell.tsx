@@ -1,54 +1,29 @@
 "use client";
 
 import {
-  Activity,
   Building2,
-  Columns3,
   Compass,
   FlaskConical,
   LayoutDashboard,
   Radar,
   Send,
   Settings,
-  Star,
-  Target,
-  Workflow,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { playIntroOnce } from "../_lib/intro";
 
-const GROUPS = [
-  {
-    label: "Find",
-    items: [
-      { href: "/overview", label: "Overview", Icon: LayoutDashboard },
-      { href: "/organizations", label: "Organizations", Icon: Building2 },
-      { href: "/strategies", label: "Acquisition Strategies", Icon: Target },
-      { href: "/discovery", label: "Discovery", Icon: Radar },
-      { href: "/shortlist", label: "Shortlist", Icon: Star },
-    ],
-  },
-  {
-    label: "Develop",
-    items: [
-      { href: "/research", label: "Research", Icon: FlaskConical },
-      { href: "/opportunities", label: "Axon Opportunities", Icon: Workflow },
-      { href: "/outreach", label: "Outreach", Icon: Send },
-      { href: "/pipeline", label: "Pipeline", Icon: Columns3 },
-    ],
-  },
-  {
-    label: "Operate",
-    items: [
-      { href: "/activity", label: "Agent Activity", Icon: Activity },
-      { href: "/settings", label: "Settings", Icon: Settings },
-    ],
-  },
+const NAV = [
+  { href: "/overview", label: "Overview", Icon: LayoutDashboard },
+  { href: "/discovery", label: "Discover", Icon: Radar },
+  { href: "/organizations", label: "Organizations", Icon: Building2 },
+  { href: "/research", label: "Research", Icon: FlaskConical },
+  { href: "/outreach", label: "Outreach", Icon: Send },
+  { href: "/settings", label: "Settings", Icon: Settings },
 ];
 
-/** App chrome: grouped sidebar on desktop, one scrolling row of links when narrow (see studio.css). */
+/** App chrome: sidebar on desktop, one scrolling row of links when narrow (see studio.css). */
 export function Shell({
   workspaceName,
   userSlot,
@@ -90,22 +65,15 @@ export function Shell({
           </span>
         </div>
         <nav ref={nav} aria-label="Primary" className="nav">
-          {GROUPS.map((g) => (
-            <div key={g.label} className="nav-group">
-              <span className="nav-label" aria-hidden>
-                {g.label}
-              </span>
-              {g.items.map(({ href, label, Icon }) => {
-                const active = pathname === href || pathname.startsWith(`${href}/`);
-                return (
-                  <Link key={href} href={href} aria-current={active ? "page" : undefined}>
-                    <Icon size={17} aria-hidden />
-                    {label}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+          {NAV.map(({ href, label, Icon }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined}>
+                <Icon size={17} aria-hidden />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="sidebar-foot">
           {userSlot}

@@ -1,6 +1,6 @@
 # Evaluation
 
-Results are in `data/evaluation/results.json` and in the Evaluation view of Agent activity. `bun run evaluate` recomputes them. The tests fail if the stored results no longer match the code or fall below set floors.
+Results are in `data/evaluation/results.json` and under Settings, Accuracy. `bun run evaluate` recomputes them. The tests fail if the stored results no longer match the code or fall below set floors.
 
 | Question | Result |
 |---|---|

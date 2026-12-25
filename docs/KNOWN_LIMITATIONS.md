@@ -24,7 +24,3 @@
 - There's no scheduled refresh, notification or CRM integration.
 - Clerk warns that `createRouteMatcher`, used in `proxy.ts`, is deprecated. It works in the pinned version.
 - The directory is designed for hundreds of organizations, not tens of thousands.
-
-## The reference video
-
-The Beacon Health demo was studied from low-resolution preview frames. Its automatic captions were read later; the audio itself wasn't heard, so small details may be missing.

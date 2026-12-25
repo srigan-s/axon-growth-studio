@@ -8,16 +8,24 @@ Finds drug discovery organizations that may suit [Axon](https://mirrorphysics.co
 
 ## What it does
 
-1. **Directory.** 190 real companies, universities and institutes with 1,872 public sources, built from OpenAlex, Europe PMC, NIH RePORTER and ClinicalTrials.gov. Search, filter, sort, export to CSV, add your own, review possible duplicates.
-2. **Strategies.** Four editable starting points that define a good customer. Preview the matches before saving.
-3. **Discovery batches.** Each batch mixes organizations not shown before with ones worth another look.
-4. **Qualification.** Six scores computed in code. Fit is shown next to evidence coverage, and missing evidence is shown as unknown, never as zero.
-5. **Research.** Seven agents read registries and the organization's own website, check every quote, rescore and propose. Runs can be cancelled, retried and resumed.
-6. **Opportunities and pilots.** Observed workflows are matched to capabilities Mirror Physics documents publicly, then written up as an 18-section pilot proposal you can edit, export or print.
-7. **Contacts and outreach.** Contacts come only from a named public page or paper. Drafts go from draft to review to approved to exported. Nothing is sent.
-8. **Pipeline and activity.** 14 stages, agent runs, costs, evaluation results and an audit trail.
+The app has six pages, and each organization has its own workspace.
 
-![Qualification of one organization](docs/screenshots/qualification.png)
+1. **Discover.** Pick one of four editable customer profiles, see how many organizations match, and get the next ten. Each batch mixes new organizations with ones worth another look. Star the ones to keep.
+2. **Organizations.** 190 real companies, universities and institutes with 1,872 public sources, built from OpenAlex, Europe PMC, NIH RePORTER and ClinicalTrials.gov. Search, filter, export to CSV, add your own, and track each one from shortlist to pilot.
+3. **Research.** Seven agents read registries and the organization's own website, check every quote, rescore and propose. Runs can be cancelled, retried and resumed.
+4. **Outreach.** Drafts go from review to approved to exported. Nothing is sent.
+5. **Overview and Settings.** What to do next; and the Axon capability catalog, data, AI budget, measured accuracy and activity log.
+
+Inside an organization:
+
+- **Fit.** Six scores computed in code. Fit is shown next to evidence coverage, and missing evidence is shown as unknown, never as zero.
+- **Evidence.** Every finding with its quote, source link and checks.
+- **Axon match.** Published work matched to capabilities Mirror Physics documents publicly, with what was observed, the hypothesis and the unknowns kept apart.
+- **Pilot.** An 18-section proposal you can edit, export or print.
+- **Outreach.** Contacts that come only from a named public page or paper, and the drafts.
+- **History.** Owner, next step, stage and every change.
+
+![Fit of one organization](docs/screenshots/qualification.png)
 
 ## Run it locally
 
@@ -76,4 +84,4 @@ These need [Bun](https://bun.sh) 1.4.5: `bun run gate` (everything above plus a 
 
 ## Credits
 
-Built on Growth Studio by Praveena Chenthooran (`mirror-phys-growth`), whose design system, authorization, audit, spend ledger and approval patterns are kept. The repository has no license file, so no reuse rights are granted.
+This started from an existing Next.js and Convex app written by another developer. Its authorization, audit, spend ledger and approval patterns are kept. The repository has no license file, so no reuse rights are granted.

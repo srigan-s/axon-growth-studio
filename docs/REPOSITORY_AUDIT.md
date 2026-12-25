@@ -2,11 +2,11 @@
 
 This describes the code before the Axon work. For the current state see [ARCHITECTURE.md](ARCHITECTURE.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
-Subject: the code imported as commit `19c0f47`, copied unmodified from `mirror-phys-growth` at `bd03b2b` (author: Praveena Chenthooran). Audited 2026-12-25, before any Axon change. The tree hash of the import matches the upstream commit.
+Subject: the code imported as commit `19c0f47`, copied unmodified from an existing app by another developer. Audited 2026-12-25, before any Axon change. The tree hash of the import matches the upstream commit.
 
 ## What it was
 
-A healthcare customer-discovery app ("Growth Studio") for Medicare ACOs, written as an independent prototype for Beacon Health. It contained no pharmaceutical data, no scientific sources and no Axon concepts.
+A customer-discovery app for a different industry. It contained no pharmaceutical data, no scientific sources and no Axon concepts.
 
 | Area | Finding |
 |---|---|

@@ -1,15 +1,15 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { ArrowRight, CalendarClock, Database, ListChecks, Trophy } from "lucide-react";
+import { ArrowRight, Database } from "lucide-react";
 import Link from "next/link";
 import { api } from "../../../convex/_generated/api";
-import { human, STAGES } from "../../../domain/stages";
-import { KpiStrip, Meter, PageHeader, Section } from "../../_components/kit";
+import { human } from "../../../domain/stages";
+import { KpiStrip, PageHeader, Section } from "../../_components/kit";
 import { Fit, Loading, label, OrgLink, orgHref, useTask } from "../../_components/studio";
 import { EmptyState } from "../../_components/ui";
 import { useWorkspace } from "../../_components/Workspace";
-import { formatDate, formatInt, formatUsd } from "../../_lib/format";
+import { formatDate, formatInt } from "../../_lib/format";
 
 export default function OverviewPage() {
   const { workspaceId } = useWorkspace();
@@ -17,13 +17,11 @@ export default function OverviewPage() {
   const load = useMutation(api.ingest.loadSnapshot);
   const { busy, run, feedback } = useTask();
   if (!d) return <Loading what="overview" />;
-  const max = Math.max(1, ...d.types.map((t) => t.count));
-  const stageCount = new Map(d.stages.map((s) => [s.key, s.count]));
   return (
     <>
       <PageHeader
         title="Overview"
-        sub="Which preclinical research teams look like a fit for Axon, what the public evidence says, and what needs a decision next."
+        sub="Find research teams that fit Axon, check the evidence, and decide who to contact."
         actions={
           <Link className="btn btn-primary" href="/discovery">
             Find organizations <ArrowRight size={15} aria-hidden />
@@ -57,28 +55,30 @@ export default function OverviewPage() {
               {
                 value: formatInt(d.organizations),
                 label: "Organizations",
-                hint: `${formatInt(d.sources)} public sources`,
+                href: "/organizations",
               },
-              { value: d.shortlisted, label: "Shortlisted" },
+              {
+                value: d.shortlisted,
+                label: "Shortlisted",
+                href: "/organizations?view=shortlist",
+              },
               {
                 value: d.researched,
                 label: "Researched",
-                hint: d.running ? `${d.running} running` : `${d.failed} failed`,
+                hint: d.running ? `${d.running} running` : undefined,
+                href: "/research",
               },
               {
-                value: d.opportunities,
-                label: "Axon opportunities",
-                hint: "Hypotheses to validate",
+                value: d.pendingReview,
+                label: "Drafts to review",
+                href: "/outreach?status=pending_review",
               },
-              { value: d.proposals, label: "Pilot proposals" },
-              { value: formatUsd(d.costMicros), label: "AI spend" },
             ]}
           />
           <div className="grid-main">
             <div>
               <Section
                 title="Strongest prospects"
-                icon={<Trophy size={18} aria-hidden />}
                 id="top"
                 action={<Link href="/organizations">All organizations</Link>}
               >
@@ -87,8 +87,7 @@ export default function OverviewPage() {
                     <thead>
                       <tr>
                         <th>Organization</th>
-                        <th>Type</th>
-                        <th>Observed fit</th>
+                        <th>Fit</th>
                         <th>Stage</th>
                       </tr>
                     </thead>
@@ -97,8 +96,8 @@ export default function OverviewPage() {
                         <tr key={o.id}>
                           <td>
                             <OrgLink id={o.id} name={o.name} />
+                            <span className="sub">{label(o.orgType)}</span>
                           </td>
-                          <td>{label(o.orgType)}</td>
                           <td>
                             <Fit fit={o.observedFit} coverage={o.coverage} />
                           </td>
@@ -108,25 +107,18 @@ export default function OverviewPage() {
                     </tbody>
                   </table>
                 </div>
-                <p className="muted small">
-                  Ranked by fit adjusted for evidence coverage. Competitors, existing associations
-                  and out-of-scope organizations are left out.
-                </p>
               </Section>
             </div>
             <div>
-              <Section
-                title="Needs a decision"
-                icon={<ListChecks size={18} aria-hidden />}
-                id="decide"
-                tone="panel"
-              >
+              <Section title="Needs a decision" id="decide" tone="panel">
                 <ul className="plain-list">
-                  <li>
-                    <Link href="/outreach?status=pending_review">
-                      <strong className="num">{d.pendingReview}</strong> outreach drafts to review
-                    </Link>
-                  </li>
+                  {d.pendingReview ? (
+                    <li>
+                      <Link href="/outreach?status=pending_review">
+                        <strong className="num">{d.pendingReview}</strong> outreach drafts to review
+                      </Link>
+                    </li>
+                  ) : null}
                   {d.duplicates ? (
                     <li>
                       <Link href="/settings?tab=data">
@@ -137,37 +129,13 @@ export default function OverviewPage() {
                   {d.due.map((o) => (
                     <li key={o.id}>
                       <Link href={orgHref(o.id)}>
-                        <CalendarClock size={14} aria-hidden /> {o.name}:{" "}
-                        {o.nextAction ?? "follow up"} ({formatDate(o.followUpDate ?? "")})
+                        {o.name}: {o.nextAction ?? "follow up"} ({formatDate(o.followUpDate ?? "")})
                       </Link>
                     </li>
                   ))}
-                </ul>
-              </Section>
-              <Section
-                title="Pipeline"
-                id="pipe"
-                tone="panel"
-                action={<Link href="/pipeline">Open</Link>}
-              >
-                <dl className="counts">
-                  {STAGES.filter((s) => stageCount.get(s)).map((s) => (
-                    <div key={s}>
-                      <dt>{human(s)}</dt>
-                      <dd className="num">{stageCount.get(s)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </Section>
-              <Section title="Who is in the directory" id="types" tone="panel">
-                <ul className="bars">
-                  {d.types.map((t) => (
-                    <li key={t.key}>
-                      <Link href={`/organizations?type=${t.key}`}>{label(t.key)}</Link>
-                      <Meter value={t.count} max={max} label={label(t.key)} tone="neutral" />
-                      <span className="num">{t.count}</span>
-                    </li>
-                  ))}
+                  {d.pendingReview || d.duplicates || d.due.length ? null : (
+                    <li className="muted">Nothing is waiting for you.</li>
+                  )}
                 </ul>
               </Section>
             </div>

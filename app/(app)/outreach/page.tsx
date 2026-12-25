@@ -22,13 +22,10 @@ export default function OutreachPage() {
   const rows = all.filter((d) => d.status === status);
   return (
     <>
-      <PageHeader
-        title="Outreach"
-        sub="Every message starts from a cited observation and waits for a person's approval."
-      />
+      <PageHeader title="Outreach" sub="Read each draft, then approve it or send it back." />
       <Notice
         compact
-        title="This app never sends messages. Approved text is copied or downloaded, and you send it from your own account."
+        title="This app never sends messages. You copy approved text and send it yourself."
       />
       {all.length ? (
         <>
@@ -41,13 +38,15 @@ export default function OutreachPage() {
           <h2 className="sr-only">Drafts</h2>
           <div className="stack">
             {rows.length ? (
-              rows.map((d) => (
-                <div key={d._id} className="draft-wrap">
-                  <Link className="sub" href={orgHref(d.organizationId, "outreach")}>
-                    Open {d.orgName}
-                  </Link>
-                  <DraftCard draft={d} orgName={d.orgName} />
-                </div>
+              rows.map((d, i) => (
+                <DraftCard
+                  key={d._id}
+                  draft={d}
+                  orgName={d.orgName}
+                  title={d.orgName}
+                  href={orgHref(d.organizationId, "outreach")}
+                  first={i === 0}
+                />
               ))
             ) : (
               <EmptyState title={`Nothing ${human(status).toLowerCase()}`}>
