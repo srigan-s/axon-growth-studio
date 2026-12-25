@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { CAPABILITIES } from "../domain/capabilities";
 import { type Identity, normalizeName, resolve } from "../domain/entity";
+import { MATCH_PARTS, RUBRICS } from "../domain/explain";
 import { extractClaims, type SourceDoc } from "../domain/extraction";
-import { type Capability, matchCapabilities } from "../domain/matching";
+import { type Capability, MATCH_WEIGHTS, matchCapabilities } from "../domain/matching";
 import {
   assessDimensions,
   combine,
@@ -11,6 +13,8 @@ import {
   type ScoringInput,
 } from "../domain/scoring";
 import { type Candidate, exclusionReason, StrategyConfig } from "../domain/strategy";
+import { TOOLS } from "../domain/taxonomy";
+import { estimateValue, exampleInputs, valueProblem } from "../domain/value";
 import { looksInjected, verifyClaim } from "../domain/verification";
 
 function first<T>(xs: T[]): T {
@@ -278,5 +282,58 @@ describe("strategy filters", () => {
     expect(r({ excludedAreas: ["oncology"] })).toBe("Excluded scientific area");
     expect(r({ requireFundingSignal: true })).toBe("No funding signal");
     expect(r({ minCoverage: 60 })).toBe("Evidence coverage");
+  });
+});
+
+describe("published definitions and the value estimate", () => {
+  it("states the highest score each rubric can really reach", () => {
+    const claims: ScoringClaim[] = [];
+    const add = (claimType: string, claimKey: string) => {
+      for (let i = 0; i < 60; i++)
+        claims.push({
+          id: `${claimType}-${claimKey}-${i}`,
+          sourceId: `s${i}`,
+          claimType,
+          claimKey,
+          polarity: "supports",
+          confidence: "high",
+          url: "https://example.org",
+          publishedAt: "2025-12-01",
+        } as ScoringClaim);
+    };
+    for (const k of ["docking", "virtual_screening", "admet", "molecular_dynamics"])
+      add("workflow", k);
+    for (const t of TOOLS) add("tool", t.key);
+    add("modality", "small_molecule");
+    add("bottleneck", "compute_cost");
+    add("funding", "financing");
+    add("hiring", "computational_hiring");
+    const dims = assessDimensions({
+      topicWorks: 500,
+      topicWorksUrl: null,
+      claims,
+      grants: [{ id: "g", url: "u", awardUsd: 2e7, startsOn: "2025-10-01", active: true }],
+      trials: Array.from({ length: 30 }, (_, i) => ({ id: `t${i}`, url: "u", active: true })),
+      asOf: "2026-01-01",
+    });
+    expect(Object.fromEntries(dims.map((d) => [d.dimension, d.score]))).toEqual(
+      Object.fromEntries(Object.entries(RUBRICS).map(([k, r]) => [k, r.max])),
+    );
+  });
+  it("works out hours and dollars, and refuses impossible numbers", () => {
+    const v = { runsPerMonth: 10, hoursPerRun: 5, shareLow: 10, shareHigh: 30, hourlyRate: 80 };
+    expect(estimateValue(v)).toEqual({
+      hoursToday: 50,
+      hoursLow: 5,
+      hoursHigh: 15,
+      dollarsLow: 400,
+      dollarsHigh: 1200,
+    });
+    expect(valueProblem(v)).toBeNull();
+    for (const c of CAPABILITIES) expect(valueProblem(exampleInputs(c.key))).toBeNull();
+    expect(valueProblem({ ...v, shareLow: 40 })).toContain("above");
+    expect(valueProblem({ ...v, shareHigh: 101 })).toContain("High share");
+    expect(valueProblem({ ...v, runsPerMonth: Number.NaN })).toContain("Runs");
+    expect(valueProblem({ ...v, hoursPerRun: -1 })).toContain("hours");
   });
 });

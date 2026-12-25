@@ -30,7 +30,7 @@ export const orgOpportunities = async (ctx: QueryCtx, organizationId: Id<"organi
       .take(50)
   ).sort((a, b) => b.score - a.score);
 
-/** Rebuilds opportunities from current evidence. A person's accept or dismiss decision survives. */
+/** Rebuilds opportunities from current evidence. A person's decision and value numbers survive. */
 export async function writeOpportunities(ctx: MutationCtx, org: Doc<"organizations">, p: Profile) {
   const built = buildOpportunities({
     name: org.name,
@@ -40,16 +40,19 @@ export async function writeOpportunities(ctx: MutationCtx, org: Doc<"organizatio
     capabilities: await loadCapabilities(ctx, org.workspaceId),
   });
   const old = await orgOpportunities(ctx, org._id);
-  const review = new Map(old.map((o) => [o.capabilityKey, o.review]));
+  const kept = new Map(old.map((o) => [o.capabilityKey, o]));
   for (const o of old) await ctx.db.delete(o._id);
-  for (const o of built)
+  for (const o of built) {
+    const was = kept.get(o.capabilityKey);
     await ctx.db.insert("opportunities", {
       ...o,
       workspaceId: org.workspaceId,
       organizationId: org._id,
-      review: review.get(o.capabilityKey) ?? "hypothesis",
+      review: was?.review ?? "hypothesis",
+      ...(was?.value ? { value: was.value } : {}),
       updatedAt: Date.now(),
     });
+  }
   return built.length;
 }
 

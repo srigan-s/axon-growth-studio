@@ -192,6 +192,35 @@ describe("research", () => {
     expect(run.costMicros).toBe(0);
   });
 
+  it("keeps a team's value numbers through new research, without changing any score", async () => {
+    const s = await researched();
+    const [o] = (await s.get()).opportunities;
+    if (!o) throw new Error("no opportunity");
+    expect(o.value).toBeUndefined();
+    const { workspaceId } = s.args;
+    const value = { runsPerMonth: 10, hoursPerRun: 5, shareLow: 10, shareHigh: 30, hourlyRate: 80 };
+    const args = { workspaceId, opportunityId: o._id, value };
+    await expect(s.rev.mutation(api.outreach.setValue, args)).rejects.toThrow();
+    await expect(
+      s.ana.mutation(api.outreach.setValue, { ...args, value: { ...value, shareLow: 40 } }),
+    ).rejects.toThrow("low share");
+    await s.ana.mutation(api.outreach.setValue, args);
+    const again = { ...s.args, fresh: false, mode: "rules" as const };
+    const runId = await s.ana.mutation(api.research.start, again);
+    await settle(s.t, finished(s.t, runId));
+    const same = async () =>
+      (await s.get()).opportunities.find((x) => x.capabilityKey === o.capabilityKey);
+    const after = await same();
+    expect(after).toMatchObject({ value, score: o.score });
+    if (!after) return;
+    await s.ana.mutation(api.outreach.setValue, {
+      workspaceId,
+      opportunityId: after._id,
+      value: null,
+    });
+    expect((await same())?.value).toBeUndefined();
+  });
+
   it("records unreachable sources as warnings and keeps the stored evidence", async () => {
     const s = await researched(true);
     const run = await runOf(s.t, s.runId);

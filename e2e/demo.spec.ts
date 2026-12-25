@@ -147,6 +147,26 @@ test("shows an opportunity with evidence, hypothesis and unknowns, then records 
   ).toBeVisible();
 });
 
+test("estimates value from example numbers until a person enters real ones", async () => {
+  await tab("match");
+  const card = main().locator(".opp").first();
+  await expect(card.getByText("Example numbers, not evidence")).toBeVisible();
+  await card.getByText("Enter this team's numbers").click();
+  const fill = (name: string, n: string) => card.getByLabel(name).fill(n);
+  await fill("Runs a month", "10");
+  await fill("Hands-on hours a run", "5");
+  await fill("Time removed, low %", "50");
+  await fill("Time removed, high %", "30");
+  await expect(card.getByRole("button", { name: "Save numbers" })).toBeDisabled();
+  await fill("Time removed, low %", "10");
+  await fill("Cost of an hour, $", "80");
+  await card.getByRole("button", { name: "Save numbers" }).click();
+  await expect(card.getByText("Numbers entered by your team")).toBeVisible();
+  await page.reload();
+  await expect(card.locator("summary").first()).toContainText("5 to 15 hours a month, estimate");
+  await expect(card.getByText("$400 to $1,200 a month").first()).toBeVisible();
+});
+
 test("contacts are sourced or openly absent, never guessed", async () => {
   await tab("outreach");
   await expect(
@@ -238,7 +258,7 @@ test("saves the AI budget", async () => {
 
 test("every page passes axe and fits a phone", async () => {
   test.setTimeout(180_000);
-  const pages = "overview discovery organizations research outreach settings".split(" ");
+  const pages = "overview discovery organizations research outreach settings guide".split(" ");
   const tabs = "fit evidence match pilot outreach history".split(" ");
   const urls = [
     "/",

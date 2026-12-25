@@ -63,3 +63,16 @@ match = 0.60 × workflow evidence
 ```
 
 The weights and caps are judgments. They aren't fitted to sales outcomes, because there are none. [EVALUATION.md](EVALUATION.md) tests how far the ranking depends on them.
+
+## Estimated value
+
+In `domain/value.ts`. Shown beside each match, in hours and dollars a month:
+
+```
+hours freed = runs a month × hands-on hours a run × share of that time removed
+dollars     = hours freed × cost of an hour
+```
+
+Public sources don't say how often a team runs a workflow, how long it takes or how much Axon saves. The starting numbers are placeholders chosen for this demo and labelled "Example numbers, not evidence" until someone enters the team's own. All capabilities start with a 20 to 40% share and $100 an hour. The estimate never changes match, fit or ranking, and isn't put in a proposal or draft. Estimates for different matches can cover the same hours, so don't add them up.
+
+The definitions shown in the app come from `domain/explain.ts`. A test checks its maximum for each of the six scores against the scoring code.

@@ -9,9 +9,11 @@ import { useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { CAPABILITIES } from "../../../../domain/capabilities";
+import { RUBRICS } from "../../../../domain/explain";
 import { DEFAULT_WEIGHTS, DIMENSION_LABELS, type Dimension } from "../../../../domain/scoring";
 import { human, OUTREACH_KINDS } from "../../../../domain/stages";
 import { DraftCard } from "../../../_components/DraftCard";
+import { MetricNote, RubricRules } from "../../../_components/explain";
 import { Meter, PageHeader, ScoreRing, Section } from "../../../_components/kit";
 import { Opportunity } from "../../../_components/Opportunity";
 import { Proposal } from "../../../_components/Proposal";
@@ -216,11 +218,7 @@ function FitTab({ d }: { d: Data }) {
       <div>
         {a ? (
           <>
-            <p className="muted lead">
-              <strong>Fit</strong> averages only the dimensions with evidence.{" "}
-              <strong>Coverage</strong> is how much of the scoring weight has evidence. An unknown
-              is never counted as zero.
-            </p>
+            <MetricNote of={["fit", "coverage"]} />
             <Section id="dims" title="How well it fits">
               <ul className="dims">
                 {a.dimensions.map((x) => {
@@ -236,7 +234,14 @@ function FitTab({ d }: { d: Data }) {
                         {x.score === null ? "Unknown" : Math.round(x.score)}
                       </span>
                       <div className="dim-basis">
+                        <p>
+                          <strong>{RUBRICS[x.dimension as Dimension].question}</strong>
+                        </p>
                         <p>{x.rationale}</p>
+                        <details className="more rules">
+                          <summary>How this is scored</summary>
+                          <RubricRules r={RUBRICS[x.dimension as Dimension]} />
+                        </details>
                         {x.supporting.length || x.missing.length || x.contradicting.length ? (
                           <details className="more">
                             <summary>
@@ -294,7 +299,8 @@ function FitTab({ d }: { d: Data }) {
             </Section>
 
             <details className="more">
-              <summary>Score details</summary>
+              <summary>Ranking score and check date</summary>
+              <MetricNote of={["ranking", "confidence"]} />
               <dl className="counts">
                 <div>
                   <dt>Observed fit</dt>
@@ -360,6 +366,7 @@ function MatchTab({ d }: { d: Data }) {
   return (
     <>
       <Section id="opps" title="Where Axon might help">
+        <MetricNote of={["match", "value"]} />
         {d.opportunities.length ? (
           <div className="stack">
             {d.opportunities.map((x, i) => (
@@ -367,6 +374,10 @@ function MatchTab({ d }: { d: Data }) {
                 key={x._id}
                 o={x}
                 first={i === 0}
+                parts={
+                  d.assessment?.matches.find((m) => m.capabilityKey === x.capabilityKey)
+                    ?.components ?? null
+                }
                 sourceUrl={(k) => d.sources.find((s) => s.key === k) ?? null}
               />
             ))}

@@ -15,6 +15,7 @@
 - Many contacts are paper authors who may have moved. Check before writing.
 - Duplicate detection misses many trading names that differ from the legal name.
 - The snapshot is from 2026-12-25 and doesn't refresh itself. Run `bun run snapshot`, or research an organization live.
+- Estimated hours and dollars start from example numbers, not evidence. They mean something only after a team gives its own, and the share of time Axon removes needs a pilot to measure.
 
 ## Technical
 

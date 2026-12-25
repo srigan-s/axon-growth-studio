@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { FlaskConical } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -32,7 +33,12 @@ export default function ResearchPage() {
     <>
       <PageHeader
         title="Research"
-        sub="Seven agents collect public sources, check every claim, score the fit and prepare a pilot."
+        sub={
+          <>
+            Seven agents collect public sources, check every claim, score the fit and prepare a
+            pilot. <Link href="/guide#agents">What each agent does</Link>
+          </>
+        }
       />
       {feedback}
       <form

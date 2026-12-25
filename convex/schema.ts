@@ -16,6 +16,7 @@ import {
   runStatus,
   stage,
   text,
+  valueInputs,
 } from "./lib/validators";
 
 const owned = { workspaceId: v.id("workspaces") };
@@ -227,6 +228,8 @@ export default defineSchema({
     ...forOrg,
     ...opportunityFields,
     review: v.union(v.literal("hypothesis"), v.literal("accepted"), v.literal("dismissed")),
+    /** Absent until a person replaces the example numbers. */
+    value: v.optional(valueInputs),
     updatedAt: v.number(),
   })
     .index("by_org", ["organizationId"])

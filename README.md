@@ -20,10 +20,12 @@ Inside an organization:
 
 - **Fit.** Six scores computed in code. Fit is shown next to evidence coverage, and missing evidence is shown as unknown, never as zero.
 - **Evidence.** Every finding with its quote, source link and checks.
-- **Axon match.** Published work matched to capabilities Mirror Physics documents publicly, with what was observed, the hypothesis and the unknowns kept apart.
+- **Axon match.** Published work matched to capabilities Mirror Physics documents publicly, with what was observed, the hypothesis and the unknowns kept apart. Each match shows how its score adds up, and an estimate of hours and dollars a month that starts from labelled example numbers you replace with the team's own.
 - **Pilot.** An 18-section proposal you can edit, export or print.
 - **Outreach.** Contacts that come only from a named public page or paper, and the drafts.
 - **History.** Owner, next step, stage and every change.
+
+**How it works**, at the foot of the sidebar, defines every number, the six fit scores and the seven agents.
 
 ![Fit of one organization](docs/screenshots/qualification.png)
 

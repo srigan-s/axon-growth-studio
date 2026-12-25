@@ -976,3 +976,123 @@ input[type="checkbox"] {
     padding-inline: 6px;
   }
 }
+
+/* Numbers on a match, and the page that defines them */
+.opp-value {
+  font-size: var(--text-component);
+  font-weight: 600;
+}
+.opp-value .sub {
+  display: inline;
+  font-weight: 400;
+}
+.opp-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5);
+  margin-bottom: var(--s5);
+  padding: var(--s4);
+  background: var(--elevated);
+  border-radius: var(--radius-sm);
+}
+.opp-numbers h4 {
+  margin: 0 0 6px;
+  font-size: var(--text-component);
+}
+.opp-numbers p {
+  margin: 0 0 var(--s3);
+}
+.opp-numbers dd {
+  white-space: nowrap;
+}
+.value-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+  gap: var(--s3);
+}
+.value-form .field {
+  margin: 0;
+}
+.value-form .field > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--text-meta);
+}
+.value-form .field input {
+  width: 100%;
+}
+.value-form > p,
+.value-form > .row {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.value-preview {
+  font-weight: 600;
+}
+.agent-result strong {
+  display: block;
+  color: var(--text);
+  font-weight: 450;
+}
+.metric-note a,
+.ph-sub a,
+.guide-nav a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.guide-nav {
+  gap: var(--s4);
+}
+.guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.guide-link:hover,
+.guide-link[aria-current] {
+  color: var(--accent);
+}
+.guide-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-list > li {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 72ch);
+  gap: var(--s5);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--border);
+}
+.guide-list h3 {
+  margin: 0;
+  font-size: var(--text-component);
+}
+.guide-list p {
+  margin: 0 0 var(--s2);
+}
+.guide-list ul,
+.rules ul {
+  margin: 0 0 var(--s2);
+  padding-left: 18px;
+  list-style: disc;
+}
+#numbers,
+#fit,
+#agents {
+  scroll-margin-top: var(--s5);
+}
+@media (max-width: 1000px) {
+  .opp-numbers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .guide-list > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+  }
+}

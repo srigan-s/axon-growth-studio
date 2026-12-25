@@ -110,7 +110,7 @@ export type Proposal = {
 const bullets = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
 const uniq = <T>(xs: T[]) => [...new Set(xs)];
 
-/** Every section is assembled from stored evidence and the capability catalog. Nothing here estimates savings. */
+/** Every section is assembled from stored evidence and the capability catalog. No savings figure is included: the value estimate stays in the app. */
 export function buildProposal(input: {
   org: {
     name: string;
@@ -255,6 +255,7 @@ export function buildProposal(input: {
       bullets(
         uniq([...leadCap.pilot.success, "Time and hands-on effort, recorded for both approaches"]),
       ),
+      "**How value will be measured:** hours freed a month = (hands-on hours per run today − hands-on hours per run with Axon) × runs a month. Multiply by the cost of an hour to get dollars.",
     ].join("\n\n"),
     validation: bullets([
       "Fix datasets, settings and thresholds before seeing results",
@@ -265,6 +266,7 @@ export function buildProposal(input: {
     questions: bullets(
       uniq([
         ...opps.slice(0, 4).flatMap((o) => o.validate),
+        "How many times a month does this run, and how many hands-on hours does each run take?",
         "What would make this pilot not worth doing?",
       ]),
     ),

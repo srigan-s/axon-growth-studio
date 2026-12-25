@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { ORG_TYPES } from "../../../domain/taxonomy";
+import { MetricNote } from "../../_components/explain";
 import { Drawer, PageHeader } from "../../_components/kit";
 import { OrgTable } from "../../_components/OrgTable";
 import { Pipeline } from "../../_components/Pipeline";
@@ -132,6 +133,7 @@ export default function OrganizationsPage() {
               </button>
             ) : null}
           </div>
+          <MetricNote of={["fit", "coverage", "ranking"]} />
           {view === "pipeline" ? (
             <Pipeline rows={deals} />
           ) : (

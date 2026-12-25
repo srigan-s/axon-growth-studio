@@ -5,6 +5,7 @@ import { ArrowRight, Database } from "lucide-react";
 import Link from "next/link";
 import { api } from "../../../convex/_generated/api";
 import { human } from "../../../domain/stages";
+import { MetricNote } from "../../_components/explain";
 import { KpiStrip, PageHeader, Section } from "../../_components/kit";
 import { Fit, Loading, label, OrgLink, orgHref, useTask } from "../../_components/studio";
 import { EmptyState } from "../../_components/ui";
@@ -82,6 +83,7 @@ export default function OverviewPage() {
                 id="top"
                 action={<Link href="/organizations">All organizations</Link>}
               >
+                <MetricNote of={["fit", "coverage"]} />
                 <div className="tbl-wrap">
                   <table className="tbl">
                     <thead>

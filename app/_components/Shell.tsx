@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   Building2,
   Compass,
   FlaskConical,
@@ -76,6 +77,13 @@ export function Shell({
           })}
         </nav>
         <div className="sidebar-foot">
+          <Link
+            className="guide-link"
+            href="/guide"
+            aria-current={pathname === "/guide" ? "page" : undefined}
+          >
+            <BookOpen size={15} aria-hidden /> How it works
+          </Link>
           {userSlot}
           <p className="disclaimer">Independent demonstration. Not a Mirror Physics product.</p>
         </div>

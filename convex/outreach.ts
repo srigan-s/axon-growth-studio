@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { checkDraft, draftHash } from "../domain/outreach";
+import { valueProblem } from "../domain/value";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { assertOwned, audit, requireMember } from "./lib/auth";
@@ -7,7 +8,7 @@ import { fail } from "./lib/errors";
 import { orgSources } from "./lib/evidence";
 import { latestProposal, writeDraft, writeProposal } from "./lib/solutions";
 import { advanceStage } from "./lib/stages";
-import { outreachKind, text } from "./lib/validators";
+import { outreachKind, text, valueInputs } from "./lib/validators";
 
 const editors = ["admin", "analyst"] as const;
 const orgArgs = { workspaceId: v.id("workspaces"), organizationId: v.id("organizations") };
@@ -179,6 +180,30 @@ export const reviewOpportunity = mutation({
       "opportunity.reviewed",
       opportunityId,
       review,
+    );
+  },
+});
+
+/** Saves a team's own numbers for the value estimate, or null to go back to the examples. */
+export const setValue = mutation({
+  args: {
+    workspaceId: v.id("workspaces"),
+    opportunityId: v.id("opportunities"),
+    value: v.union(valueInputs, v.null()),
+  },
+  handler: async (ctx, { workspaceId, opportunityId, value }) => {
+    const { identity } = await requireMember(ctx, workspaceId, editors);
+    assertOwned(await ctx.db.get(opportunityId), workspaceId);
+    const problem = value && valueProblem(value);
+    if (problem) fail("INVALID_INPUT", problem);
+    await ctx.db.patch(opportunityId, { value: value ?? undefined, updatedAt: Date.now() });
+    await audit(
+      ctx,
+      workspaceId,
+      identity.tokenIdentifier,
+      "opportunity.value_saved",
+      opportunityId,
+      value ? JSON.stringify(value) : "reset to examples",
     );
   },
 });

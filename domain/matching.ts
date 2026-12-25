@@ -1,6 +1,13 @@
 import { TOOLS } from "./taxonomy";
 
 export const MATCH_VERSION = "match-1.0.0";
+/** Most points each part can add to a match score. They sum to 100. */
+export const MATCH_WEIGHTS = {
+  taxonomy: 60,
+  toolOverlap: 15,
+  textSimilarity: 10,
+  documentation: 15,
+} as const;
 export interface Capability {
   key: string;
   name: string;
@@ -104,11 +111,11 @@ export function matchCapabilities(caps: Capability[], claims: MatchClaim[]): Mat
       };
       const score =
         Math.round(
-          1000 *
-            (0.6 * c.taxonomy +
-              0.15 * c.toolOverlap +
-              0.1 * c.textSimilarity +
-              0.15 * c.documentation),
+          10 *
+            (MATCH_WEIGHTS.taxonomy * c.taxonomy +
+              MATCH_WEIGHTS.toolOverlap * c.toolOverlap +
+              MATCH_WEIGHTS.textSimilarity * c.textSimilarity +
+              MATCH_WEIGHTS.documentation * c.documentation),
         ) / 10;
       return [
         {

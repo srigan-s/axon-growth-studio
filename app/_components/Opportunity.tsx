@@ -4,6 +4,8 @@ import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../convex/_generated/api";
 import { CAPABILITIES } from "../../domain/capabilities";
+import { estimateValue, exampleInputs, hoursText } from "../../domain/value";
+import { MatchNumbers, type MatchParts } from "./MatchNumbers";
 import { External, StatusBadge, useTask } from "./studio";
 import { Badge } from "./ui";
 import { useWorkspace } from "./Workspace";
@@ -18,10 +20,12 @@ export const DOC_LABEL: Record<string, string> = {
 export function Opportunity({
   o,
   first,
+  parts,
   sourceUrl,
 }: {
   o: Opp;
   first: boolean;
+  parts: MatchParts | null;
   sourceUrl: (key: string) => { url: string; title: string } | null;
 }) {
   const { workspaceId } = useWorkspace();
@@ -45,12 +49,23 @@ export function Opportunity({
         <summary>
           <h3>{o.title}</h3>
           <StatusBadge status={o.review} />
-          <span className="opp-score num" title="Match score">
+          <span className="opp-score num">
             {Math.round(o.score)}
             <span className="sub"> match</span>
           </span>
+          <span className="opp-value num">
+            {hoursText(estimateValue(o.value ?? exampleInputs(o.capabilityKey)))}
+            <span className="sub"> hours a month, {o.value ? "estimate" : "example"}</span>
+          </span>
         </summary>
         {feedback}
+        <MatchNumbers
+          id={o._id}
+          capabilityKey={o.capabilityKey}
+          score={o.score}
+          parts={parts}
+          saved={o.value}
+        />
         <div className="opp-map">
           <section>
             <h4>Observed in public sources</h4>

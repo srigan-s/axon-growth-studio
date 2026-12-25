@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { RotateCcw, Square } from "lucide-react";
 import { api } from "../../convex/_generated/api";
+import { AGENTS } from "../../domain/explain";
 import { human } from "../../domain/stages";
 import { formatTimestamp } from "../_lib/format";
 import { StatusBadge, useTask } from "./studio";
@@ -82,13 +83,18 @@ export function RunView({ run }: { run: RunData }) {
         </Notice>
       ) : null}
       <ol className="agents">
-        {run.agents.map((a) => (
+        {run.agents.map((a, i) => (
           <li key={a._id} data-status={a.status}>
             <details open={a.status === "running" || a.status === "failed"}>
               <summary>
-                <span className="agent-name">{human(a.agent)}</span>
+                <span className="agent-name">
+                  {i + 1}. {human(a.agent)}
+                </span>
                 <StatusBadge status={a.status} />
-                <span className="agent-result">{a.error ?? a.result ?? ""}</span>
+                <span className="agent-result">
+                  <strong>{AGENTS.find((x) => x.key === a.agent)?.job}</strong>
+                  {a.error || a.result ? <span className="sub">{a.error ?? a.result}</span> : null}
+                </span>
               </summary>
               <div className="agent-body">
                 {a.steps.length ? (

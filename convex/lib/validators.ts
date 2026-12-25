@@ -122,6 +122,15 @@ export const opportunityFields = {
   validate: v.array(v.string()),
 };
 
+/** A team's own numbers for the value estimate (domain/value.ts). */
+export const valueInputs = v.object({
+  runsPerMonth: v.number(),
+  hoursPerRun: v.number(),
+  shareLow: v.number(),
+  shareHigh: v.number(),
+  hourlyRate: v.number(),
+});
+
 export const capabilityFields = {
   key: v.string(),
   name: v.string(),
