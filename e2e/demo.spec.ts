@@ -167,6 +167,21 @@ test("estimates value from example numbers until a person enters real ones", asy
   await expect(card.getByText("$400 to $1,200 a month").first()).toBeVisible();
 });
 
+test("finds warmer leads from labelled sample data without a key", async () => {
+  await page.goto("/overview");
+  await expect(main().getByText("These signals, scores and contacts are made up")).toBeVisible();
+  await button("Find warmer leads").click();
+  const leads = main().getByRole("region", { name: "Warm leads" });
+  await expect(leads.locator("tbody tr")).toHaveCount(10, { timeout: 30_000 });
+  await expect(leads.locator("tbody .warm-score", { hasText: "(sample)" })).toHaveCount(10);
+  await tab("outreach");
+  await button(/^Check (warmth|again)/).click();
+  const why = main().getByRole("region", { name: "Reasons to talk now" });
+  await expect(why.locator(".warm-list > li")).toHaveCount(5, { timeout: 30_000 });
+  await expect(why.getByText("Sample data")).toBeVisible();
+  await expect(why.locator("a[target=_blank]")).toHaveCount(0);
+});
+
 test("contacts are sourced or openly absent, never guessed", async () => {
   await tab("outreach");
   await expect(

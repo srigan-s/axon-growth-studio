@@ -75,4 +75,18 @@ dollars     = hours freed × cost of an hour
 
 Public sources don't say how often a team runs a workflow, how long it takes or how much Axon saves. The starting numbers are placeholders chosen for this demo and labelled "Example numbers, not evidence" until someone enters the team's own. All capabilities start with a 20 to 40% share and $100 an hour. The estimate never changes match, fit or ranking, and isn't put in a proposal or draft. Estimates for different matches can cover the same hours, so don't add them up.
 
+## Warmth
+
+In `domain/warmth.ts`. It answers a different question from fit: is there a reason to talk now?
+
+| Signal | Points |
+|---|---|
+| Hiring computational chemists | 30 |
+| New funding, last 12 months | 25 |
+| New R&D leader, last 12 months | 20 |
+| Investing in computational tools, last 12 months | 15 |
+| Relevant person found, with a profile link | 10 |
+
+The first four count only with a source and at least 65% confidence, and the dated ones need a date. 50 or more is warm. If none of the first four could be checked, warmth is unknown, not zero. The points are judgments, not fitted to sales outcomes. Warmth never changes fit, coverage or ranking, and doesn't mean the organization knows Mirror Physics or wants to buy.
+
 The definitions shown in the app come from `domain/explain.ts`. A test checks its maximum for each of the six scores against the scoring code.

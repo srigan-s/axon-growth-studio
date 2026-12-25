@@ -1,5 +1,6 @@
 import { MATCH_WEIGHTS } from "./matching";
 import type { Dimension } from "./scoring";
+import { MIN_CONFIDENCE, RECENT_MONTHS, WARM_AT, WARMTH_SIGNALS } from "./warmth";
 
 /** The one place the app's plain-language definitions live, so every screen says the same thing. */
 
@@ -38,6 +39,17 @@ export const METRICS = {
     short: "staff time one team might get back each month",
     how: "Runs a month × hands-on hours a run × the share of that time Axon might remove. Dollars are those hours × the cost of an hour.",
     not: "Not evidence or a promise. It starts from example numbers until you enter the team's own, and it never changes match or fit.",
+  },
+  warmth: {
+    name: "Warmth",
+    unit: "0 to 100",
+    short: "how much reason there is to talk now",
+    how: `Points for ${Object.values(WARMTH_SIGNALS)
+      .map((s) => `${s.name.charAt(0).toLowerCase()}${s.name.slice(1)} (${s.points})`)
+      .join(
+        ", ",
+      )}. News must be from the last ${RECENT_MONTHS} months. News and job openings need a source and at least ${MIN_CONFIDENCE}% confidence. ${WARM_AT} or more is warm.`,
+    not: "Not a sign they know Mirror Physics or want to buy, and it never changes fit or ranking. Unknown if none of the timing signals could be checked.",
   },
   confidence: {
     name: "Confidence",

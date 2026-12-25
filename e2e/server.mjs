@@ -17,7 +17,7 @@ for (const p of ["convex", "domain", "data", "scripts", "package.json", "convex.
 symlinkSync(join(root, "node_modules"), join(dir, "node_modules"), "junction");
 
 // Cloud settings and provider keys must not reach the test backend.
-const { CONVEX_DEPLOY_KEY, CONVEX_DEPLOYMENT, ANTHROPIC_API_KEY, ...clean } = process.env;
+const { CONVEX_DEPLOY_KEY, CONVEX_DEPLOYMENT, ANTHROPIC_API_KEY, SIXTYFOUR_API_KEY, ...clean } = process.env;
 const env = { ...clean, CONVEX_AGENT_MODE: "anonymous" };
 const setup = spawnSync("node", ["scripts/setup.mjs"], { cwd: dir, env, stdio: "inherit" });
 const children = [];

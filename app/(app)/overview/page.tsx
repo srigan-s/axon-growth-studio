@@ -9,6 +9,7 @@ import { MetricNote } from "../../_components/explain";
 import { KpiStrip, PageHeader, Section } from "../../_components/kit";
 import { Fit, Loading, label, OrgLink, orgHref, useTask } from "../../_components/studio";
 import { EmptyState } from "../../_components/ui";
+import { WarmLeads } from "../../_components/Warmth";
 import { useWorkspace } from "../../_components/Workspace";
 import { formatDate, formatInt } from "../../_lib/format";
 
@@ -110,6 +111,7 @@ export default function OverviewPage() {
                   </table>
                 </div>
               </Section>
+              <WarmLeads />
             </div>
             <div>
               <Section title="Needs a decision" id="decide" tone="panel">

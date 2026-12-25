@@ -32,6 +32,7 @@ import {
 } from "../../../_components/studio";
 import { Tracking } from "../../../_components/Tracking";
 import { Badge, EmptyState, Notice } from "../../../_components/ui";
+import { Warmth } from "../../../_components/Warmth";
 import { useWorkspace } from "../../../_components/Workspace";
 import { formatDate, formatTimestamp } from "../../../_lib/format";
 
@@ -534,6 +535,7 @@ function OutreachTab({ d }: { d: Data }) {
   const [cap, setCap] = useState("");
   return (
     <>
+      <Warmth organizationId={d.org._id} />
       <Section id="people" title="People to contact">
         <Contacts d={d} />
       </Section>

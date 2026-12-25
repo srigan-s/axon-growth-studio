@@ -79,7 +79,14 @@ export async function fetchBounded(
   startUrl: string,
   limits: FetchLimits,
   fetchImpl: typeof fetch = fetch,
-  request: { method?: "GET" | "POST"; body?: string; accept?: string } = {},
+  request: {
+    method?: "GET" | "POST";
+    body?: string;
+    accept?: string;
+    /** Sent again after an approved redirect. With a secret here, allow no redirects. */
+    headers?: Record<string, string>;
+    okStatuses?: readonly number[];
+  } = {},
 ): Promise<Uint8Array> {
   let url = checkUrl(startUrl, limits.allowedHosts);
   const controller = new AbortController();
@@ -106,6 +113,7 @@ export async function fetchBounded(
               accept: request.accept ?? "application/json",
               "user-agent": USER_AGENT,
               ...(request.body ? { "content-type": "application/json" } : {}),
+              ...request.headers,
             },
             ...(request.body ? { body: request.body } : {}),
           }),
@@ -123,7 +131,7 @@ export async function fetchBounded(
       if (response.status === 429 || response.status >= 500) {
         throw new TransientFetchError(`Upstream status ${response.status}.`);
       }
-      if (response.status !== 200) {
+      if (!(request.okStatuses ?? [200]).includes(response.status)) {
         throw new PermanentFetchError(
           `http_${response.status}`,
           `Upstream status ${response.status}.`,

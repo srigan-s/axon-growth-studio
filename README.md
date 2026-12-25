@@ -14,7 +14,7 @@ The app has six pages, and each organization has its own workspace.
 2. **Organizations.** 190 real companies, universities and institutes with 1,872 public sources, built from OpenAlex, Europe PMC, NIH RePORTER and ClinicalTrials.gov. Search, filter, export to CSV, add your own, and track each one from shortlist to pilot.
 3. **Research.** Seven agents read registries and the organization's own website, check every quote, rescore and propose. Runs can be cancelled, retried and resumed.
 4. **Outreach.** Drafts go from review to approved to exported. Nothing is sent.
-5. **Overview and Settings.** What to do next; and the Axon capability catalog, data, AI budget, measured accuracy and activity log.
+5. **Overview and Settings.** What to do next, and warm leads: recent reasons to talk, checked with Sixtyfour or shown as sample data without a key. Settings has the Axon capability catalog, data, AI budget, measured accuracy and activity log.
 
 Inside an organization:
 
@@ -52,6 +52,7 @@ To start again with an empty workspace, stop the app, delete `.convex/` and `.en
 | To get | Set on the Convex deployment |
 |---|---|
 | A language model that also reads papers (rules always run) | `npx convex env set ANTHROPIC_API_KEY <key>` |
+| Real warm-lead checks (without it, that list shows labelled sample data) | `npx convex env set SIXTYFOUR_API_KEY <key>` |
 | A higher OpenAlex request allowance | `npx convex env set OPENALEX_API_KEY <key>` |
 | Real sign-in for a hosted copy | Clerk keys and a Convex deployment; see [.env.example](.env.example) |
 

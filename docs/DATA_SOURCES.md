@@ -7,9 +7,18 @@
 | [NIH RePORTER](https://reporter.nih.gov) | Grants | Free. The app sends at most one request a second |
 | [ClinicalTrials.gov](https://clinicaltrials.gov) | Trials sponsored by the organization | Free |
 | The organization's own website | Descriptions, hiring, leadership pages | Live research only. robots.txt is respected, and only a few pages are read |
+| [Sixtyfour](https://docs.sixtyfour.ai) | Warm leads: hiring, funding, new leaders, tool spending and relevant people | Paid, optional. 1 credit an organization. Without a key, labelled sample data |
 | [mirrorphysics.com](https://mirrorphysics.com) | The Axon capability catalog | Read by hand on 2026-12-25. Each entry has a URL |
 
-No paid data, contact database or LinkedIn is used.
+Everything except Sixtyfour is free, and Sixtyfour is used only if you set a key.
+
+## Warm leads
+
+With `SIXTYFOUR_API_KEY` set, "Find warmer leads" sends the name, website and location of up to ten prospects to Sixtyfour. Nothing else leaves the app. Results can include LinkedIn profile links. Any email address or phone number in a reply is dropped before saving.
+
+Without a key, the answers are made up from the organization's name so the feature can be shown. They are labelled as sample data, name no real person, event or page, and are replaced once a key is set.
+
+Warmth is stored apart from sources, claims and contacts. It never reaches scoring, drafts, proposals or the CSV export.
 
 ## The snapshot
 

@@ -3,6 +3,7 @@
 ## Not tested
 
 - **Model mode.** No Anthropic key was available. Parsing, budget and failure handling are tested without a real call.
+- **Sixtyfour.** No key was available. The client follows the public documentation and is tested against stubbed replies, never the real service.
 - **Clerk sign-in and hosting.** No Clerk or Convex cloud account was used. The production build passes, but nobody has signed in to a hosted copy.
 - **Several real people at once.** Conflicting edits are refused, and that is tested, but only with simulated users.
 

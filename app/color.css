@@ -45,6 +45,7 @@
   --hue-soft: var(--teal-soft);
 }
 [data-hue="commercial_timing"],
+[data-hue="warmth"],
 [data-hue="outreach"] {
   --hue: var(--amber);
   --hue-soft: var(--amber-soft);
@@ -255,7 +256,8 @@
 
 /* Match in violet, estimated value in teal */
 .opp-score,
-.opp-value {
+.opp-value,
+.warm-score {
   padding: 2px 10px;
   color: var(--hue);
   background: var(--hue-soft);
@@ -294,6 +296,17 @@
 }
 .opp-map > section:nth-child(3) h4 {
   color: var(--amber);
+}
+.warm-score {
+  display: inline-block;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.warm-list p {
+  max-width: 68ch;
+}
+.warm-points {
+  color: var(--hue);
 }
 .evidence blockquote {
   color: var(--text);

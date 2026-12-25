@@ -17,6 +17,8 @@ import {
   stage,
   text,
   valueInputs,
+  warmthPerson,
+  warmthSignal,
 } from "./lib/validators";
 
 const owned = { workspaceId: v.id("workspaces") };
@@ -310,6 +312,23 @@ export default defineSchema({
     actor: v.string(),
     at: v.number(),
   }).index("by_org", ["organizationId", "at"]),
+
+  /** One row per organization: its latest warmth check. Separate from claims, contacts and scoring. */
+  warmth: defineTable({
+    ...forOrg,
+    status: v.union(v.literal("running"), v.literal("done"), v.literal("failed")),
+    /** Made-up answers from the stand-in used when no Sixtyfour key is set. */
+    sample: v.boolean(),
+    jobId: text,
+    score: num,
+    signals: v.array(warmthSignal),
+    people: v.array(warmthPerson),
+    error: text,
+    startedAt: v.number(),
+    finishedAt: num,
+  })
+    .index("by_org", ["organizationId"])
+    .index("by_workspace", ["workspaceId"]),
 
   aiBudget: defineTable({
     ...owned,

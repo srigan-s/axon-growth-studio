@@ -165,6 +165,32 @@ export const outreachKind = v.union(
   v.literal("discovery_meeting"),
 );
 
+export const warmthSignal = v.object({
+  key: v.union(
+    v.literal("hiring"),
+    v.literal("funding"),
+    v.literal("leadership"),
+    v.literal("investment"),
+    v.literal("people"),
+  ),
+  status: v.union(
+    v.literal("found"),
+    v.literal("not_found"),
+    v.literal("unverified"),
+    v.literal("unknown"),
+  ),
+  detail: text,
+  date: text,
+  confidence: num,
+  sources: v.array(v.string()),
+});
+export const warmthPerson = v.object({
+  name: v.string(),
+  title: v.string(),
+  profile: text,
+  location: text,
+});
+
 export const stage = v.union(
   v.literal("discovered"),
   v.literal("shortlisted"),

@@ -14,6 +14,7 @@ import type * as budget from "../budget.js";
 import type * as dashboard from "../dashboard.js";
 import type * as ingest from "../ingest.js";
 import type * as ingestActions from "../ingestActions.js";
+import type * as leads from "../leads.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_evidence from "../lib/evidence.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   dashboard: typeof dashboard;
   ingest: typeof ingest;
   ingestActions: typeof ingestActions;
+  leads: typeof leads;
   "lib/auth": typeof lib_auth;
   "lib/errors": typeof lib_errors;
   "lib/evidence": typeof lib_evidence;
