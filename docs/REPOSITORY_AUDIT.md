@@ -1,5 +1,7 @@
 # Repository audit
 
+This describes the code before the Axon work. For the current state see [ARCHITECTURE.md](ARCHITECTURE.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
 Subject: the code imported as commit `19c0f47`, copied unmodified from `mirror-phys-growth` at `bd03b2b` (author: Praveena Chenthooran). Audited 2026-12-25, before any Axon change. The tree hash of the import matches the upstream commit.
 
 ## What it was
