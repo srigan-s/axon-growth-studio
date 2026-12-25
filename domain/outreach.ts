@@ -112,7 +112,7 @@ export function checkDraft(
   if (/\b\d+(?:\.\d+)?\s?(?:%|percent\b|x\b|-fold\b|times (?:faster|cheaper|better))/i.test(text))
     add("performance", "Contains a performance figure that no source supports");
   if (
-    /\b(?:guarantee|proven to|will (?:cut|reduce|save|double|accelerate)|revolutioni[sz]e)\b/i.test(
+    /\b(?:guarantee[ds]?|proven to|will (?:cut|reduce|save|double|accelerate)|revolutioni[sz]e)\b/i.test(
       text,
     )
   )

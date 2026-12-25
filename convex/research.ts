@@ -434,7 +434,15 @@ export const decideStep = internalMutation({
         .take(200);
       // A weak match is still shown in the directory, but nobody should be asked to write to it.
       const poorFit = org.observedFit === null || org.observedFit < MIN_DRAFT_FIT;
-      const open = drafts.some((d) => d.status !== "rejected");
+      const live = drafts.filter((d) => d.status !== "rejected");
+      // Only the agent's own untouched, undecided draft may be rewritten from newer evidence.
+      const own = live.find(
+        (d) =>
+          d.createdBy === AGENT_ACTOR &&
+          d.origin === "rules" &&
+          (d.status === "draft" || d.status === "pending_review"),
+      );
+      const open = live.length > 0 && !own;
       const draftId =
         open || org.disposition !== "prospect" || poorFit
           ? null
@@ -443,6 +451,7 @@ export const decideStep = internalMutation({
               recipient: null,
               capabilityKey: null,
               actor: AGENT_ACTOR,
+              replace: own?._id ?? null,
             });
       const draft = draftId ? await ctx.db.get(draftId) : null;
       if (draft) {

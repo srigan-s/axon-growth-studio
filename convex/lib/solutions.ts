@@ -120,6 +120,8 @@ export async function writeDraft(
     recipient: string | null;
     capabilityKey: string | null;
     actor: string;
+    /** Rewrites this draft in place, so a reviewer holding the old text is told it changed. */
+    replace?: Id<"outreachDrafts"> | null;
   },
 ): Promise<Id<"outreachDrafts"> | null> {
   const opportunities = (await orgOpportunities(ctx, org._id)).filter(
@@ -136,18 +138,23 @@ export async function writeDraft(
     opportunity: strip(chosen),
     sources: await sourceInfo(ctx, org._id),
   });
-  return ctx.db.insert("outreachDrafts", {
+  const row = {
     workspaceId: org.workspaceId,
     organizationId: org._id,
     kind: opts.kind,
     recipient: opts.recipient,
     ...d,
     capabilityKey: chosen.capabilityKey,
-    status: "draft",
-    origin: "rules",
+    status: "draft" as const,
+    origin: "rules" as const,
     contentHash: await draftHash({ kind: opts.kind, recipient: opts.recipient, ...d }),
     reviewNote: null,
     createdBy: opts.actor,
     updatedAt: Date.now(),
-  });
+  };
+  if (opts.replace) {
+    await ctx.db.patch(opts.replace, row);
+    return opts.replace;
+  }
+  return ctx.db.insert("outreachDrafts", row);
 }

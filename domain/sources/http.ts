@@ -21,6 +21,8 @@ const MIN_INTERVAL_MS: Record<string, number> = {
   "www.ebi.ac.uk": 150,
 };
 const MAX_ATTEMPTS = 3;
+/** Company websites are optional evidence, so a slow one gets less patience than a registry. */
+const WEBSITE = { attempts: 2, timeoutMs: 8_000 };
 
 /** Rate-limited client with bounded backoff on transient failures. Permanent failures are not retried. */
 export function createHttp(
@@ -37,10 +39,11 @@ export function createHttp(
   const stats = { calls: 0, retries: 0 };
 
   async function run(url: string, hosts: readonly string[], accept: string, body?: unknown) {
+    const website = !hosts.some((h) => (API_HOSTS as readonly string[]).includes(h));
     const limits: FetchLimits = {
       allowedHosts: hosts,
       maxBytes: 6_000_000,
-      timeoutMs: options.timeoutMs ?? 20_000,
+      timeoutMs: options.timeoutMs ?? (website ? WEBSITE.timeoutMs : 20_000),
       maxRedirects: 3,
     };
     const host = new URL(url).hostname;
@@ -56,7 +59,11 @@ export function createHttp(
         });
         return new TextDecoder().decode(bytes);
       } catch (error) {
-        if (!(error instanceof TransientFetchError) || attempt >= MAX_ATTEMPTS) throw error;
+        if (
+          !(error instanceof TransientFetchError) ||
+          attempt >= (website ? WEBSITE.attempts : MAX_ATTEMPTS)
+        )
+          throw error;
         stats.retries++;
         await sleep(500 * 2 ** (attempt - 1));
       }

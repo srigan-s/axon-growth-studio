@@ -1,3 +1,4 @@
+import { TransientFetchError } from "./fetchBounded";
 import type { HttpClient } from "./http";
 import type { AdapterResult, RawContact, RawSource } from "./types";
 
@@ -5,6 +6,7 @@ const PAGE_HINTS =
   /\b(?:team|leadership|management|people|about|science|platform|technology|pipeline|research|careers?|jobs|news|press|discovery)\b/i;
 const MAX_PAGES = 7;
 const MAX_TEXT = 14_000;
+const SITE_BUDGET_MS = 45_000;
 
 /** Refuses anything that is not a plain public domain name, so a stored website cannot point inwards. */
 export function publicHosts(domain: string): string[] | null {
@@ -169,31 +171,43 @@ export function parseLeadership(text: string, url: string, title: string): RawCo
   return [...out.values()];
 }
 
+/** A missing robots.txt means no restriction. One that cannot be reached means the site is not read. */
+async function readRobots(http: HttpClient, home: string, hosts: readonly string[]) {
+  try {
+    const robots = await http.text(`${home}robots.txt`, hosts);
+    return /<html/i.test(robots) ? "" : robots;
+  } catch (e) {
+    if (e instanceof TransientFetchError) throw e;
+    return "";
+  }
+}
+
 /** Reads a handful of pages from one organization's own domain. */
 export async function getWebsite(http: HttpClient, domain: string): Promise<AdapterResult> {
   const hosts = publicHosts(domain);
   if (!hosts) return { sources: [], contacts: [], found: 0 };
-  let home = `https://${domain}/`;
-  let robots = "";
-  try {
-    robots = await http.text(`https://${domain}/robots.txt`, hosts);
-    if (/<html/i.test(robots)) robots = "";
-  } catch {
-    // No robots.txt means no restriction.
+  const deadline = Date.now() + SITE_BUDGET_MS;
+  let site: { home: string; html: string; robots: string } | null = null;
+  let failure: unknown = null;
+  for (const host of hosts) {
+    const home = `https://${host}/`;
+    try {
+      const robots = await readRobots(http, home, hosts);
+      if (!robotsAllows(robots, "/")) return { sources: [], contacts: [], found: 0 };
+      site = { home, robots, html: await http.text(home, hosts) };
+      break;
+    } catch (e) {
+      failure = e;
+    }
   }
-  let html: string;
-  if (!robotsAllows(robots, "/")) return { sources: [], contacts: [], found: 0 };
-  try {
-    html = await http.text(home, hosts);
-  } catch {
-    home = `https://www.${domain}/`;
-    html = await http.text(home, hosts);
-  }
+  if (!site) throw failure;
+  const { home, html, robots } = site;
   const pages: { url: string; html: string }[] = [{ url: home, html }];
   const links = internalLinks(html, home, hosts).filter((u) =>
     robotsAllows(robots, new URL(u).pathname),
   );
   for (const url of links.slice(0, MAX_PAGES - 1)) {
+    if (Date.now() > deadline) break;
     try {
       pages.push({ url, html: await http.text(url, hosts) });
     } catch {
