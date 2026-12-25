@@ -267,6 +267,17 @@ describe("research", () => {
     expect(after).toHaveLength(1);
     expect(after[0]?.body).toContain("My own line.");
   });
+
+  it("withdraws its own draft when the organization is no longer a prospect", async () => {
+    const s = await researched();
+    const d = await firstDraft(s);
+    await s.t.run((ctx) => ctx.db.patch(s.organizationId, { disposition: "potential_competitor" }));
+    const id = await s.ana.mutation(api.research.start, { ...s.args, fresh: false, mode: "rules" });
+    await settle(s.t, finished(s.t, id));
+    const after = await firstDraft(s);
+    expect(after).toMatchObject({ _id: d._id, status: "rejected" });
+    expect(after.reviewNote).toContain("Withdrawn by the research agent");
+  });
 });
 
 describe("outreach approval", () => {

@@ -1,0 +1,183 @@
+{
+  "ranOn": "2026-12-25",
+  "mode": "rules",
+  "note": "Latest live research run per organization on one laptop. No model was called.",
+  "runs": [
+    {
+      "organization": "Genesis Therapeutics",
+      "seconds": 9.7,
+      "toolCalls": 7,
+      "claimsKept": 4,
+      "claimsRejected": 0,
+      "fit": 9.5,
+      "coverage": 50,
+      "websiteRead": false,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Iambic Therapeutics",
+      "seconds": 6.4,
+      "toolCalls": 11,
+      "claimsKept": 19,
+      "claimsRejected": 0,
+      "fit": 31.6,
+      "coverage": 65,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Iktos",
+      "seconds": 6.3,
+      "toolCalls": 8,
+      "claimsKept": 42,
+      "claimsRejected": 0,
+      "fit": 69.7,
+      "coverage": 60,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Insilico Medicine",
+      "seconds": 7.5,
+      "toolCalls": 14,
+      "claimsKept": 132,
+      "claimsRejected": 1,
+      "fit": 75.6,
+      "coverage": 90,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Isomorphic Labs",
+      "seconds": 7.9,
+      "toolCalls": 10,
+      "claimsKept": 25,
+      "claimsRejected": 0,
+      "fit": 52.4,
+      "coverage": 60,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Kymera Therapeutics",
+      "seconds": 7.4,
+      "toolCalls": 11,
+      "claimsKept": 51,
+      "claimsRejected": 1,
+      "fit": 43.6,
+      "coverage": 65,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Leiden University",
+      "seconds": 38.3,
+      "toolCalls": 10,
+      "claimsKept": 72,
+      "claimsRejected": 0,
+      "fit": 73.5,
+      "coverage": 90,
+      "websiteRead": false,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Nimbus Therapeutics",
+      "seconds": 6.7,
+      "toolCalls": 10,
+      "claimsKept": 79,
+      "claimsRejected": 7,
+      "fit": 58.8,
+      "coverage": 75,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Psivant Therapeutics",
+      "seconds": 6.8,
+      "toolCalls": 7,
+      "claimsKept": 32,
+      "claimsRejected": 0,
+      "fit": 53.8,
+      "coverage": 75,
+      "websiteRead": false,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Recursion",
+      "seconds": 5.6,
+      "toolCalls": 10,
+      "claimsKept": 88,
+      "claimsRejected": 0,
+      "fit": 79.5,
+      "coverage": 75,
+      "websiteRead": false,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Relay Therapeutics",
+      "seconds": 5.9,
+      "toolCalls": 12,
+      "claimsKept": 97,
+      "claimsRejected": 0,
+      "fit": 74.2,
+      "coverage": 90,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Schrödinger",
+      "seconds": 6.4,
+      "toolCalls": 14,
+      "claimsKept": 186,
+      "claimsRejected": 7,
+      "fit": 80.7,
+      "coverage": 90,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Scripps Research Institute",
+      "seconds": 8.9,
+      "toolCalls": 14,
+      "claimsKept": 163,
+      "claimsRejected": 8,
+      "fit": 86.5,
+      "coverage": 75,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Terray Therapeutics",
+      "seconds": 5.6,
+      "toolCalls": 7,
+      "claimsKept": 4,
+      "claimsRejected": 0,
+      "fit": 21,
+      "coverage": 50,
+      "websiteRead": false,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "Vertex Pharmaceuticals",
+      "seconds": 5.9,
+      "toolCalls": 10,
+      "claimsKept": 53,
+      "claimsRejected": 0,
+      "fit": 63.8,
+      "coverage": 75,
+      "websiteRead": false,
+      "aiCostUsd": 0.0
+    },
+    {
+      "organization": "XtalPi",
+      "seconds": 23.8,
+      "toolCalls": 14,
+      "claimsKept": 119,
+      "claimsRejected": 3,
+      "fit": 89.2,
+      "coverage": 75,
+      "websiteRead": true,
+      "aiCostUsd": 0.0
+    }
+  ]
+}

@@ -454,6 +454,15 @@ export const decideStep = internalMutation({
               replace: own?._id ?? null,
             });
       const draft = draftId ? await ctx.db.get(draftId) : null;
+      const withdraw = own && !draft ? own : null;
+      if (withdraw) {
+        await ctx.db.patch(withdraw._id, {
+          status: "rejected",
+          reviewNote: "Withdrawn by the research agent: newer evidence no longer supports it.",
+          updatedAt: Date.now(),
+        });
+        await audit(ctx, org.workspaceId, AGENT_ACTOR, "outreach.withdrawn", withdraw._id);
+      }
       if (draft) {
         const urls = (await orgSources(ctx, org._id)).map((s) => s.url);
         const issues = checkDraft(draft, urls);
@@ -466,13 +475,15 @@ export const decideStep = internalMutation({
         };
       } else
         patch = {
-          result: open
-            ? "Kept the existing draft."
-            : org.disposition === "prospect"
-              ? poorFit
-                ? `No draft: observed fit is below ${MIN_DRAFT_FIT}, so this is a poor prospect today.`
-                : "No draft: nothing in the evidence supports one."
-              : `No draft: this organization is marked ${org.disposition.replaceAll("_", " ")}.`,
+          result: withdraw
+            ? "Withdrew its earlier draft: newer evidence no longer supports it."
+            : open
+              ? "Kept the existing draft."
+              : org.disposition === "prospect"
+                ? poorFit
+                  ? `No draft: observed fit is below ${MIN_DRAFT_FIT}, so this is a poor prospect today.`
+                  : "No draft: nothing in the evidence supports one."
+                : `No draft: this organization is marked ${org.disposition.replaceAll("_", " ")}.`,
         };
     }
     await ctx.db.patch(id, {

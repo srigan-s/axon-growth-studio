@@ -19,7 +19,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "secrets": "bun run scripts/secrets.ts",
-    "gate": "bun run scripts/gate.ts"
+    "gate": "bun run scripts/gate.ts",
+    "evaluate": "bun run scripts/evaluate.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.19.0",

@@ -83,22 +83,33 @@ export async function fetchBounded(
 ): Promise<Uint8Array> {
   let url = checkUrl(startUrl, limits.allowedHosts);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), limits.timeoutMs);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Some runtimes keep a hung connection open after abort(), so waiting is bounded here as well.
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new TransientFetchError("Network error or timeout."));
+    }, limits.timeoutMs);
+  });
+  expired.catch(() => {});
   try {
     for (let hop = 0; hop <= limits.maxRedirects; hop++) {
       let response: Response;
       try {
-        response = await fetchImpl(url.toString(), {
-          redirect: "manual",
-          signal: controller.signal,
-          method: request.method ?? "GET",
-          headers: {
-            accept: request.accept ?? "application/json",
-            "user-agent": USER_AGENT,
-            ...(request.body ? { "content-type": "application/json" } : {}),
-          },
-          ...(request.body ? { body: request.body } : {}),
-        });
+        response = await Promise.race([
+          expired,
+          fetchImpl(url.toString(), {
+            redirect: "manual",
+            signal: controller.signal,
+            method: request.method ?? "GET",
+            headers: {
+              accept: request.accept ?? "application/json",
+              "user-agent": USER_AGENT,
+              ...(request.body ? { "content-type": "application/json" } : {}),
+            },
+            ...(request.body ? { body: request.body } : {}),
+          }),
+        ]);
       } catch {
         throw new TransientFetchError("Network error or timeout.");
       }
@@ -119,7 +130,7 @@ export async function fetchBounded(
         );
       }
       try {
-        return await readCapped(response, limits.maxBytes);
+        return await Promise.race([expired, readCapped(response, limits.maxBytes)]);
       } catch (error) {
         if (error instanceof PermanentFetchError) throw error;
         throw new TransientFetchError("Body read failed or timed out.");

@@ -1,0 +1,611 @@
+{
+  "labelledOn": "2026-12-25",
+  "labeller": "The AI coding agent that built this app. Not a medicinal or computational chemist.",
+  "method": "For 12 chosen organizations, four stored records each (three where fewer had text) were picked by hash order. The labeller read title and stored text and wrote the workflows the authors performed, developed or evaluated, before seeing the extractor's output for those records. The labeller had written the extraction rules earlier, so the labels are not fully independent. A workflow only mentioned as background, or only measured in a lab, is not labelled.",
+  "sources": [
+    {
+      "organization": "Recursion",
+      "provider": "openalex",
+      "externalId": "W7128738411",
+      "workflows": ["free_energy", "structure_prediction", "molecular_dynamics"]
+    },
+    {
+      "organization": "Recursion",
+      "provider": "openalex",
+      "externalId": "W4403668329",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Recursion",
+      "provider": "openalex",
+      "externalId": "W4366716944",
+      "workflows": []
+    },
+    {
+      "organization": "Recursion",
+      "provider": "openalex",
+      "externalId": "W4379958562",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Insilico Medicine",
+      "provider": "openalex",
+      "externalId": "W4409362560",
+      "workflows": ["generative_design", "conformers"]
+    },
+    {
+      "organization": "Insilico Medicine",
+      "provider": "openalex",
+      "externalId": "W7169850691",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Insilico Medicine",
+      "provider": "openalex",
+      "externalId": "W4393866560",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Insilico Medicine",
+      "provider": "openalex",
+      "externalId": "W4392596618",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "XtalPi",
+      "provider": "openalex",
+      "externalId": "W7163063766",
+      "workflows": ["structure_prediction", "conformers"]
+    },
+    {
+      "organization": "XtalPi",
+      "provider": "openalex",
+      "externalId": "W3135702490",
+      "workflows": ["free_energy", "molecular_dynamics"]
+    },
+    {
+      "organization": "XtalPi",
+      "provider": "openalex",
+      "externalId": "W3125197509",
+      "workflows": ["free_energy"]
+    },
+    {
+      "organization": "XtalPi",
+      "provider": "openalex",
+      "externalId": "W4391755872",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Relay Therapeutics",
+      "provider": "openalex",
+      "externalId": "W4386726550",
+      "workflows": ["molecular_dynamics", "free_energy"]
+    },
+    {
+      "organization": "Relay Therapeutics",
+      "provider": "openalex",
+      "externalId": "W7202242534",
+      "workflows": ["molecular_dynamics"]
+    },
+    {
+      "organization": "Relay Therapeutics",
+      "provider": "openalex",
+      "externalId": "W4405182420",
+      "workflows": ["molecular_dynamics"]
+    },
+    {
+      "organization": "Relay Therapeutics",
+      "provider": "openalex",
+      "externalId": "W4407574454",
+      "workflows": ["docking"]
+    },
+    {
+      "organization": "Vertex Pharmaceuticals",
+      "provider": "openalex",
+      "externalId": "W3177050858",
+      "workflows": ["molecular_dynamics", "docking", "structural_biology"]
+    },
+    {
+      "organization": "Vertex Pharmaceuticals",
+      "provider": "openalex",
+      "externalId": "W4390223349",
+      "workflows": ["free_energy"]
+    },
+    {
+      "organization": "Vertex Pharmaceuticals",
+      "provider": "openalex",
+      "externalId": "W4310009794",
+      "workflows": ["conformers", "quantum_chemistry"]
+    },
+    {
+      "organization": "Vertex Pharmaceuticals",
+      "provider": "openalex",
+      "externalId": "W4407678432",
+      "workflows": ["admet"]
+    },
+    {
+      "organization": "Leiden University",
+      "provider": "openalex",
+      "externalId": "W7161815677",
+      "workflows": ["docking", "structure_prediction"]
+    },
+    {
+      "organization": "Leiden University",
+      "provider": "openalex",
+      "externalId": "W7214101023",
+      "workflows": []
+    },
+    {
+      "organization": "Leiden University",
+      "provider": "openalex",
+      "externalId": "W7233884714",
+      "workflows": ["molecular_dynamics", "free_energy"]
+    },
+    {
+      "organization": "Leiden University",
+      "provider": "openalex",
+      "externalId": "W7213463104",
+      "workflows": ["molecular_dynamics"]
+    },
+    {
+      "organization": "Scripps Research Institute",
+      "provider": "openalex",
+      "externalId": "W7252450103",
+      "workflows": ["docking", "virtual_screening"]
+    },
+    {
+      "organization": "Scripps Research Institute",
+      "provider": "openalex",
+      "externalId": "W7171497456",
+      "workflows": ["structure_prediction", "structural_biology"]
+    },
+    {
+      "organization": "Scripps Research Institute",
+      "provider": "openalex",
+      "externalId": "W7170420488",
+      "workflows": []
+    },
+    {
+      "organization": "Scripps Research Institute",
+      "provider": "openalex",
+      "externalId": "W7213549191",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Schrödinger",
+      "provider": "openalex",
+      "externalId": "W7155388463",
+      "workflows": ["molecular_dynamics", "quantum_chemistry", "generative_design"]
+    },
+    {
+      "organization": "Schrödinger",
+      "provider": "openalex",
+      "externalId": "W7163887327",
+      "workflows": ["structure_prediction", "docking", "free_energy"]
+    },
+    {
+      "organization": "Schrödinger",
+      "provider": "openalex",
+      "externalId": "W7167275350",
+      "workflows": ["free_energy", "molecular_dynamics"]
+    },
+    {
+      "organization": "Schrödinger",
+      "provider": "openalex",
+      "externalId": "W4415114744",
+      "workflows": ["free_energy", "generative_design"]
+    },
+    {
+      "organization": "Nimbus Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:42894262",
+      "workflows": ["structure_prediction"]
+    },
+    {
+      "organization": "Nimbus Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:40864846",
+      "workflows": ["free_energy", "structural_biology"]
+    },
+    {
+      "organization": "Nimbus Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:43006954",
+      "workflows": ["docking", "free_energy", "admet"]
+    },
+    {
+      "organization": "Nimbus Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:34583994",
+      "workflows": ["structural_biology"]
+    },
+    {
+      "organization": "Kymera Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:39151120",
+      "workflows": []
+    },
+    {
+      "organization": "Kymera Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:42336816",
+      "workflows": ["structural_biology"]
+    },
+    {
+      "organization": "Kymera Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:36329286",
+      "workflows": ["structural_biology"]
+    },
+    {
+      "organization": "Iktos",
+      "provider": "europepmc",
+      "externalId": "MED:37347961",
+      "workflows": ["generative_design", "qsar"]
+    },
+    {
+      "organization": "Iktos",
+      "provider": "europepmc",
+      "externalId": "MED:39887833",
+      "workflows": []
+    },
+    {
+      "organization": "Iktos",
+      "provider": "europepmc",
+      "externalId": "MED:40099892",
+      "workflows": ["pharmacophore"]
+    },
+    {
+      "organization": "Iktos",
+      "provider": "europepmc",
+      "externalId": "MED:40991327",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Psivant Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:37279354",
+      "workflows": ["molecular_dynamics"]
+    },
+    {
+      "organization": "Psivant Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:39092857",
+      "workflows": ["generative_design"]
+    },
+    {
+      "organization": "Psivant Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:37314375",
+      "workflows": ["molecular_dynamics"]
+    },
+    {
+      "organization": "Psivant Therapeutics",
+      "provider": "europepmc",
+      "externalId": "MED:39483225",
+      "workflows": ["molecular_dynamics"]
+    }
+  ],
+  "entityPairs": [
+    {
+      "a": {
+        "name": "Kymera Therapeutics",
+        "country": "US",
+        "domain": "kymeratx.com",
+        "rorId": null
+      },
+      "b": {
+        "name": "Kymera Therapeutics, Inc.",
+        "country": "US",
+        "domain": "kymeratx.com",
+        "rorId": null
+      },
+      "expected": "join",
+      "why": "legal suffix"
+    },
+    {
+      "a": {
+        "name": "Schrödinger",
+        "country": null,
+        "domain": "schrodinger.com",
+        "rorId": null
+      },
+      "b": {
+        "name": "Schrodinger Inc",
+        "country": null,
+        "domain": "schrodinger.com",
+        "rorId": null
+      },
+      "expected": "join",
+      "why": "accent and suffix"
+    },
+    {
+      "a": {
+        "name": "Vertex Pharmaceuticals",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Vertex Pharmaceuticals Incorporated",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "join",
+      "why": "legal suffix, no domain"
+    },
+    {
+      "a": {
+        "name": "AstraZeneca (United Kingdom)",
+        "country": "GB",
+        "domain": null,
+        "rorId": "r1"
+      },
+      "b": {
+        "name": "AstraZeneca (Sweden)",
+        "country": "SE",
+        "domain": null,
+        "rorId": "r2"
+      },
+      "expected": "ask",
+      "why": "regional records of one group"
+    },
+    {
+      "a": {
+        "name": "Takeda (Japan)",
+        "country": "JP",
+        "domain": null,
+        "rorId": "r3"
+      },
+      "b": {
+        "name": "Takeda (United States)",
+        "country": "US",
+        "domain": null,
+        "rorId": "r4"
+      },
+      "expected": "ask",
+      "why": "regional records of one group"
+    },
+    {
+      "a": {
+        "name": "Astex",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Vertex",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "separate",
+      "why": "different companies, similar letters"
+    },
+    {
+      "a": {
+        "name": "Relay Therapeutics",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Relay Medical",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "separate",
+      "why": "shared first word"
+    },
+    {
+      "a": {
+        "name": "Nimbus Therapeutics",
+        "country": null,
+        "domain": "nimbustx.com",
+        "rorId": null
+      },
+      "b": {
+        "name": "Nimbus Discovery",
+        "country": null,
+        "domain": "nimbustx.com",
+        "rorId": null
+      },
+      "expected": "ask",
+      "why": "same company, former name"
+    },
+    {
+      "a": {
+        "name": "Merck & Co.",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Merck KGaA",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "separate",
+      "why": "unrelated companies with one name"
+    },
+    {
+      "a": {
+        "name": "Eli Lilly",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Eli Lilly and Company",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "join",
+      "why": "full legal name"
+    },
+    {
+      "a": {
+        "name": "Scripps Research",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Scripps Research Institute",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "ask",
+      "why": "former name of the same institute"
+    },
+    {
+      "a": {
+        "name": "Scripps Research",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Scripps Institution of Oceanography",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "separate",
+      "why": "unrelated institutions"
+    },
+    {
+      "a": {
+        "name": "University of Michigan",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "University of Michigan at Ann Arbor",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "ask",
+      "why": "registry wording of the same campus"
+    },
+    {
+      "a": {
+        "name": "University of Washington",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Washington University",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "separate",
+      "why": "word order distinguishes them"
+    },
+    {
+      "a": {
+        "name": "Iambic Therapeutics",
+        "country": null,
+        "domain": "iambic.ai",
+        "rorId": null
+      },
+      "b": {
+        "name": "Entos",
+        "country": null,
+        "domain": "entos.ai",
+        "rorId": null
+      },
+      "expected": "separate",
+      "why": "renamed company; cannot be known from names"
+    },
+    {
+      "a": {
+        "name": "Genesis Therapeutics",
+        "country": null,
+        "domain": "genesis.ai",
+        "rorId": null
+      },
+      "b": {
+        "name": "Genesis Molecular AI",
+        "country": null,
+        "domain": "genesis.ai",
+        "rorId": null
+      },
+      "expected": "ask",
+      "why": "renamed, same website"
+    },
+    {
+      "a": {
+        "name": "Recursion",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Recursion Pharmaceuticals",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "ask",
+      "why": "trading name and legal name"
+    },
+    {
+      "a": {
+        "name": "XtalPi",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "XtalPi Technology",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "ask",
+      "why": "group company"
+    },
+    {
+      "a": {
+        "name": "Leiden University",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Leiden University Medical Center",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "separate",
+      "why": "affiliated but separate"
+    },
+    {
+      "a": {
+        "name": "Psivant Therapeutics",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "b": {
+        "name": "Psivant",
+        "country": null,
+        "domain": null,
+        "rorId": null
+      },
+      "expected": "ask",
+      "why": "trading name and legal name"
+    }
+  ]
+}

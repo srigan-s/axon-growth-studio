@@ -1,0 +1,303 @@
+{
+  "asOf": "2026-12-25",
+  "organizations": 190,
+  "citations": {
+    "claims": 4220,
+    "traced": 4220,
+    "rejected": 8,
+    "rate": 100
+  },
+  "workflows": {
+    "records": 47,
+    "hit": 61,
+    "extra": 24,
+    "missed": 4,
+    "precision": 71.8,
+    "recall": 93.8,
+    "errors": [
+      {
+        "source": "GFlowNet Pretraining with Inexpensive Rewards",
+        "organization": "Recursion",
+        "extra": ["retrosynthesis"],
+        "missed": []
+      },
+      {
+        "source": "Do Language Models Dream of Binding Molecules? Benchmarking LLMs under Spatial Constraints",
+        "organization": "Insilico Medicine",
+        "extra": ["pharmacophore"],
+        "missed": []
+      },
+      {
+        "source": "Integrating Conformational Sampling and Siamese Learning to Predict Mutation-Induced Binding Affinity Changes in Abelson Tyrosine Kinase and Its Ligands",
+        "organization": "XtalPi",
+        "extra": ["docking", "free_energy", "structural_biology"],
+        "missed": []
+      },
+      {
+        "source": "Scaffold Hopping Transformations Using Auxiliary Restraints for Calculating Accurate Relative Binding Free Energies",
+        "organization": "XtalPi",
+        "extra": ["virtual_screening", "pharmacophore"],
+        "missed": []
+      },
+      {
+        "source": "A Cloud Computing Platform for Scalable Relative and Absolute Binding Free Energy Predictions: New Opportunities and Challenges for Drug Discovery",
+        "organization": "XtalPi",
+        "extra": ["generative_design"],
+        "missed": []
+      },
+      {
+        "source": "Cryptic small-molecule binding sites in the ARID1B DNA-binding domain",
+        "organization": "Relay Therapeutics",
+        "extra": ["structural_biology"],
+        "missed": []
+      },
+      {
+        "source": "The Need for Continuing Blinded Pose- and Activity Prediction Benchmarks",
+        "organization": "Relay Therapeutics",
+        "extra": ["structure_prediction"],
+        "missed": ["docking"]
+      },
+      {
+        "source": "Structural insights of the conserved “priming loop” of hepatitis B virus pre-genomic RNA",
+        "organization": "Vertex Pharmaceuticals",
+        "extra": [],
+        "missed": ["structural_biology"]
+      },
+      {
+        "source": "Tuning Potential Functions to Host–Guest Binding Data",
+        "organization": "Vertex Pharmaceuticals",
+        "extra": ["quantum_chemistry"],
+        "missed": []
+      },
+      {
+        "source": "PROXINAUT: An Automation Platform for Rapid Hit-to-Degrader Discovery",
+        "organization": "Leiden University",
+        "extra": ["workflow_automation"],
+        "missed": []
+      },
+      {
+        "source": "A comprehensive, interaction-level benchmark of nine docking methods for RNA-small molecule complexes: binding affinity, pose prediction, and virtual screening",
+        "organization": "Scripps Research Institute",
+        "extra": ["structural_biology"],
+        "missed": []
+      },
+      {
+        "source": "Evaluating AlphaFold 3 immune complex structure prediction and cryo-EM analysis of broadly neutralizing antibodies towards influenza hemagglutinin 2309571",
+        "organization": "Scripps Research Institute",
+        "extra": ["virtual_screening"],
+        "missed": []
+      },
+      {
+        "source": "Oxamide P2-Capped SARS-CoV-2 Main Protease Inhibitors: Lead Optimization toward an Orally Bioavailable Broad-Spectrum Antiviral",
+        "organization": "Scripps Research Institute",
+        "extra": ["admet"],
+        "missed": []
+      },
+      {
+        "source": "Supplementary Data for \"Generalization and Usability of Co-Folded GPCR–Ligand Complexes: A Physics-Guided Assessment\"",
+        "organization": "Schrödinger",
+        "extra": [],
+        "missed": ["docking"]
+      },
+      {
+        "source": "Evaluating Machine Learning Affinity Prediction Methods on Novel Lead Optimization Data: A 15-PGDH Case Study.",
+        "organization": "Nimbus Therapeutics",
+        "extra": ["free_energy", "structural_biology"],
+        "missed": []
+      },
+      {
+        "source": "Accelerating Lead Optimization Away from Anti-Targets: Navigating the Structural Complexity of Promiscuous ADMET Proteins.",
+        "organization": "Nimbus Therapeutics",
+        "extra": [],
+        "missed": ["docking"]
+      },
+      {
+        "source": "Molecular Assays Simulator to Unravel Predictors Hacking in Goal-Directed Molecular Generations.",
+        "organization": "Iktos",
+        "extra": ["admet"],
+        "missed": []
+      },
+      {
+        "source": "Predicting the Price of Molecules Using Their Predicted Synthetic Pathways.",
+        "organization": "Iktos",
+        "extra": ["docking", "qsar", "retrosynthesis"],
+        "missed": []
+      },
+      {
+        "source": "A Molecular Representation to Identify Isofunctional Molecules.",
+        "organization": "Iktos",
+        "extra": ["admet"],
+        "missed": []
+      },
+      {
+        "source": "Comprehensive Approach to Simulating Large Scale Conformational Changes in Biological Systems Utilizing a Path Collective Variable and New Barrier Restraint.",
+        "organization": "Psivant Therapeutics",
+        "extra": ["conformers", "structure_prediction"],
+        "missed": []
+      }
+    ],
+    "perOrg": [
+      {
+        "organization": "Recursion",
+        "records": 4,
+        "agreed": 3
+      },
+      {
+        "organization": "Insilico Medicine",
+        "records": 4,
+        "agreed": 3
+      },
+      {
+        "organization": "XtalPi",
+        "records": 4,
+        "agreed": 1
+      },
+      {
+        "organization": "Relay Therapeutics",
+        "records": 4,
+        "agreed": 2
+      },
+      {
+        "organization": "Vertex Pharmaceuticals",
+        "records": 4,
+        "agreed": 2
+      },
+      {
+        "organization": "Leiden University",
+        "records": 4,
+        "agreed": 3
+      },
+      {
+        "organization": "Scripps Research Institute",
+        "records": 4,
+        "agreed": 1
+      },
+      {
+        "organization": "Schrödinger",
+        "records": 4,
+        "agreed": 3
+      },
+      {
+        "organization": "Nimbus Therapeutics",
+        "records": 4,
+        "agreed": 2
+      },
+      {
+        "organization": "Kymera Therapeutics",
+        "records": 3,
+        "agreed": 3
+      },
+      {
+        "organization": "Iktos",
+        "records": 4,
+        "agreed": 1
+      },
+      {
+        "organization": "Psivant Therapeutics",
+        "records": 4,
+        "agreed": 3
+      }
+    ]
+  },
+  "capabilities": {
+    "hit": 36,
+    "extra": 13,
+    "missed": 4,
+    "precision": 73.5,
+    "recall": 90
+  },
+  "entities": {
+    "pairs": 20,
+    "correct": 13,
+    "wrongMerges": 0,
+    "disagreements": [
+      {
+        "a": "Vertex Pharmaceuticals",
+        "b": "Vertex Pharmaceuticals Incorporated",
+        "expected": "join",
+        "got": "ask",
+        "why": "legal suffix, no domain"
+      },
+      {
+        "a": "Eli Lilly",
+        "b": "Eli Lilly and Company",
+        "expected": "join",
+        "got": "ask",
+        "why": "full legal name"
+      },
+      {
+        "a": "Scripps Research",
+        "b": "Scripps Research Institute",
+        "expected": "ask",
+        "got": "separate",
+        "why": "former name of the same institute"
+      },
+      {
+        "a": "University of Michigan",
+        "b": "University of Michigan at Ann Arbor",
+        "expected": "ask",
+        "got": "separate",
+        "why": "registry wording of the same campus"
+      },
+      {
+        "a": "Recursion",
+        "b": "Recursion Pharmaceuticals",
+        "expected": "ask",
+        "got": "separate",
+        "why": "trading name and legal name"
+      },
+      {
+        "a": "XtalPi",
+        "b": "XtalPi Technology",
+        "expected": "ask",
+        "got": "separate",
+        "why": "group company"
+      },
+      {
+        "a": "Psivant Therapeutics",
+        "b": "Psivant",
+        "expected": "ask",
+        "got": "separate",
+        "why": "trading name and legal name"
+      }
+    ]
+  },
+  "consistency": {
+    "checked": 190,
+    "identical": 190
+  },
+  "ranking": {
+    "scenarios": 12,
+    "lowestCorrelation": 0.999,
+    "fewestTop10Kept": 9
+  },
+  "completeness": {
+    "averageCoverage": 69,
+    "known": [
+      {
+        "dimension": "scientific_alignment",
+        "organizations": 190
+      },
+      {
+        "dimension": "workflow_compatibility",
+        "organizations": 190
+      },
+      {
+        "dimension": "research_bottlenecks",
+        "organizations": 96
+      },
+      {
+        "dimension": "funding_capacity",
+        "organizations": 70
+      },
+      {
+        "dimension": "integration_readiness",
+        "organizations": 105
+      },
+      {
+        "dimension": "commercial_timing",
+        "organizations": 7
+      }
+    ]
+  }
+}

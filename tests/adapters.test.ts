@@ -153,6 +153,14 @@ describe("website adapter", () => {
     await expect(getWebsite(http, "fixture-bio.com")).rejects.toThrow();
     expect(http.stats.calls).toBe(4);
   });
+  it("stops waiting even when the runtime ignores the abort signal", async () => {
+    const http = createHttp({
+      fetchImpl: (() => new Promise(() => {})) as unknown as typeof fetch,
+      sleep: async () => {},
+      timeoutMs: 5,
+    });
+    await expect(getWebsite(http, "fixture-bio.com")).rejects.toThrow("timeout");
+  });
   it("lists current staff only", () => {
     const text = [
       "Ada Example, Ph.D.",

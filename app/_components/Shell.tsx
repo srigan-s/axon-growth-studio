@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useLayoutEffect } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { playIntroOnce } from "../_lib/intro";
 
 const GROUPS = [
@@ -48,7 +48,7 @@ const GROUPS = [
   },
 ];
 
-/** App chrome: grouped sidebar on desktop, wrapping top bar when narrow (see design.css). */
+/** App chrome: grouped sidebar on desktop, one scrolling row of links when narrow (see studio.css). */
 export function Shell({
   workspaceName,
   userSlot,
@@ -61,7 +61,15 @@ export function Shell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
   useLayoutEffect(playIntroOnce, []);
+  // On a phone the links are one scrolling row, so bring the current page's link into view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the path decides which link is current
+  useEffect(() => {
+    const row = nav.current;
+    const link = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && link) row.scrollLeft = link.offsetLeft - 16;
+  }, [pathname]);
   return (
     <div className="shell">
       <a className="skip-link" href="#content">
@@ -81,7 +89,7 @@ export function Shell({
             </span>
           </span>
         </div>
-        <nav aria-label="Primary" className="nav">
+        <nav ref={nav} aria-label="Primary" className="nav">
           {GROUPS.map((g) => (
             <div key={g.label} className="nav-group">
               <span className="nav-label" aria-hidden>

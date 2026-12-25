@@ -2,16 +2,20 @@ const SUFFIX =
   /\b(?:inc|incorporated|ltd|limited|llc|plc|corp|corporation|co|company|gmbh|ag|sa|sas|bv|nv|ab|kk|holdings?|group)\b/g;
 
 export function normalizeName(name: string): string {
-  return name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, " ")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(SUFFIX, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    name
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(SUFFIX, " ")
+      // "Eli Lilly and Company" leaves a dangling "and" once the suffix is gone.
+      .replace(/\band\s*$/, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 export function domainOf(url: string | null | undefined): string | null {
   if (!url) return null;
