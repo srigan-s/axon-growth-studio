@@ -170,7 +170,7 @@ function Overview({ d }: { d: Data }) {
       </div>
       <div>
         <Section id="track" title="Tracking" tone="panel">
-          <Tracking key={`${o.stage}${o.updatedAt}`} org={o} />
+          <Tracking key={o._id} org={o} />
         </Section>
         <Section id="facts" title="Facts" tone="panel">
           <dl className="counts">
@@ -238,6 +238,7 @@ function Evidence({ d }: { d: Data }) {
           {shown.length} findings from {groups.size} sources ({d.sources.length} stored)
         </span>
       </div>
+      <h2 className="sr-only">Findings by source</h2>
       <ul className="sources">
         {[...groups].map(([key, claims]) => {
           const s = source.get(key);
@@ -626,6 +627,7 @@ function Outreach({ d }: { d: Data }) {
           A draft must cite an observed workflow. Run research first.
         </EmptyState>
       )}
+      <h2 className="sr-only">Drafts</h2>
       <div className="stack">
         {d.drafts.map((x) => (
           <DraftCard key={x._id} draft={x} orgName={d.org.name} issues={x.issues} />
@@ -830,6 +832,7 @@ function Workspace({ d }: { d: Data }) {
         ) : tab === "opportunities" ? (
           d.opportunities.length ? (
             <div className="stack">
+              <h2 className="sr-only">Opportunities to validate</h2>
               {d.opportunities.map((x) => (
                 <Opportunity
                   key={x._id}

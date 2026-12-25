@@ -17,13 +17,17 @@ export type Tracked = {
   followUpDate: string | null;
 };
 
-/** Owner, next step and stage. Saved together so one form is one decision. */
+/**
+ * Owner, next step and stage. Saved together so one form is one decision. Each input is keyed by its
+ * saved value: it follows outside changes without remounting the form, which would drop the message.
+ */
 export function Tracking({ org }: { org: Tracked }) {
   const { workspaceId } = useWorkspace();
   const update = useMutation(api.organizations.updateTracking);
   const move = useMutation(api.organizations.setStage);
   const { busy, run, feedback } = useTask();
-  const [stage, setStage] = useState<Stage>(org.stage);
+  const [picked, setStage] = useState<Stage | null>(null);
+  const stage = picked ?? org.stage;
   const [note, setNote] = useState("");
   return (
     <form
@@ -35,13 +39,7 @@ export function Tracking({ org }: { org: Tracked }) {
         void run(
           "save",
           async () => {
-            await update({
-              workspaceId,
-              organizationId: org._id,
-              owner: text("owner"),
-              nextAction: text("nextAction"),
-              followUpDate: text("followUpDate"),
-            });
+            // The stage can be refused, so it goes first and nothing else is saved if it is.
             if (stage !== org.stage)
               await move({
                 workspaceId,
@@ -49,6 +47,14 @@ export function Tracking({ org }: { org: Tracked }) {
                 stage,
                 note: note.trim() || null,
               });
+            await update({
+              workspaceId,
+              organizationId: org._id,
+              owner: text("owner"),
+              nextAction: text("nextAction"),
+              followUpDate: text("followUpDate"),
+            });
+            setStage(null);
             setNote("");
           },
           "Saved",
@@ -75,15 +81,25 @@ export function Tracking({ org }: { org: Tracked }) {
       ) : null}
       <label className="field">
         <span>Owner</span>
-        <input name="owner" defaultValue={org.owner ?? ""} maxLength={120} />
+        <input key={org.owner} name="owner" defaultValue={org.owner ?? ""} maxLength={120} />
       </label>
       <label className="field">
         <span>Next action</span>
-        <input name="nextAction" defaultValue={org.nextAction ?? ""} maxLength={300} />
+        <input
+          key={org.nextAction}
+          name="nextAction"
+          defaultValue={org.nextAction ?? ""}
+          maxLength={300}
+        />
       </label>
       <label className="field">
         <span>Follow-up date</span>
-        <input name="followUpDate" type="date" defaultValue={org.followUpDate ?? ""} />
+        <input
+          key={org.followUpDate}
+          name="followUpDate"
+          type="date"
+          defaultValue={org.followUpDate ?? ""}
+        />
       </label>
       <button type="submit" className="btn btn-primary" disabled={busy !== null}>
         {busy ? "Saving…" : "Save"}

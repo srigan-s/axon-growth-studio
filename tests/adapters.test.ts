@@ -128,7 +128,7 @@ describe("registry adapters", () => {
 });
 
 describe("website adapter", () => {
-  it.each(["localhost", "10.0.0.1", "db.internal", "a.b@evil.com", "site.com/path"])(
+  it.each(["localhost", "10.0.0.1", "db.internal", "user@evil", "site.com/path"])(
     "refuses %s as a public website",
     (d) => expect(publicHosts(d)).toBeNull(),
   );

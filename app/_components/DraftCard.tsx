@@ -116,7 +116,7 @@ export function DraftCard({
           </ul>
         </Notice>
       ) : null}
-      {d.reviewNote ? <Notice compact title={`Reviewer note: ${d.reviewNote}`} /> : null}
+      {d.reviewNote ? <Notice compact title={`Note: ${d.reviewNote}`} /> : null}
       {form ? null : (
         <div className="row draft-foot">
           {(d.status === "draft" || d.status === "rejected") && can.edit ? (

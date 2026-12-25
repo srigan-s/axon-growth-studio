@@ -2,9 +2,9 @@
 import { spawnSync } from "node:child_process";
 
 /**
- * Offline quality gate. Needs no network and no credentials at run time (dependencies must already
- * be installed; the first step verifies the lockfile is frozen). Placeholder env values are used only
- * so that `next build` and the browser tests can run without a Clerk or Convex account.
+ * Quality gate. Needs no accounts or credentials, and calls no data or AI provider. The browser tests
+ * start a local Convex backend, whose program is downloaded once if it isn't cached. Placeholder env
+ * values are used only so that `next build` can run without a Clerk or Convex account.
  */
 const DUMMY_ENV = {
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_ZXhhbXBsZS10ZXN0LmNsZXJrLmFjY291bnRzLmRldiQ",

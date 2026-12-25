@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // `next dev` and `next build` must not share an output directory (the e2e suite runs both).
-  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
+  // `next dev`, `next build` and the browser tests must not share an output directory.
+  distDir:
+    process.env.E2E === "1"
+      ? ".next-e2e"
+      : process.env.NODE_ENV === "development"
+        ? ".next-dev"
+        : ".next",
   poweredByHeader: false,
   reactStrictMode: true,
   devIndicators: false,

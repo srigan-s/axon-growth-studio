@@ -27,9 +27,7 @@ export function resolveGitleaks(): string {
       return candidate;
     }
   }
-  throw new Error(
-    `gitleaks ${pinned} not found. Install per docs/DEV_SETUP.md (or set GITLEAKS_BIN).`,
-  );
+  throw new Error(`gitleaks ${pinned} not found. Install per README.md (or set GITLEAKS_BIN).`);
 }
 
 function run(bin: string, args: string[]): number {

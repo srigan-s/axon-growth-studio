@@ -7,7 +7,7 @@ useDefault = true
 description = "Generated and dependency directories, and the documented non-secret placeholders"
 paths = [
   '''(^|/)node_modules/''',
-  '''(^|/)\.next(-dev)?/''',
+  '''(^|/)\.next(-dev|-e2e)?/''',
   '''(^|/)\.convex/''',
   '''(^|/)\.env\.local$''',
   '''(^|/)test-results/''',
@@ -17,6 +17,6 @@ paths = [
 regexes = [
   '''sk_test_DUMMY_NOT_A_REAL_KEY''',
   '''pk_test_ZXhhbXBsZS10ZXN0LmNsZXJrLmFjY291bnRzLmRldiQ''',
-  # Public dataset identifier (not a credential) that matches the generic-api-key entropy heuristic.
+  # In the imported baseline's history: a public dataset name, not a credential.
   '''mssp_py2024_results'''
 ]

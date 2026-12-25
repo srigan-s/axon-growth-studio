@@ -41,6 +41,7 @@ function Catalog() {
         Written from Mirror Physics' public pages. Catalog version {CATALOG_VERSION}. A capability
         that is switched off is not used in new matches.
       </p>
+      <h2 className="sr-only">Capability catalog</h2>
       <ul className="catalog">
         {rows.map((c) => (
           <li key={c._id} className="panel">

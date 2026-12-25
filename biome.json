@@ -11,6 +11,7 @@
       "!**/fixtures",
       "!**/.next",
       "!**/.next-dev",
+      "!**/.next-e2e",
       "!**/.convex",
       "!**/tsconfig.json",
       "!**/convex/tsconfig.json",

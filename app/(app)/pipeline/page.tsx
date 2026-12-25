@@ -208,7 +208,7 @@ export default function PipelinePage() {
         onClose={() => setOpen(null)}
         title={editing?.name ?? "Tracking"}
       >
-        {editing ? <Tracking key={`${editing._id}${editing.stage}`} org={editing} /> : null}
+        {editing ? <Tracking key={editing._id} org={editing} /> : null}
       </Drawer>
     </>
   );

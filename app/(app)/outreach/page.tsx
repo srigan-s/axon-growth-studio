@@ -38,6 +38,7 @@ export default function OutreachPage() {
             onChange={(s) => set({ status: s })}
             options={STATUSES.map((s) => ({ value: s, label: human(s), count: count(s) }))}
           />
+          <h2 className="sr-only">Drafts</h2>
           <div className="stack">
             {rows.length ? (
               rows.map((d) => (

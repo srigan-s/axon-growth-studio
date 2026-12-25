@@ -43,5 +43,5 @@ jobs:
       # before it, bunx fetched whatever was latest and the browser revision did not match.
       - name: Install Playwright Chromium (pinned version)
         run: bunx playwright install --with-deps chromium
-      - name: Offline quality gate
+      - name: Quality gate
         run: bun run gate

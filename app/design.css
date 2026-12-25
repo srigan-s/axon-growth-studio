@@ -1,6 +1,6 @@
 /*
  * Growth Studio design layer (Block G). Loaded after globals.css; tokens live in :root there.
- * Visual direction: warm dark, editorial enterprise. See docs/DESIGN_SYSTEM.md and docs/design-references/.
+ * Visual direction: warm dark, editorial enterprise. See docs/DESIGN_SYSTEM.md.
  * Rules: open layouts and dividers first, cards only for grouped controls; orange only for actions,
  * selection and active navigation; semantic colour only for verified (green), caution (amber), error (red).
  */
@@ -1245,7 +1245,7 @@ a.tab:hover {
   .dim {
     grid-template-columns: 1fr auto;
   }
-  .dim-meter {
+  .dim > .meter {
     grid-column: 1 / -1;
     order: 3;
   }
@@ -3575,7 +3575,7 @@ h2,
   .dim {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .dim-meter {
+  .dim > .meter {
     grid-column: 1 / -1;
     order: 3;
   }
