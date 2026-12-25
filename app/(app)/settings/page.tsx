@@ -469,8 +469,8 @@ function Log() {
               <tr key={r._id}>
                 <td className="nowrap">{formatTimestamp(r.at)}</td>
                 <td>{human(r.action.replace(/[._]/g, " "))}</td>
-                <td>{r.target}</td>
-                <td>{r.details}</td>
+                <td className="wrap-anywhere">{r.target}</td>
+                <td className="wrap-anywhere">{r.details}</td>
                 <td>{r.actor}</td>
               </tr>
             ))}

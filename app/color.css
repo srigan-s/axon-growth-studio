@@ -1,0 +1,329 @@
+/*
+ * Color and contrast. Loaded last; see "Color" in docs/DESIGN_SYSTEM.md.
+ * A hue always means the same thing: one per fit score, one per agent phase, one per headline number.
+ */
+:root {
+  --blue: #1447e6;
+  --blue-soft: #e4edff;
+  --violet: #6d28d9;
+  --violet-soft: #f0e9ff;
+  --teal: #0b6b63;
+  --teal-soft: #d9f5ef;
+  --amber: #92400e;
+  --amber-soft: #ffefcc;
+  --rose: #be185d;
+  --rose-soft: #ffe6f0;
+  --green: #166534;
+  --green-soft: #dcf7e4;
+  --slate: #43516a;
+  --slate-soft: #e6ecf6;
+}
+
+[data-hue] {
+  --hue: var(--slate);
+  --hue-soft: var(--slate-soft);
+}
+[data-hue="fit-score"],
+[data-hue="scientific_alignment"],
+[data-hue="organization"],
+[data-hue="scientific"],
+[data-hue="commercial"] {
+  --hue: var(--blue);
+  --hue-soft: var(--blue-soft);
+}
+[data-hue="match"],
+[data-hue="workflow_compatibility"],
+[data-hue="verification"] {
+  --hue: var(--violet);
+  --hue-soft: var(--violet-soft);
+}
+[data-hue="value"],
+[data-hue="integration_readiness"],
+[data-hue="fit"],
+[data-hue="architect"] {
+  --hue: var(--teal);
+  --hue-soft: var(--teal-soft);
+}
+[data-hue="commercial_timing"],
+[data-hue="outreach"] {
+  --hue: var(--amber);
+  --hue-soft: var(--amber-soft);
+}
+[data-hue="research_bottlenecks"] {
+  --hue: var(--rose);
+  --hue-soft: var(--rose-soft);
+}
+[data-hue="funding_capacity"] {
+  --hue: var(--green);
+  --hue-soft: var(--green-soft);
+}
+
+/* Sidebar: the same components on navy, by changing the tokens they read. */
+.sidebar {
+  --text: #ffffff;
+  --muted: #c9d6ee;
+  --faint: #b3c2de;
+  --border: #2b3f68;
+  --border-strong: #46598a;
+  --elevated: #1c2f55;
+  --raised: #1d4ed8;
+  --accent: #a9c8ff;
+  --accent-strong: #a9c8ff;
+  --focus: #a9c8ff;
+  color: var(--text);
+  background: var(--nav-bg);
+}
+.disclaimer {
+  font-size: 12px;
+}
+
+/* White cards on the tinted page */
+.content .sec:not(.sec-bare) {
+  padding: var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.content .sec-bare {
+  padding: 0;
+  border: 0;
+}
+.grid-side > .sec + .sec {
+  margin-top: 0;
+}
+.grid-side {
+  gap: var(--s5);
+}
+.content .tbl-wrap:not(.sec *),
+.content .sources:not(.sec *, .panel *),
+.content .catalog:not(.sec *) {
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Tables */
+.tbl {
+  font-size: 14.5px;
+}
+.tbl th {
+  padding-block: 9px;
+  color: var(--slate);
+  font-weight: 600;
+  background: var(--slate-soft);
+  border-bottom: 0;
+}
+.tbl thead th:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.tbl thead th:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.tbl th:first-child,
+.tbl td:first-child {
+  padding-left: var(--s3);
+}
+.tbl tbody th {
+  background: none;
+}
+.tbl .wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+.fit .num,
+.fit-cell .num:first-child {
+  color: var(--blue);
+}
+.star-btn[aria-pressed="true"] {
+  color: #b45309;
+}
+
+/* Workspace totals */
+.content .kpis {
+  gap: var(--s3);
+  padding: 0;
+  border: 0;
+}
+.content .kpi {
+  --hue: var(--blue);
+  --hue-soft: var(--blue-soft);
+  padding: var(--s4) var(--s5);
+  background: var(--hue-soft);
+  border: 1px solid color-mix(in srgb, var(--hue) 22%, transparent);
+  border-radius: var(--radius);
+}
+.content .kpi:nth-child(2) {
+  --hue: var(--amber);
+  --hue-soft: var(--amber-soft);
+}
+.content .kpi:nth-child(3) {
+  --hue: var(--teal);
+  --hue-soft: var(--teal-soft);
+}
+.content .kpi:nth-child(4) {
+  --hue: var(--violet);
+  --hue-soft: var(--violet-soft);
+}
+.kpi-value {
+  color: var(--hue);
+}
+.kpi-label {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.kpi:has(a):hover .kpi-label {
+  color: var(--hue);
+}
+
+/* Current tab, filter and strategy */
+.tab {
+  font-size: 15px;
+}
+.tab-on {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent);
+  border-bottom-width: 3px;
+}
+.seg-btn.seg-on {
+  color: var(--accent-strong);
+  background: var(--blue-soft);
+  border-color: var(--accent);
+}
+.notice:not(.notice-warning, .notice-error) {
+  background: var(--blue-soft);
+  border-color: var(--accent-line);
+}
+.notice:not(.notice-warning, .notice-error) svg {
+  color: var(--blue);
+}
+.notice-body {
+  color: var(--text);
+}
+
+/* Fit scores */
+.dim > .meter {
+  height: 9px;
+  border-radius: 5px;
+}
+.dim > .meter > span {
+  background: var(--hue);
+  border-radius: 5px;
+}
+.dim-tier {
+  color: var(--hue);
+  font-size: 17px;
+  font-weight: 650;
+}
+.dim:has(.meter-unknown) .dim-tier {
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+.dim-basis {
+  font-size: 14px;
+}
+.dim-basis strong {
+  color: var(--text);
+}
+.dim-name::before,
+.guide-list > [data-hue] h3:not(.agent-name)::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  background: var(--hue);
+  border-radius: 3px;
+}
+
+/* Agents, colored by phase: gather, check, score and match, draft */
+.agent-name {
+  justify-self: start;
+  width: fit-content;
+  padding: 2px 10px;
+  color: var(--hue);
+  font-weight: 600;
+  background: var(--hue-soft);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.agents summary {
+  grid-template-columns: 136px 140px minmax(0, 1fr);
+}
+.agent-result strong {
+  font-weight: 550;
+}
+
+/* Match in violet, estimated value in teal */
+.opp-score,
+.opp-value {
+  padding: 2px 10px;
+  color: var(--hue);
+  background: var(--hue-soft);
+  border-radius: var(--radius-pill);
+}
+.opp-score .sub,
+.opp-value .sub {
+  color: inherit;
+}
+.opp-numbers {
+  gap: var(--s4);
+  padding: 0;
+  background: none;
+}
+.opp-numbers > section {
+  --border: color-mix(in srgb, var(--hue) 20%, transparent);
+  padding: var(--s4);
+  background: var(--hue-soft);
+  border-radius: var(--radius-sm);
+}
+.opp-numbers h4 {
+  color: var(--hue);
+  font-size: 16px;
+}
+.opp-numbers dd {
+  font-weight: 600;
+}
+.opp-numbers .badge {
+  border-color: currentColor;
+}
+.opp-map h4 {
+  color: var(--blue);
+}
+.opp-map > section:nth-child(2) h4 {
+  color: var(--violet);
+}
+.opp-map > section:nth-child(3) h4 {
+  color: var(--amber);
+}
+.evidence blockquote {
+  color: var(--text);
+}
+.sources .evidence :is(p, blockquote) {
+  font-size: var(--text-body);
+}
+.guide-nav {
+  margin-bottom: var(--s4);
+}
+.content .muted + h2.sr-only + .catalog {
+  margin-top: var(--s4);
+}
+
+@media (max-width: 860px) {
+  .content .sec:not(.sec-bare) {
+    padding: var(--s4);
+  }
+  .content .kpi {
+    padding: var(--s3) var(--s4);
+  }
+}
+@media (max-width: 640px) {
+  .agents summary {
+    grid-template-columns: 1fr auto;
+  }
+}
+@media print {
+  .content .sec:not(.sec-bare) {
+    padding: 0;
+    border: 0;
+  }
+}

@@ -68,7 +68,7 @@ export function MatchNumbers({
     shown.shareLow === shown.shareHigh ? shown.shareLow : `${shown.shareLow} to ${shown.shareHigh}`;
   return (
     <div className="opp-numbers">
-      <section>
+      <section data-hue="match">
         <h4>
           Match: <span className="num">{Math.round(score)} of 100</span>
         </h4>
@@ -91,7 +91,7 @@ export function MatchNumbers({
           </dl>
         ) : null}
       </section>
-      <section>
+      <section data-hue="value">
         <h4>
           Estimated value: <span className="num">{hoursText(e)} hours a month</span>
         </h4>

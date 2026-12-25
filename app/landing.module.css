@@ -111,6 +111,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 12px;
+  background: var(--surface);
   font-size: 13px;
 }
 .window ul,
@@ -143,7 +144,8 @@
   border-radius: 8px;
 }
 .side .sideOn {
-  background: var(--raised);
+  background: var(--surface);
+  color: var(--accent-strong);
 }
 .titleBar {
   display: flex;
@@ -157,7 +159,7 @@
   height: 36px;
   padding: 0 16px;
   border-right: 1px solid var(--border);
-  background: var(--canvas);
+  background: var(--surface);
 }
 .panes {
   display: grid;

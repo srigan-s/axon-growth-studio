@@ -49,11 +49,11 @@ export function Opportunity({
         <summary>
           <h3>{o.title}</h3>
           <StatusBadge status={o.review} />
-          <span className="opp-score num">
+          <span className="opp-score num" data-hue="match">
             {Math.round(o.score)}
             <span className="sub"> match</span>
           </span>
-          <span className="opp-value num">
+          <span className="opp-value num" data-hue="value">
             {hoursText(estimateValue(o.value ?? exampleInputs(o.capabilityKey)))}
             <span className="sub"> hours a month, {o.value ? "estimate" : "example"}</span>
           </span>

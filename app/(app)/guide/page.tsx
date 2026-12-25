@@ -20,8 +20,8 @@ export default function GuidePage() {
       </nav>
       <Section id="numbers" title="What each number means">
         <ul className="guide-list">
-          {Object.values(METRICS).map((m) => (
-            <li key={m.name}>
+          {Object.entries(METRICS).map(([k, m]) => (
+            <li key={k} data-hue={k === "fit" ? "fit-score" : k}>
               <div>
                 <h3>{m.name}</h3>
                 <span className="sub">{m.unit}</span>
@@ -44,7 +44,7 @@ export default function GuidePage() {
         </p>
         <ul className="guide-list">
           {DIMENSIONS.map((d) => (
-            <li key={d}>
+            <li key={d} data-hue={d}>
               <div>
                 <h3>{DIMENSION_LABELS[d]}</h3>
                 <span className="sub num">{DEFAULT_WEIGHTS[d]}% of fit</span>
@@ -66,9 +66,9 @@ export default function GuidePage() {
         </p>
         <ol className="guide-list">
           {AGENTS.map((a, i) => (
-            <li key={a.key}>
+            <li key={a.key} data-hue={a.key}>
               <div>
-                <h3>
+                <h3 className="agent-name">
                   {i + 1}. {human(a.key)}
                 </h3>
               </div>

@@ -7,6 +7,7 @@ import "./globals.css";
 import "./design.css";
 import "./motion.css";
 import "./studio.css";
+import "./color.css";
 
 export const metadata: Metadata = {
   title: "Axon Growth Studio",

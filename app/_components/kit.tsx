@@ -87,11 +87,12 @@ export function Section({
   action?: ReactNode;
   children: ReactNode;
   id?: string;
-  tone?: "open" | "panel";
+  /** "bare" drops the card, for content that is already cards. */
+  tone?: "open" | "panel" | "bare";
 }) {
   const hid = id ? `${id}-h` : undefined;
   return (
-    <section className={tone === "panel" ? "sec sec-panel" : "sec"} aria-labelledby={hid} id={id}>
+    <section className={tone === "open" ? "sec" : `sec sec-${tone}`} aria-labelledby={hid} id={id}>
       <div className="sec-head">
         <h2 id={hid}>
           {icon}

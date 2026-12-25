@@ -1,17 +1,32 @@
 # Design system
 
-A light, neutral workspace styled after the look of mirrorphysics.com, built on the original Growth Studio components. Tokens are in `app/globals.css` and `app/design.css`; use them instead of raw colors.
+A light workspace with a navy sidebar and colored accents. Its type and shapes follow the look of mirrorphysics.com, and it is built on the original Growth Studio components. Tokens are in `app/globals.css`, `app/design.css` and `app/color.css` (loaded last); use them instead of raw colors.
 
 ## Principles
 
-- Open layouts, dividers and tables first. Use a card only for a group that needs one.
-- White canvas, `#f7f7f7` for the sidebar and quiet panels, one-pixel `#ebebeb` lines, almost no shadows.
-- Black (`--action`) is for the main button, the brand mark and the current tab. Buttons are pills.
-- Blue (`--accent`) is for links, scores, meters and focus. Grey marks the selected menu item or filter. Orange appears only in the landing page artwork.
+- Each section is one white card on the pale blue page. Inside it, use dividers and tables, not more boxes. Use `tone="bare"` when the content is already cards.
+- Body text is 15px dark navy. Secondary text is slate and meets AA contrast on every tint.
+- Blue (`--action`, `--accent`) marks what you can press and what is selected.
+- Color carries meaning, as listed below. Don't add a hue for decoration.
 - Show what a person needs to decide by default. Put methods, hashes and raw fields behind a disclosure.
 - State a caveat once, where it matters.
 - Six pages, six workspace tabs. Before adding a page, look for the one it belongs in.
 - Long lists show the first five and a "Show all" button. Sources, opportunities and drafts fold, with the first one open.
+
+## Color
+
+Set `data-hue` on an element and use `--hue` for text and bars, `--hue-soft` for its background.
+
+| Hue | Fit score | Agents | Number |
+|---|---|---|---|
+| Blue | Scientific alignment | 1 to 3, gather sources | Fit |
+| Violet | Axon workflow compatibility | 4, checks claims | Match |
+| Rose | Evidence of research bottlenecks | | |
+| Green | Funding and purchasing capacity | | |
+| Teal | Technical integration readiness | 5 and 6, score and match | Estimated value |
+| Amber | Commercial timing | 7, drafts for review | |
+
+The four Overview totals use blue, amber, teal and violet only to tell them apart. Every hue sits beside a written name or number.
 
 ## Showing evidence honestly
 

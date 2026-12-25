@@ -87,7 +87,7 @@ export function RunView({ run }: { run: RunData }) {
           <li key={a._id} data-status={a.status}>
             <details open={a.status === "running" || a.status === "failed"}>
               <summary>
-                <span className="agent-name">
+                <span className="agent-name" data-hue={a.agent}>
                   {i + 1}. {human(a.agent)}
                 </span>
                 <StatusBadge status={a.status} />

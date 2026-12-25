@@ -224,7 +224,7 @@ function FitTab({ d }: { d: Data }) {
                 {a.dimensions.map((x) => {
                   const name = DIMENSION_LABELS[x.dimension as Dimension];
                   return (
-                    <li className="dim" key={x.dimension}>
+                    <li className="dim" key={x.dimension} data-hue={x.dimension}>
                       <span className="dim-name">
                         {name}
                         <span className="w num">{DEFAULT_WEIGHTS[x.dimension as Dimension]}%</span>
@@ -365,7 +365,7 @@ function MatchTab({ d }: { d: Data }) {
     );
   return (
     <>
-      <Section id="opps" title="Where Axon might help">
+      <Section id="opps" title="Where Axon might help" tone="bare">
         <MetricNote of={["match", "value"]} />
         {d.opportunities.length ? (
           <div className="stack">
