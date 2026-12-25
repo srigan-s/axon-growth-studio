@@ -24,10 +24,12 @@ Finds drug discovery organizations that may suit [Axon](https://mirrorphysics.co
 You need Node 22.12 or later and an internet connection. You don't need an account, an API key or Docker.
 
 ```bash
-npm install
+npx -y bun@1.4.5 install   # exact versions from bun.lock
 npm run setup   # local database, local sign-in and a workspace
 npm run dev     # http://localhost:3000
 ```
+
+`npm install` crashes on this dependency set with npm 10.9.9, so use the Bun command above. It doesn't install Bun on your machine.
 
 Open the app, choose **Open the studio**, then **Load public snapshot**. The [demo script](docs/DEMO_SCRIPT.md) walks through the rest.
 

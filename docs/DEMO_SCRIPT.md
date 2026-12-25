@@ -1,6 +1,6 @@
 # Demo script
 
-Start with `npm run setup`, then `npm run dev`. `e2e/demo.spec.ts` tests this path in a browser.
+Install and start the app as the [README](../README.md#run-it-locally) describes. `e2e/demo.spec.ts` tests this path in a browser.
 
 | # | Do this | Point out |
 |---|---|---|
