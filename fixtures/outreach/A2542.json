@@ -1,0 +1,17 @@
+{
+  "label": "Recorded live draft: written by claude-sonnet-5-5 from verified research findings; validated; never sent",
+  "externalId": "A2542",
+  "model": "claude-sonnet-5-5",
+  "costMicros": 7624,
+  "content": {
+    "body": "Hi [Recipient name],\n\nI read that BSWQA is focused on strengthening care management for high-risk patients and preparing for two-sided risk in 2026, with annual wellness visit completion and remote patient monitoring among the named programs. Congratulations on the recent CMS results, too.\n\nGiven the mature Epic and analytics environment your teams already run, I assume much of the data and tooling is in place. My hypothesis is that there may still be small workflow gaps between a dashboard signal and the outreach a care manager or practice actually does, especially for AWV completion and prioritizing high-risk patients. I may be wrong about that, and I'd like to learn how it works today.\n\nWould you be open to a 20-minute conversation in the coming weeks? I'd mostly listen, and I'd be glad to share what I've seen at other organizations only if it's useful.\n\nBest regards,\n[Sender name], [Your company]",
+    "discoveryQuestions": [
+      "How do care managers and practices currently learn which high-risk patients or open care gaps to act on first, and how much of that happens inside Epic versus separate dashboards?",
+      "Where does AWV completion outreach tend to stall today, if anywhere: scheduling, patient response, or practice follow-up?",
+      "As you prepare for two-sided risk, which workflows are you most focused on changing, and which feel settled?",
+      "How are RPM and SNF network efforts connected to care management work, and is that handoff something the team is still shaping?",
+      "If an outside tool or service were considered, what would it need to do to complement your existing Epic and analytics stack rather than duplicate it?"
+    ],
+    "subject": "Supporting high-risk care management ahead of two-sided risk"
+  }
+}

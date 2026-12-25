@@ -1,0 +1,273 @@
+/*
+ * Motion layer (Block M). Purely additive: transforms and opacity only, so no layout shifts, and
+ * every animation is gated on screen media and prefers-reduced-motion: no-preference. Reduced-motion users get the
+ * final state immediately. Nothing here changes layout, data or behaviour.
+ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-page: 160ms;
+  --dur-data: 500ms;
+}
+
+/* Branded introduction: server-rendered, shown only when the pre-paint script marks the tab. */
+.intro {
+  display: none;
+}
+.intro-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.intro-word {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.intro-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+/* Data visualizations: values come from props; the unknown state is never drawn. */
+[data-ring] {
+  background-image: conic-gradient(currentColor calc(var(--ring-p, 0) * 1%), var(--raised) 0);
+}
+@property --ring-p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-intro="play"] .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: var(--canvas);
+    pointer-events: none;
+    animation: intro-overlay 2400ms var(--ease-out) forwards;
+  }
+  html[data-intro="play"] .intro-mark {
+    animation: intro-mark 800ms var(--ease-out) backwards;
+  }
+  html[data-intro="play"] .intro-word {
+    animation: intro-word 800ms var(--ease-out) 500ms backwards;
+  }
+  @keyframes intro-overlay {
+    0%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes intro-mark {
+    from {
+      opacity: 0;
+      transform: scale(0.88);
+    }
+  }
+  @keyframes intro-word {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  /* Page and organization-tab entrance. The sidebar and shell are outside .content. */
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .content > * {
+    animation: page-in var(--dur-page) var(--ease-out) backwards;
+  }
+  /* The organization header and tab bar stay put; only the section below them enters. */
+  .content > article {
+    animation-name: fade-in;
+  }
+  .content > article > :not(header, .tabs) {
+    animation: page-in var(--dur-page) var(--ease-out) backwards;
+  }
+
+  /* Meters, budget bar and score ring grow to their value once, then follow value changes. */
+  @keyframes bar-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .meter > span,
+  .budget-bar > span {
+    transform-origin: left center;
+    transition: width var(--dur-data) var(--ease-out);
+    animation: bar-in var(--dur-data) var(--ease-out) backwards;
+  }
+  @keyframes arc-in {
+    from {
+      stroke-dasharray: 0 var(--ring-c);
+    }
+  }
+  .ring circle[data-arc] {
+    transition: stroke-dasharray var(--dur-data) var(--ease-out);
+    animation: arc-in var(--dur-data) var(--ease-out) backwards;
+  }
+  @keyframes ring-in {
+    from {
+      --ring-p: 0;
+    }
+  }
+  [data-ring] {
+    transition: --ring-p var(--dur-data) var(--ease-out);
+    animation: ring-in var(--dur-data) var(--ease-out) backwards;
+  }
+
+  /* Buttons, tabs, rows. */
+  .btn,
+  .icon-btn {
+    transition:
+      background var(--dur-fast),
+      border-color var(--dur-fast),
+      color var(--dur-fast),
+      transform 90ms var(--ease-out);
+  }
+  .btn:active:not(:disabled),
+  .icon-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
+  .tab,
+  .tab-btn,
+  .disc-tabs button {
+    transition:
+      color var(--dur-fast),
+      border-color var(--dur-base) var(--ease-out),
+      background var(--dur-fast);
+  }
+  .star-on svg,
+  .star-off svg,
+  .btn svg[data-star] {
+    transition:
+      fill var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+  .star-off:hover svg,
+  .star-on:hover svg {
+    transform: scale(1.12);
+  }
+  @keyframes confirm-pop {
+    35% {
+      transform: scale(1.3);
+    }
+  }
+  [data-pulse] {
+    display: inline-flex;
+    animation: confirm-pop 320ms var(--ease-out);
+  }
+  @keyframes confirm-glow {
+    from {
+      box-shadow: 0 0 0 0 var(--success-soft);
+      transform: scale(0.96);
+    }
+    60% {
+      box-shadow: 0 0 0 6px var(--success-soft);
+    }
+    to {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  .badge[data-pulse] {
+    animation: confirm-glow 450ms var(--ease-out);
+  }
+
+  /* Disclosures, row menus, evidence drawer and popovers. */
+  details[open] > :not(summary),
+  .disc-detail td > *,
+  .row-menu-list {
+    animation: fade-in var(--dur-base) var(--ease-out);
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+  .drawer {
+    animation: slide-in-right 220ms var(--ease-out);
+  }
+  .drawer-scrim {
+    animation: fade-in 220ms var(--ease-out);
+  }
+  [popover]:popover-open {
+    animation: fade-in var(--dur-fast) var(--ease-out);
+  }
+
+  /* Execution states: shown only while a real operation is in flight. */
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .spinner {
+    animation: spin 800ms linear infinite;
+  }
+  @keyframes indeterminate {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+  .progress-indeterminate > span {
+    animation: indeterminate 1.4s var(--ease-out) infinite;
+  }
+}
+
+/* Spinner and indeterminate bar (static shapes when motion is reduced; the text states the status). */
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-right: var(--s2);
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.85;
+}
+.progress-indeterminate {
+  display: block;
+  height: 3px;
+  margin-top: var(--s3);
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--raised);
+}
+.progress-indeterminate > span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* Animations above are screen-only, so the printed or exported brief is never animated. */

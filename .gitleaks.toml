@@ -1,0 +1,22 @@
+title = "Growth Studio gitleaks policy"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated and dependency directories, and the documented non-secret placeholders"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next(-dev)?/''',
+  '''(^|/)\.convex/''',
+  '''(^|/)\.env\.local$''',
+  '''(^|/)test-results/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)bun\.lock$'''
+]
+regexes = [
+  '''sk_test_DUMMY_NOT_A_REAL_KEY''',
+  '''pk_test_ZXhhbXBsZS10ZXN0LmNsZXJrLmFjY291bnRzLmRldiQ''',
+  # Public dataset identifier (not a credential) that matches the generic-api-key entropy heuristic.
+  '''mssp_py2024_results'''
+]

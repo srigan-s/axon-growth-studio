@@ -1,0 +1,596 @@
+:global(.content):has(> .page) {
+  max-width: none;
+  min-width: 0;
+  margin-inline: 0;
+  padding-inline: 32px;
+}
+
+.page {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.page :global(.org-actions-row) > :global(.btn) {
+  height: 38px;
+  min-height: 38px;
+}
+
+.page .context h2,
+.page .strategy h2,
+.stack > :global(.sec-panel) h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.context {
+  margin-bottom: 20px;
+}
+
+.contextGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+
+.contextCard {
+  position: relative;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.contextMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline-end: 16px;
+  font-size: 27px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.contextMain svg,
+.strategy h2 svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.contextMain strong {
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+
+.contextLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: 7px;
+  font-weight: 600;
+}
+
+.contextLabel small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.info {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+}
+
+.info summary,
+.accordion > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.info summary::-webkit-details-marker,
+.accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.info summary {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: var(--muted);
+}
+
+.info p {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: min(300px, calc(100vw - 48px));
+  margin: 4px 0 0;
+  padding: 12px;
+  background: var(--elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.stack > :global(.sec-panel),
+.strategy.strategy {
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+}
+
+.stack > :global(.sec-panel) h2 > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.summaryMetrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  align-items: stretch;
+  margin: 0;
+}
+
+.summaryMetrics > div {
+  min-width: 0;
+  padding-inline: 14px;
+  align-content: center;
+}
+
+.summaryMetrics > div:first-child {
+  padding-inline-start: 0;
+}
+
+.summaryMetrics > div:last-child {
+  padding-inline-end: 0;
+}
+
+.summaryMetrics > div + div {
+  border-inline-start: 1px solid var(--border);
+}
+
+.summaryMetrics dt {
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summaryMetrics dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.statusMetric {
+  text-align: center;
+}
+
+.statusValue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.statusValue svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.summaryMetrics :global(.badge) {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
+.fit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  column-gap: 10px;
+}
+
+.fit dt {
+  grid-column: 2;
+  align-self: end;
+  margin-bottom: 2px;
+}
+
+.fit dd {
+  display: contents;
+}
+
+.fit dd > span {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.fit :global(.ring) {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.fit :global(.ring-value) {
+  color: var(--text);
+  font-size: 30px;
+}
+
+.coverageVisual,
+.coverageSegments {
+  display: flex;
+  align-items: end;
+  gap: 9px;
+}
+
+.coverageVisual strong {
+  color: var(--text);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.coverageSegments {
+  flex: none;
+  gap: 4px;
+}
+
+.coverageSegments > span {
+  display: flex;
+  align-items: end;
+  width: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--raised);
+}
+
+.coverageSegments > span > span {
+  width: 100%;
+  background: var(--accent);
+}
+
+.coverageNote {
+  display: block;
+  margin-top: 4px;
+}
+
+.dimensionList,
+.findings {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.dimensionList .dimension {
+  display: block;
+  padding: 0;
+}
+
+.dimensionRow {
+  display: grid;
+  grid-template-columns: minmax(134px, 180px) minmax(42px, 320px) minmax(74px, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding-block: 5px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.dimensionRow strong {
+  font-weight: 600;
+}
+
+.dimensionRow :global(.meter) {
+  height: 8px;
+}
+
+.dimensionRow svg {
+  color: var(--muted);
+}
+
+.dimensionRow::-webkit-details-marker {
+  display: none;
+}
+
+.dimensionExplanation {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dimensionExplanation p {
+  margin: 4px 0;
+}
+
+.dimensionScore {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.info summary:hover {
+  color: var(--accent-strong);
+}
+
+.dimensionExplanation :global(.cite) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.gaps.gaps {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.gapList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  margin: 8px 0 10px;
+  list-style: none;
+}
+
+.gapTile {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  min-width: min(100%, 140px);
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--elevated);
+}
+
+.gapTile svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.gapTile strong,
+.gapTile span {
+  display: block;
+}
+
+.gapTile strong {
+  white-space: nowrap;
+}
+
+.gapTile span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.strategy h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.strategyPanel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.strategyPanel h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.strategyPanel p {
+  margin: 4px 0 0;
+}
+
+.panelBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.panelIcon {
+  flex: none;
+  color: var(--accent);
+}
+
+.established {
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+}
+
+.established .panelIcon {
+  color: var(--success);
+}
+
+.actionPanel {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.actionPanel h3 {
+  color: var(--accent-strong);
+}
+
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.findings {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.riskExplanation {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.riskExplanation summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.opportunityList {
+  display: grid;
+  gap: 8px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opportunityList h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.opportunityList p {
+  margin: 3px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.opportunityList :global(.cites) {
+  margin-top: 5px;
+}
+
+.panelLink {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--accent-strong);
+}
+
+.panelLink:hover {
+  background: var(--raised);
+}
+
+.accordion {
+  border-top: 1px solid var(--border);
+}
+
+.accordion > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 0;
+  font-weight: 600;
+}
+
+.accordion summary svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.accordionTitle {
+  flex: 1;
+}
+
+.accordion[open] .chevron,
+.dimension details[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.accordionBody {
+  padding: 2px 0 10px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1050px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  /* Single column: flatten both stacks so reference material (supporting information) comes last. */
+  .stack {
+    display: contents;
+  }
+
+  .columns :global(#supporting-info) {
+    order: 99;
+  }
+}
+
+@media (max-width: 800px) {
+  :global(.content):has(> .page) {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .contextGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .contextCard {
+    padding-block: 10px;
+  }
+
+  .summaryMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 0;
+  }
+
+  .summaryMetrics > div {
+    padding-inline: 8px;
+  }
+
+  .summaryMetrics > .fit {
+    grid-column: 1 / -1;
+  }
+
+  .summaryMetrics > div:nth-child(2) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .dimensionRow {
+    grid-template-columns: minmax(93px, 1.25fr) minmax(48px, 1fr) 76px;
+    column-gap: 8px;
+  }
+}

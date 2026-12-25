@@ -1,0 +1,17 @@
+{
+  "label": "Recorded live draft: written by claude-sonnet-5-5 from verified research findings; validated; never sent",
+  "externalId": "A1033",
+  "model": "claude-sonnet-5-5",
+  "costMicros": 7386,
+  "content": {
+    "body": "Hi [Recipient name],\n\nI read the comments an Advocate Health executive made to PTAC in March 2025 about managing different geographies and fragmented specialty care plans. I also noted that the Enterprise ACO's PY2026 participant list combines legacy Advocate, Aurora, Atrium Health and Wake Forest entities with many independent practices across four states.\n\nI work on workflow software for healthcare organizations. One hypothesis is that standardizing quality reporting and care-gap closure across such varied practices takes real coordination effort. I don't know how your team handles this today, or who owns it, so I may be off base.\n\nWould you be open to a 20-minute conversation to hear how this works in practice and whether any of it is worth exploring? If it isn't relevant, no problem at all.\n\nBest regards,\n[Sender name], [Your company]",
+    "discoveryQuestions": [
+      "How are quality measures and care gaps currently tracked and closed across legacy-system entities and independent practices, and who owns that work?",
+      "Where does variation across the four states or between practice types create the most friction for the ACO?",
+      "How do specialty care plans connect with primary care teams today, and where do handoffs tend to break down?",
+      "As participants are integrated, how are analytics or workflow investments prioritized, and what would make a new tool worth considering?",
+      "Which parts of this work are better handled by enterprise-wide capabilities than by point solutions?"
+    ],
+    "subject": "Care-gap workflow across a multi-system ACO: a question"
+  }
+}

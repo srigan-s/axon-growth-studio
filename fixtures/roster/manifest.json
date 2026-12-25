@@ -1,0 +1,58 @@
+{
+  "datasetKey": "mssp_roster",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "original": {
+    "description": "CMS Medicare Shared Savings Program 2026 ACO roster (public)",
+    "url": "https://data.cms.gov/sites/default/files/2026-04/358ddf60-c203-41ef-a0c6-a62a79f466ee/PY2026_Medicare_Shared_Savings_Program_Organizations.csv",
+    "sha256": "e8639a0f4f4bcfa5ea2744b04b9336efe806229ba0c0c7cd2fcc121fdff9b7c4",
+    "bytes": 190392,
+    "rows": 511,
+    "columns": 32
+  },
+  "fixture": {
+    "path": "fixtures/roster/mssp-roster-2026.sanitized.csv",
+    "sha256": "8ab369a507cb359626aff0ba7caf7c418fde71a0070176611b200803026c98f8",
+    "bytes": 82191,
+    "rows": 511,
+    "columns": [
+      "aco_id",
+      "aco_name",
+      "aco_service_area",
+      "agreement_period_num",
+      "initial_start_date",
+      "current_start_date",
+      "re-entering_aco",
+      "basic_track",
+      "basic_track_level",
+      "enhanced_track",
+      "high_revenue_aco",
+      "low_revenue_aco",
+      "adv_pay",
+      "aim",
+      "aip",
+      "pss",
+      "snf_3-day_rule_waiver",
+      "prospective_assignment",
+      "retrospective_assignment",
+      "aco_public_reporting_website",
+      "pc_flex_agreement_status"
+    ],
+    "excludedColumns": [
+      "aco_address",
+      "aco_exec_name",
+      "aco_exec_email",
+      "aco_exec_phone",
+      "aco_public_name",
+      "aco_public_email",
+      "aco_public_phone",
+      "aco_compliance_contact_name",
+      "aco_medical_director_name",
+      "lat",
+      "long"
+    ]
+  },
+  "derivation": "Column subset only (21 approved columns, original order and cell text). The 11 contact, address and coordinate columns are removed. No value edits. Line endings normalized to LF. Not the original bytes: the two hashes are intentionally different."
+}

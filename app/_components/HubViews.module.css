@@ -1,0 +1,226 @@
+:global(.content):has(> .page) {
+  min-width: 0;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 32px;
+}
+
+.page {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.page > :global(.ph) {
+  margin-bottom: 20px;
+}
+
+.researchLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.results.results {
+  min-width: 0;
+  padding: 0;
+}
+
+.tabs.tabs {
+  gap: 25px;
+  overflow-x: auto;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.tabs button {
+  flex: none;
+  gap: 7px;
+  padding: 12px 4px;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.tabs button > span {
+  min-width: 1em;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.tabs button[aria-selected="true"] > span {
+  color: var(--accent-strong);
+}
+
+.table {
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.researchTable {
+  min-width: 625px;
+}
+
+.outreachTable {
+  min-width: 735px;
+}
+
+.table thead th {
+  background: var(--elevated);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.table :is(th, td) {
+  padding: 8px 10px;
+  white-space: normal;
+}
+
+.table :is(th, td):first-child {
+  padding-inline-start: 16px;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 16px;
+}
+
+.table tbody tr {
+  height: 60px;
+}
+
+.table :global(.sub) {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.table :global(.badge) {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.researchTable th:nth-child(2) {
+  width: 111px;
+}
+
+.researchTable th:nth-child(3) {
+  width: 86px;
+}
+
+.researchTable th:nth-child(4) {
+  width: 185px;
+}
+
+.researchTable th:nth-child(5) {
+  width: 58px;
+}
+
+.outreachTable th:nth-child(2) {
+  width: 14%;
+}
+
+.outreachTable th:nth-child(3) {
+  width: 24%;
+}
+
+.outreachTable th:nth-child(4) {
+  width: 19%;
+}
+
+.outreachTable th:nth-child(5) {
+  width: 126px;
+}
+
+.organization {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+
+.organization svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.table :is(.action, .chevron) {
+  min-height: 32px;
+  padding-inline: 9px;
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+  background: transparent;
+  color: var(--accent-strong);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.table :is(.action, .chevron):hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.table .chevron {
+  width: 32px;
+  justify-content: center;
+  padding: 0;
+}
+
+.empty {
+  min-height: 288px;
+  padding-inline: 16px;
+}
+
+.empty p:last-child {
+  margin-bottom: 0;
+}
+
+.researchLayout :global(.ov-budget) h2 {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.budgetWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--warning);
+  font-size: 13px;
+}
+
+.budgetWarning svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.budgetWarning p {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .researchLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
+  :global(.content):has(> .page) {
+    padding-inline: 16px;
+  }
+
+  .tabs.tabs {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+
+  .tabs button {
+    gap: 5px;
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+}

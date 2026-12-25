@@ -1,0 +1,51 @@
+# Dependencies and build output
+node_modules/
+.next/
+.next-dev/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment and credentials (placeholders live in .env.example only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Convex local state
+.convex/
+convex/.env*
+
+# Test and tool output
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.gitleaks-report.json
+
+# Raw datasets and downloads never belong in the repository
+raw-data/
+data-raw/
+*.raw.csv
+downloads/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Written by `next dev` (tool-generated agent notes). Project instructions live in CLAUDE.md.
+AGENTS.md
+test-logs/
+
+# Live E2E: saved sign-in session, paid-operation ledger and screenshots never belong in the repository
+.auth/
+e2e-live/artifacts/

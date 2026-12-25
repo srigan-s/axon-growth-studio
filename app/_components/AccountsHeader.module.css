@@ -1,0 +1,9 @@
+.navigation:global(.tabs) {
+  margin-bottom: 0;
+}
+
+.description {
+  margin: 12px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}

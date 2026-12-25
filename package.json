@@ -1,0 +1,51 @@
+{
+  "name": "growth-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:live:login": "bun e2e-live/login.ts",
+    "e2e:live": "playwright test --config playwright.live.config.ts",
+    "secrets": "bun run scripts/secrets.ts",
+    "gate": "bun run scripts/gate.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.19.0",
+    "@clerk/nextjs": "7.12.4",
+    "@convex-dev/workflow": "0.5.1",
+    "@convex-dev/workpool": "0.5.1",
+    "convex": "1.51.2",
+    "convex-helpers": "0.1.139",
+    "csv-parse": "7.0.3",
+    "geist": "1.10.0",
+    "lucide-react": "1.89.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@edge-runtime/vm": "5.0.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "convex-test": "0.0.76",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}

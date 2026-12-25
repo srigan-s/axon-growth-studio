@@ -1,0 +1,283 @@
+:global(.content):has(> .page) {
+  max-width: none;
+  min-width: 0;
+  margin-inline: 0;
+  padding-inline: 32px;
+}
+
+.outreach:global(.stack),
+.outreach :global(.oc),
+.outreach :global(.oc-side) {
+  gap: 20px;
+}
+
+.outreach .draft,
+.outreach :global(.oc-card) {
+  padding: 20px;
+}
+
+.draft {
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+
+.draft :global(.oc-head) {
+  margin-bottom: 16px;
+}
+
+.draft :global(.oc-head) h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.draft h2 svg,
+.navigation svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.draftMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.draft :global(.mail-field) {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.draft :global(.mail-subject) {
+  overflow-wrap: anywhere;
+}
+
+.draft :global(.mail-body) {
+  max-width: 66ch;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.draft :global(.mail-body) p {
+  margin: 0;
+}
+
+.draft :global(.mail-body) p + p {
+  margin-top: 12px;
+}
+
+.questionsDisclosure {
+  margin-top: 12px;
+}
+
+.questionsDisclosure summary {
+  width: fit-content;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  list-style: none;
+}
+
+.questionsDisclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.questionsDisclosure summary:hover {
+  color: var(--text);
+}
+
+.draft :global(.mail) :global(.mini-h) {
+  margin: 16px 0 4px;
+  padding-top: 14px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.draft :global(.questions) {
+  padding-inline-start: 22px;
+  font-size: 14px;
+}
+
+.draft :global(.questions) li {
+  padding: 8px 0 8px 4px;
+}
+
+.draft :global(.questions) li + li {
+  border-top: 1px solid var(--border);
+}
+
+.draft :global(.questions) li::marker {
+  color: var(--accent-strong);
+  font-weight: 650;
+}
+
+.cardHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.outreach .cardHeading h2 {
+  flex: 1 0 auto;
+  margin: 0;
+  font-size: 18px;
+}
+
+.outreach .approvalHeading h2 {
+  flex: 0 0 auto;
+  margin-inline-end: auto;
+}
+
+.approvalActions,
+.approvalActions :global(.actions-block),
+.approvalActions :global(.actions) {
+  display: contents;
+}
+
+.approvalActions :global(.btn) {
+  min-height: 30px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+
+.approvalActions :global(.btn):not(:global(.btn-primary)) {
+  order: 1;
+}
+
+.approvalActions :global(.actions-block) > :not(:global(.actions)) {
+  order: 2;
+  flex-basis: 100%;
+}
+
+.outreach :global(.oc-state),
+.outreach :global(.oc-text) {
+  margin: 8px 0 0;
+}
+
+.infoButton {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.infoButton:hover {
+  color: var(--accent-strong);
+}
+
+.infoPanel {
+  box-sizing: border-box;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-inline, flip-block;
+  width: min(320px, calc(100vw - 32px));
+  margin: 4px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--elevated);
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: 0 8px 24px #0006;
+}
+
+.infoPanel p {
+  margin: 0;
+}
+
+.infoPanel p + p {
+  margin-top: 6px;
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--warning) 28%, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 13px;
+}
+
+.warning svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.outreach :global(.oc-evid) li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 0;
+}
+
+.outreach :global(.oc-evid) svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success);
+}
+
+.outreach :global(.oc-evid) li > span {
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+}
+
+.navigation {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--accent-strong);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navigation:hover {
+  color: var(--text);
+}
+
+@media (max-width: 800px) {
+  :global(.content):has(> .page) {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .approvalHeading.approvalHeading {
+    column-gap: 5px;
+  }
+
+  .outreach .approvalHeading h2 {
+    gap: 5px;
+    font-size: 16px;
+  }
+
+  .approvalHeading h2 svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .approvalActions :global(.btn) {
+    padding-inline: 6px;
+  }
+
+  .outreach .draft,
+  .outreach :global(.oc-card) {
+    padding: 16px;
+  }
+}

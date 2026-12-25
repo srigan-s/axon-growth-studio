@@ -1,0 +1,147 @@
+{
+  "checkedAt": "2026-12-10T15:07:36.816Z",
+  "method": "refetch of cited public URLs by scripts/verify-research.ts",
+  "checks": {
+    "A1033": [
+      {
+        "findingId": "f1",
+        "url": "https://aspe.hhs.gov/sites/default/files/documents/137678b990c79d3b9081bcc1e1262c29/PTAC-Mar-3-Meeting-Minutes.pdf",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f2",
+        "url": "https://www.advocatehealth.com/-/media/Project/Health-System-Enterprise/AdvocateHealthCom/advocatehealth/documents/advocate-physician-partners/aco-participant-list-py2026.PDF?rev=29e8dade281448a684d34990ecf7326d&hash=AD7861904C60F2AFB1B2F5F937CB1C10",
+        "outcome": "excerpt_not_found"
+      },
+      {
+        "findingId": "f2",
+        "url": "https://www.advocatehealth.com/advocate-health-enterprise-aco",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f3",
+        "url": "https://www.advocatehealth.com/advocate-health-enterprise-aco",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f4",
+        "url": "https://www.epicshare.org/perspectives/prioritizing-value-based-care",
+        "outcome": "excerpt_not_found"
+      },
+      {
+        "findingId": "f5",
+        "url": "https://downloads.regulations.gov/CMS-2025-0304-12125/attachment_1.pdf",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f6",
+        "url": "https://www.cms.gov/newsroom/press-releases/medicare-shared-savings-program-saves-more-2-5-billion-participating-acos-reach-record-12-6-million",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f6",
+        "url": "https://www.scoperesearch.co/insights/mssp-results-2025",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f7",
+        "url": "https://aspe.hhs.gov/sites/default/files/documents/137678b990c79d3b9081bcc1e1262c29/PTAC-Mar-3-Meeting-Minutes.pdf",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f7",
+        "url": "https://www.advocatehealth.com/-/media/Project/Health-System-Enterprise/AdvocateHealthCom/advocatehealth/documents/advocate-physician-partners/aco-participant-list-py2026.PDF?rev=29e8dade281448a684d34990ecf7326d&hash=AD7861904C60F2AFB1B2F5F937CB1C10",
+        "outcome": "excerpt_not_found"
+      }
+    ],
+    "A2542": [
+      {
+        "findingId": "f1",
+        "url": "https://www.beckershospitalreview.com/hospital-management-administration/50-acos-to-know-2025/",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f2",
+        "url": "https://news.bswhealth.com/en-US/channels/affordability",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f3",
+        "url": "https://www.beckershospitalreview.com/healthcare-information-technology/innovation/89-health-systems-named-to-epics-2026-honor-roll-gold-stars/",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f4",
+        "url": "https://www.ahrq.gov/sites/default/files/wysiwyg/lhs/lhs_case_studies_bsw.pdf",
+        "outcome": "excerpt_not_found"
+      },
+      {
+        "findingId": "f5",
+        "url": "https://www.statesman.com/news/healthcare/article/baylor-scott-white-arianna-huffington-app-22493933.php",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f6",
+        "url": "https://www.beckerspayer.com/financial/baylor-scott-white-margin-dips-to-8-3-as-health-plan-exits-medicaid-individual-markets-5-notes/",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f7",
+        "url": "https://www.beckershospitalreview.com/hospital-management-administration/50-acos-to-know-2025/",
+        "outcome": "page_not_retrieved"
+      }
+    ],
+    "A4641": [
+      {
+        "findingId": "f1",
+        "url": "https://populationhealth.partners.org/data-analytics/",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f2",
+        "url": "https://www.healthcatalyst.com/learn/success-stories/population-health-strategies-to-reengineer-care-delivery",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f3",
+        "url": "https://www.healthcatalyst.com/learn/success-stories/provider-experience-partners-healthcare",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f4",
+        "url": "https://jobs.mehi.masstech.org/companies/mass-general-brigham/jobs/45348271-sr-healthcare-data-analyst",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f5",
+        "url": "https://www.mass.gov/doc/attachments-16/download",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f6",
+        "url": "https://news.massgeneralbrighamhealthplan.org/mass-general-brigham-aco-recognized-as-aco-to-know-by-beckers-healthcare-1",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f7",
+        "url": "https://masshpc.gov/sites/default/files/Mass%20General%20Brigham%20-%20Approved%20PIP.pdf",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f8",
+        "url": "https://massachusettsexpress.com/local-news/boston-area-high-schools-lose-mass-general-brigham-athletic-trainer-program-amid-statewide-trainer-shortage",
+        "outcome": "verified"
+      },
+      {
+        "findingId": "f9",
+        "url": "https://populationhealth.partners.org/data-analytics/",
+        "outcome": "page_not_retrieved"
+      },
+      {
+        "findingId": "f9",
+        "url": "https://jobs.mehi.masstech.org/companies/mass-general-brigham/jobs/45348271-sr-healthcare-data-analyst",
+        "outcome": "verified"
+      }
+    ]
+  }
+}

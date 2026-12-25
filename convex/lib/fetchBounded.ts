@@ -1,0 +1,119 @@
+/**
+ * Bounded, allow-listed HTTPS download. Safe against: unapproved hosts, unsafe redirects, slow or
+ * endless bodies and oversized responses. Failures are classified so callers can retry only the
+ * transient ones (network, timeout, 429, 5xx); everything else is permanent.
+ */
+export type FetchLimits = {
+  allowedHosts: readonly string[];
+  maxBytes: number;
+  timeoutMs: number;
+  maxRedirects: number;
+};
+
+export class TransientFetchError extends Error {
+  readonly transient = true;
+}
+
+export class PermanentFetchError extends Error {
+  readonly transient = false;
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function checkUrl(raw: string, allowedHosts: readonly string[]): URL {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new PermanentFetchError("bad_url", "Source URL is not valid.");
+  }
+  if (url.protocol !== "https:") throw new PermanentFetchError("scheme_not_allowed", "HTTPS only.");
+  if (url.username || url.password)
+    throw new PermanentFetchError("credentials_in_url", "No credentials in URLs.");
+  if (url.port && url.port !== "443")
+    throw new PermanentFetchError("port_not_allowed", "Default port only.");
+  if (!allowedHosts.includes(url.hostname)) {
+    throw new PermanentFetchError("host_not_allowed", "Host is not on the approved list.");
+  }
+  return url;
+}
+
+async function readCapped(response: Response, maxBytes: number): Promise<Uint8Array> {
+  const declared = Number(response.headers.get("content-length") ?? "0");
+  if (declared > maxBytes)
+    throw new PermanentFetchError("too_large", "Response exceeds the size limit.");
+  if (!response.body) throw new TransientFetchError("Empty response body.");
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new PermanentFetchError("too_large", "Response exceeds the size limit.");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+export async function fetchBounded(
+  startUrl: string,
+  limits: FetchLimits,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Uint8Array> {
+  let url = checkUrl(startUrl, limits.allowedHosts);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), limits.timeoutMs);
+  try {
+    for (let hop = 0; hop <= limits.maxRedirects; hop++) {
+      let response: Response;
+      try {
+        response = await fetchImpl(url.toString(), {
+          redirect: "manual",
+          signal: controller.signal,
+          headers: { accept: "text/csv,*/*;q=0.5" },
+        });
+      } catch {
+        throw new TransientFetchError("Network error or timeout.");
+      }
+      if ([301, 302, 303, 307, 308].includes(response.status)) {
+        const location = response.headers.get("location");
+        if (!location)
+          throw new PermanentFetchError("bad_redirect", "Redirect without a location.");
+        url = checkUrl(new URL(location, url).toString(), limits.allowedHosts);
+        continue;
+      }
+      if (response.status === 429 || response.status >= 500) {
+        throw new TransientFetchError(`Upstream status ${response.status}.`);
+      }
+      if (response.status !== 200) {
+        throw new PermanentFetchError(
+          `http_${response.status}`,
+          `Upstream status ${response.status}.`,
+        );
+      }
+      try {
+        return await readCapped(response, limits.maxBytes);
+      } catch (error) {
+        if (error instanceof PermanentFetchError) throw error;
+        throw new TransientFetchError("Body read failed or timed out.");
+      }
+    }
+    throw new PermanentFetchError("too_many_redirects", "Too many redirects.");
+  } finally {
+    clearTimeout(timer);
+  }
+}

@@ -1,0 +1,49 @@
+.menu {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.list {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 11rem;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.list button {
+  width: 100%;
+  padding: 8px 10px;
+  text-align: start;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.list button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.list button:focus-visible,
+.list button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}

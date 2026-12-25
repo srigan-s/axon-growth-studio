@@ -1,0 +1,8 @@
+# Normalize line endings: LF in the repository and in working trees on every OS.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+# Source data fixtures are byte-exact; never rewrite their line endings.
+fixtures/** -text

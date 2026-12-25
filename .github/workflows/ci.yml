@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks scans history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.12.0"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+      - name: Install pinned gitleaks (checksum from tools.lock.json)
+        run: |
+          set -euo pipefail
+          version=$(jq -r .gitleaks.version tools.lock.json)
+          file=$(jq -r .gitleaks.archives.linux_x64.file tools.lock.json)
+          sha=$(jq -r .gitleaks.archives.linux_x64.sha256 tools.lock.json)
+          release=$(jq -r .gitleaks.release tools.lock.json)
+          curl -sSfL --proto '=https' -o "$RUNNER_TEMP/$file" "$release/$file"
+          echo "$sha  $RUNNER_TEMP/$file" | sha256sum -c -
+          mkdir -p "$HOME/.tools/gitleaks/$version"
+          tar -xzf "$RUNNER_TEMP/$file" -C "$HOME/.tools/gitleaks/$version" gitleaks
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+      # After the frozen install so `playwright` resolves to the lockfile-pinned version; installed
+      # before it, bunx fetched whatever was latest and the browser revision did not match.
+      - name: Install Playwright Chromium (pinned version)
+        run: bunx playwright install --with-deps chromium
+      - name: Offline quality gate
+        run: bun run gate

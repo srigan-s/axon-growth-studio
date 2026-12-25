@@ -1,0 +1,256 @@
+"use client";
+
+import { X } from "lucide-react";
+import Link from "next/link";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+
+/** Shared design-system primitives (docs/DESIGN_SYSTEM.md). Route files compose these; they do not restyle them. */
+
+export function PageHeader({
+  title,
+  sub,
+  actions,
+  crumbs,
+  icon,
+  eyebrow,
+}: {
+  title: string;
+  sub?: ReactNode;
+  actions?: ReactNode;
+  crumbs?: { label: string; href?: string }[];
+  icon?: ReactNode;
+  /** One short amber label above the title. */
+  eyebrow?: string;
+}) {
+  return (
+    <header className="ph">
+      <div className="ph-main">
+        {crumbs ? (
+          <nav className="crumbs" aria-label="Breadcrumb">
+            {crumbs.map((c, i) => (
+              <span key={c.label}>
+                {i > 0 ? <span aria-hidden> / </span> : null}
+                {c.href ? (
+                  <Link href={c.href}>{c.label}</Link>
+                ) : (
+                  <span aria-current="page">{c.label}</span>
+                )}
+              </span>
+            ))}
+          </nav>
+        ) : null}
+        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+        <h1>
+          {icon}
+          {title}
+        </h1>
+        {sub ? <p className="ph-sub">{sub}</p> : null}
+      </div>
+      {actions ? <div className="ph-actions">{actions}</div> : null}
+    </header>
+  );
+}
+
+export type KpiItem = { icon?: ReactNode; value: ReactNode; label: string; hint?: string };
+
+/** A divided metric strip: numbers are the hierarchy, not boxes. */
+export function KpiStrip({ items, label }: { items: KpiItem[]; label: string }) {
+  return (
+    <ul className="kpis" aria-label={label}>
+      {items.map((k) => (
+        <li key={k.label} className="kpi">
+          {k.icon ? (
+            <span className="kpi-icon" aria-hidden>
+              {k.icon}
+            </span>
+          ) : null}
+          <span className="kpi-body">
+            <span className={`kpi-value num${typeof k.value === "string" ? " kpi-text" : ""}`}>
+              {k.value}
+            </span>
+            <span className="kpi-label">{k.label}</span>
+            {k.hint ? <span className="kpi-hint">{k.hint}</span> : null}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Section({
+  title,
+  icon,
+  action,
+  children,
+  id,
+  tone = "open",
+}: {
+  title: string;
+  icon?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  id?: string;
+  tone?: "open" | "panel";
+}) {
+  const hid = id ? `${id}-h` : undefined;
+  return (
+    <section className={tone === "panel" ? "sec sec-panel" : "sec"} aria-labelledby={hid} id={id}>
+      <div className="sec-head">
+        <h2 id={hid}>
+          {icon}
+          {title}
+        </h2>
+        {action ? <div className="sec-action">{action}</div> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Ring score. Unknown is never drawn as zero: pass null for an empty, dashed ring. */
+export function ScoreRing({
+  value,
+  size = 132,
+  label = "/ 100",
+}: {
+  value: number | null;
+  size?: number;
+  label?: string;
+}) {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  const pct = value === null ? 0 : Math.max(0, Math.min(100, value)) / 100;
+  return (
+    <div className="ring" style={{ width: size, height: size }}>
+      <svg
+        viewBox="0 0 120 120"
+        width={size}
+        height={size}
+        role="img"
+        aria-label={value === null ? "Observed fit not shown" : `Observed fit ${value} of 100`}
+      >
+        <circle
+          cx="60"
+          cy="60"
+          r={r}
+          fill="none"
+          stroke="var(--raised)"
+          strokeWidth="9"
+          strokeDasharray={value === null ? "3 6" : undefined}
+        />
+        {value === null ? null : (
+          <circle
+            cx="60"
+            cy="60"
+            r={r}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="9"
+            strokeLinecap="round"
+            data-arc
+            style={{ strokeDasharray: `${c * pct} ${c}`, "--ring-c": c } as CSSProperties}
+            transform="rotate(-90 60 60)"
+          />
+        )}
+      </svg>
+      <div className="ring-label">
+        <span className="ring-value num">{value === null ? "—" : value}</span>
+        <span className="ring-sub">{label}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Horizontal meter. `value` null renders an empty hatched track (unknown), never a zero bar. */
+export function Meter({
+  value,
+  max = 100,
+  tone = "accent",
+  label,
+}: {
+  value: number | null;
+  max?: number;
+  tone?: "accent" | "success" | "warning" | "neutral";
+  label: string;
+}) {
+  const pct = value === null ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
+  return (
+    <span
+      className={`meter meter-${tone}${value === null ? " meter-unknown" : ""}`}
+      role="img"
+      aria-label={value === null ? `${label}: unknown` : `${label}: ${value} of ${max}`}
+    >
+      <span style={{ width: `${pct}%` }} />
+    </span>
+  );
+}
+
+/** Right-hand evidence drawer. Escape and the close button dismiss it; focus moves in and returns. */
+export function Drawer({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      prev?.focus?.();
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="drawer-wrap">
+      <button
+        type="button"
+        className="drawer-scrim"
+        aria-label="Close evidence details"
+        onClick={onClose}
+      />
+      <div
+        className="drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        ref={ref}
+        tabIndex={-1}
+      >
+        <div className="drawer-head">
+          <h2>{title}</h2>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+            <X size={18} aria-hidden />
+          </button>
+        </div>
+        <div className="drawer-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Toast({
+  message,
+  tone = "success",
+}: {
+  message: string | null;
+  tone?: "success" | "warning";
+}) {
+  if (!message) return null;
+  return (
+    <output className={`toast toast-${tone}`} aria-live="polite">
+      {message}
+    </output>
+  );
+}
