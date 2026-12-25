@@ -2,7 +2,7 @@
 
 This describes the code before the Axon work. For the current state see [ARCHITECTURE.md](ARCHITECTURE.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
-Subject: the code imported as commit `19c0f47`, copied unmodified from an existing app by another developer. Audited 2026-12-25, before any Axon change. The tree hash of the import matches the upstream commit.
+Subject: the code imported as commit `6c81f3b`, copied unmodified from an existing app by another developer. Audited 2026-12-25, before any Axon change. The tree hash of the import matches the upstream commit.
 
 ## What it was
 
@@ -63,4 +63,4 @@ Hardcoded or mock data: `domain/network/synthetic.ts`, `domain/people/sources.ts
 
 ## What was removed, and why
 
-The healthcare directory, CMS ingestion, ACO scoring, warm-introduction network and Sixtyfour people search are removed rather than hidden: they describe a different industry, and the introduction network used synthetic relationships that would undermine an evidence-based tool. All of it remains readable in commit `19c0f47`.
+The healthcare directory, CMS ingestion, ACO scoring, warm-introduction network and Sixtyfour people search are removed rather than hidden: they describe a different industry, and the introduction network used synthetic relationships that would undermine an evidence-based tool. All of it remains readable in commit `6c81f3b`.
