@@ -1,1 +1,0 @@
-These two screenshots use a throwaway synthetic override for the two enrichment cards (made-up record counts 100/200 and a made-up failed-attempt line) because the fixture preview does not render real enrichment data. The primary roster card and import history are fixture-preview values. Layout evidence only; not real workspace data.

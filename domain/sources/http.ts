@@ -1,0 +1,71 @@
+import { type FetchLimits, fetchBounded, TransientFetchError } from "./fetchBounded";
+
+export type HttpClient = {
+  json: (url: string, body?: unknown) => Promise<unknown>;
+  text: (url: string, allowedHosts: readonly string[]) => Promise<string>;
+  stats: { calls: number; retries: number };
+};
+
+/** Registry hosts. Organization websites are passed per call, and only for that organization's own domain. */
+const API_HOSTS = [
+  "api.openalex.org",
+  "www.ebi.ac.uk",
+  "api.reporter.nih.gov",
+  "clinicaltrials.gov",
+] as const;
+
+const MIN_INTERVAL_MS: Record<string, number> = {
+  "api.reporter.nih.gov": 1000,
+  "api.openalex.org": 120,
+  "clinicaltrials.gov": 200,
+  "www.ebi.ac.uk": 150,
+};
+const MAX_ATTEMPTS = 3;
+
+/** Rate-limited client with bounded backoff on transient failures. Permanent failures are not retried. */
+export function createHttp(
+  options: {
+    fetchImpl?: typeof fetch;
+    sleep?: (ms: number) => Promise<void>;
+    timeoutMs?: number;
+    now?: () => number;
+  } = {},
+): HttpClient {
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const now = options.now ?? Date.now;
+  const last = new Map<string, number>();
+  const stats = { calls: 0, retries: 0 };
+
+  async function run(url: string, hosts: readonly string[], accept: string, body?: unknown) {
+    const limits: FetchLimits = {
+      allowedHosts: hosts,
+      maxBytes: 6_000_000,
+      timeoutMs: options.timeoutMs ?? 20_000,
+      maxRedirects: 3,
+    };
+    const host = new URL(url).hostname;
+    for (let attempt = 1; ; attempt++) {
+      const wait = (last.get(host) ?? 0) + (MIN_INTERVAL_MS[host] ?? 300) - now();
+      if (wait > 0) await sleep(wait);
+      last.set(host, now());
+      stats.calls++;
+      try {
+        const bytes = await fetchBounded(url, limits, options.fetchImpl ?? fetch, {
+          accept,
+          ...(body === undefined ? {} : { method: "POST" as const, body: JSON.stringify(body) }),
+        });
+        return new TextDecoder().decode(bytes);
+      } catch (error) {
+        if (!(error instanceof TransientFetchError) || attempt >= MAX_ATTEMPTS) throw error;
+        stats.retries++;
+        await sleep(500 * 2 ** (attempt - 1));
+      }
+    }
+  }
+
+  return {
+    stats,
+    json: async (url, body) => JSON.parse(await run(url, API_HOSTS, "application/json", body)),
+    text: (url, hosts) => run(url, hosts, "text/html,text/plain;q=0.8"),
+  };
+}

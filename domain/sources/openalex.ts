@@ -1,0 +1,203 @@
+import { z } from "zod";
+import type { HttpClient } from "./http";
+import type { AdapterResult, RawContact, RawSource } from "./types";
+
+const BASE = "https://api.openalex.org";
+/** Computational drug discovery methods; protein structure and dynamics; protein degradation and inhibitors. */
+export const TOPICS = ["T10211", "T10044", "T12534"] as const;
+export const DISCOVERY_TOPIC = TOPICS[0];
+
+const shortId = (id: string) => id.replace("https://openalex.org/", "");
+const withKey = (url: string, key?: string) =>
+  key ? `${url}&api_key=${encodeURIComponent(key)}` : url;
+
+const Institution = z.object({
+  id: z.string(),
+  ror: z.string().nullish(),
+  display_name: z.string(),
+  display_name_alternatives: z.array(z.string()).nullish(),
+  display_name_acronyms: z.array(z.string()).nullish(),
+  type: z.string().nullish(),
+  homepage_url: z.string().nullish(),
+  works_count: z.number().nullish(),
+  geo: z
+    .object({
+      city: z.string().nullish(),
+      region: z.string().nullish(),
+      country: z.string().nullish(),
+      country_code: z.string().nullish(),
+    })
+    .nullish(),
+});
+const Work = z.object({
+  id: z.string(),
+  doi: z.string().nullish(),
+  title: z.string().nullish(),
+  publication_date: z.string().nullish(),
+  abstract_inverted_index: z.record(z.string(), z.array(z.number())).nullish(),
+  authorships: z
+    .array(
+      z.object({
+        author_position: z.string().nullish(),
+        is_corresponding: z.boolean().nullish(),
+        author: z.object({ display_name: z.string().nullish() }).nullish(),
+        institutions: z.array(z.object({ id: z.string().nullish() })).nullish(),
+      }),
+    )
+    .nullish(),
+});
+
+export type InstitutionRecord = {
+  openalexId: string;
+  rorId: string | null;
+  name: string;
+  aliases: string[];
+  registryType: string;
+  website: string | null;
+  city: string | null;
+  country: string | null;
+  countryCode: string | null;
+  worksCount: number | null;
+};
+
+const FIELDS =
+  "id,ror,display_name,display_name_alternatives,display_name_acronyms,type,homepage_url,geo,works_count";
+
+function toRecord(raw: unknown): InstitutionRecord | null {
+  const parsed = Institution.safeParse(raw);
+  if (!parsed.success) return null;
+  const r = parsed.data;
+  return {
+    openalexId: shortId(r.id),
+    rorId: r.ror ?? null,
+    name: r.display_name,
+    aliases: [...(r.display_name_alternatives ?? []), ...(r.display_name_acronyms ?? [])].slice(
+      0,
+      8,
+    ),
+    registryType: r.type ?? "unknown",
+    website: r.homepage_url ?? null,
+    city: r.geo?.city ?? null,
+    country: r.geo?.country ?? null,
+    countryCode: r.geo?.country_code ?? null,
+    worksCount: r.works_count ?? null,
+  };
+}
+// One malformed record must not discard the page.
+const toRecords = (raw: unknown[]) => raw.flatMap((r) => toRecord(r) ?? []);
+const Page = z.object({
+  results: z.array(z.unknown()),
+  meta: z.object({ count: z.number() }).optional(),
+});
+
+/** One page of institutions of a registered type that publish on computational drug discovery. */
+export async function listInstitutions(
+  http: HttpClient,
+  options: {
+    type: "company" | "education" | "facility" | "nonprofit" | "healthcare";
+    page: number;
+    perPage?: number;
+    apiKey?: string | undefined;
+  },
+): Promise<{ records: InstitutionRecord[]; total: number }> {
+  const url = `${BASE}/institutions?filter=type:${options.type},topics.id:${DISCOVERY_TOPIC}&sort=works_count:desc&per-page=${options.perPage ?? 50}&page=${options.page}&select=${FIELDS}`;
+  const page = Page.parse(await http.json(withKey(url, options.apiKey)));
+  return { records: toRecords(page.results), total: page.meta?.count ?? 0 };
+}
+
+/** Works since `fromDate` whose primary topic is computational drug discovery. */
+export async function countTopicWorks(
+  http: HttpClient,
+  institutionId: string,
+  fromDate: string,
+  apiKey?: string,
+): Promise<number> {
+  const url = `${BASE}/works?filter=authorships.institutions.id:${institutionId},primary_topic.id:${DISCOVERY_TOPIC},from_publication_date:${fromDate}&per-page=1&select=id`;
+  return Page.parse(await http.json(withKey(url, apiKey))).meta?.count ?? 0;
+}
+
+/** Human-readable page behind the topic count, used as its citation. */
+export const topicWorksUrl = (institutionId: string, fromDate: string) =>
+  `https://openalex.org/works?filter=authorships.institutions.id:${institutionId},primary_topic.id:${DISCOVERY_TOPIC},from_publication_date:${fromDate}`;
+
+export async function getInstitutions(
+  http: HttpClient,
+  ids: string[],
+  apiKey?: string,
+): Promise<InstitutionRecord[]> {
+  const out: InstitutionRecord[] = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const url = `${BASE}/institutions?filter=openalex:${ids.slice(i, i + 50).join("|")}&per-page=50&select=${FIELDS}`;
+    out.push(...toRecords(Page.parse(await http.json(withKey(url, apiKey))).results));
+  }
+  return out;
+}
+
+export function abstractFromIndex(index: Record<string, number[]> | null | undefined): string {
+  if (!index) return "";
+  const words: string[] = [];
+  for (const [word, positions] of Object.entries(index)) for (const p of positions) words[p] = word;
+  return words.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+}
+
+const plain = (s: string) =>
+  s
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export function parseWorks(raw: unknown[], institutionId: string): AdapterResult {
+  const sources: RawSource[] = [];
+  const contacts: RawContact[] = [];
+  for (const item of raw) {
+    const parsed = Work.safeParse(item);
+    if (!parsed.success || !parsed.data.title) continue;
+    const w = parsed.data;
+    const authors = w.authorships ?? [];
+    const ours = authors.filter((a) =>
+      (a.institutions ?? []).some((i) => i.id && shortId(i.id) === institutionId),
+    );
+    if (!ours.length) continue;
+    const leads = ours.filter(
+      (a) => a.is_corresponding || a.author_position === "first" || a.author_position === "last",
+    );
+    const title = plain(w.title ?? "");
+    const url = w.doi ?? w.id;
+    sources.push({
+      externalId: shortId(w.id),
+      provider: "openalex",
+      sourceType: "publication",
+      title,
+      content: plain(abstractFromIndex(w.abstract_inverted_index)),
+      url,
+      publishedAt: w.publication_date ?? null,
+      attribution: leads.length ? "lead" : "contributing",
+    });
+    for (const a of leads) {
+      // The listing endpoint truncates long author lists, so "last" is only trusted when flagged.
+      if (!a.author?.display_name || !(a.is_corresponding || a.author_position === "last"))
+        continue;
+      contacts.push({
+        name: a.author.display_name,
+        role: a.is_corresponding ? "Corresponding author" : "Senior author",
+        basis: "authorship",
+        sourceUrl: url,
+        sourceTitle: title,
+        seenOn: w.publication_date ?? null,
+      });
+    }
+  }
+  return { sources, contacts, found: sources.length };
+}
+
+/** Recent relevant works affiliated with one institution. One list request. */
+export async function getWorks(
+  http: HttpClient,
+  institutionId: string,
+  options: { limit?: number; fromDate: string; apiKey?: string | undefined },
+): Promise<AdapterResult> {
+  const url = `${BASE}/works?filter=authorships.institutions.id:${institutionId},topics.id:${TOPICS.join("|")},from_publication_date:${options.fromDate}&sort=publication_date:desc&per-page=${options.limit ?? 50}&select=id,doi,title,publication_date,authorships,abstract_inverted_index`;
+  const page = Page.parse(await http.json(withKey(url, options.apiKey)));
+  const parsed = parseWorks(page.results, institutionId);
+  return { ...parsed, found: page.meta?.count ?? parsed.found };
+}
