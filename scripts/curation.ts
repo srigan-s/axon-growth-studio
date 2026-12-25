@@ -69,7 +69,12 @@ export const DISPLAY_NAMES: Record<string, string> = {
 };
 
 /** Companies with no OpenAlex institution record, found through Europe PMC affiliations instead. */
-export const NO_REGISTRY: { name: string; domain: string; type: string }[] = [
+export const NO_REGISTRY: {
+  name: string;
+  domain: string;
+  type: string;
+  outOfScope?: string;
+}[] = [
   { name: "Nimbus Therapeutics", domain: "nimbustx.com", type: "biotech" },
   { name: "Iambic Therapeutics", domain: "iambic.ai", type: "ai_drug_discovery" },
   { name: "Isomorphic Labs", domain: "isomorphiclabs.com", type: "ai_drug_discovery" },
@@ -79,7 +84,13 @@ export const NO_REGISTRY: { name: string; domain: string; type: string }[] = [
   { name: "Genesis Therapeutics", domain: "genesistherapeutics.ai", type: "ai_drug_discovery" },
   { name: "Terray Therapeutics", domain: "terraytx.com", type: "ai_drug_discovery" },
   { name: "Valo Health", domain: "valohealth.com", type: "ai_drug_discovery" },
-  { name: "Exscientia", domain: "exscientia.com", type: "ai_drug_discovery" },
+  {
+    name: "Exscientia",
+    domain: "exscientia.com",
+    type: "ai_drug_discovery",
+    outOfScope:
+      "Acquired: a wholly owned subsidiary of Recursion since November 2024 (ir.recursion.com, 20 November 2024). Approach Recursion instead.",
+  },
   { name: "Monte Rosa Therapeutics", domain: "monterosatx.com", type: "biotech" },
   { name: "Psivant Therapeutics", domain: "psivant.com", type: "ai_drug_discovery" },
   { name: "Structure Therapeutics", domain: "structuretx.com", type: "biotech" },

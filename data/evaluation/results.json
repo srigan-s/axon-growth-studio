@@ -268,7 +268,7 @@
   },
   "ranking": {
     "scenarios": 12,
-    "lowestCorrelation": 0.999,
+    "lowestCorrelation": 1,
     "fewestTop10Kept": 9
   },
   "completeness": {
