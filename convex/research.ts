@@ -39,6 +39,8 @@ const AGENTS = [
   "architect",
   "outreach",
 ] as const;
+/** Below this observed fit no introduction is drafted automatically. A person can still write one. */
+const MIN_DRAFT_FIT = 25;
 const AGENT_ACTOR = "system:research-agent";
 const editors = ["admin", "analyst"] as const;
 
@@ -430,9 +432,11 @@ export const decideStep = internalMutation({
         .query("outreachDrafts")
         .withIndex("by_org", (q) => q.eq("organizationId", org._id))
         .take(200);
+      // A weak match is still shown in the directory, but nobody should be asked to write to it.
+      const poorFit = org.observedFit === null || org.observedFit < MIN_DRAFT_FIT;
       const open = drafts.some((d) => d.status !== "rejected");
       const draftId =
-        open || org.disposition !== "prospect"
+        open || org.disposition !== "prospect" || poorFit
           ? null
           : await writeDraft(ctx, org, {
               kind: "introduction",
@@ -456,7 +460,9 @@ export const decideStep = internalMutation({
           result: open
             ? "Kept the existing draft."
             : org.disposition === "prospect"
-              ? "No draft: nothing in the evidence supports one."
+              ? poorFit
+                ? `No draft: observed fit is below ${MIN_DRAFT_FIT}, so this is a poor prospect today.`
+                : "No draft: nothing in the evidence supports one."
               : `No draft: this organization is marked ${org.disposition.replaceAll("_", " ")}.`,
         };
     }

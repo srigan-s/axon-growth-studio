@@ -28,7 +28,7 @@ export interface ExtractedClaim {
   polarity: "supports" | "contradicts";
   extractor: string;
 }
-export const EXTRACTOR = "lexicon-1.0";
+export const EXTRACTOR = "lexicon-1.1";
 const MAX_EXCERPT = 420;
 
 /** Returns the sentence around a match as a verbatim slice of the text, so it can be re-verified by substring search. */

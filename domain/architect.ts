@@ -2,7 +2,7 @@ import type { CatalogEntry } from "./capabilities";
 import type { Match } from "./matching";
 import type { VerifiedClaim } from "./profile";
 import { DIMENSION_LABELS, type DimensionResult, type FitScore } from "./scoring";
-import { LABELS, ORG_TYPES } from "./taxonomy";
+import { inSentence, LABELS, ORG_TYPES } from "./taxonomy";
 
 export const ARCHITECT_VERSION = "architect-1.0.0";
 
@@ -211,7 +211,7 @@ export function buildProposal(input: {
     capabilities: bullets(
       caps.map(
         (c) =>
-          `**${c.name}** (${c.verificationStatus === "documented" ? "publicly documented" : "inferred from an integration"}): ${c.description} Limits: ${c.limitations.join("; ").toLowerCase()}. Source: ${c.documentationUrl}`,
+          `**${c.name}** (${c.verificationStatus === "documented" ? "publicly documented" : "inferred from an integration"}): ${c.description} Limits: ${c.limitations.map(inSentence).join("; ")}. Source: ${c.documentationUrl}`,
       ),
     ),
     architecture: [
@@ -232,7 +232,7 @@ export function buildProposal(input: {
     ]),
     dependencies: bullets(
       uniq([
-        ...caps.slice(0, 3).map((c) => `Compute for ${c.name.toLowerCase()}: ${c.compute}`),
+        ...caps.slice(0, 3).map((c) => `Compute for ${inSentence(c.name)}: ${c.compute}`),
         "Licences for any commercial tool the customer wants connected",
         "A named scientist who can judge results",
       ]),
@@ -276,7 +276,7 @@ export function buildProposal(input: {
           .map((d) => `${DIMENSION_LABELS[d.dimension]} is unknown: ${d.rationale}`),
         ...(undocumented.length
           ? [
-              `Sources mention ${list(uniq(undocumented.map((c) => label(c.claimKey).toLowerCase())))}, which we did not find in Axon's public documentation${cite(undocumented[0]?.sourceId ?? "")}. Do not offer it without confirmation`,
+              `Sources mention ${list(uniq(undocumented.map((c) => inSentence(label(c.claimKey)))))}, which we did not find in Axon's public documentation${cite(undocumented[0]?.sourceId ?? "")}. Do not offer it without confirmation`,
             ]
           : []),
         ...(org.disposition === "potential_competitor"
@@ -296,7 +296,7 @@ export function buildProposal(input: {
     .map((r) => `${r.n}. ${r.title}${r.publishedAt ? ` (${r.publishedAt})` : ""}. ${r.url}`)
     .join("\n");
   return {
-    title: `${org.name}: ${leadCap.name.toLowerCase()} pilot`,
+    title: `${org.name}: ${inSentence(leadCap.name)} pilot`,
     sections: PROPOSAL_SECTIONS.map(([key, title]) => ({ key, title, body: body[key] })),
     references: refs,
     claimRefs: [...claimRefs],

@@ -1,6 +1,7 @@
 import type { Opportunity, SourceInfo } from "./architect";
 import { sha256Hex } from "./hash";
 import type { OUTREACH_KINDS } from "./stages";
+import { inSentence } from "./taxonomy";
 
 export type OutreachKind = (typeof OUTREACH_KINDS)[number];
 export type Draft = { subject: string; body: string; claimRefs: string[] };
@@ -26,9 +27,9 @@ export function draftOutreach(input: {
   const isPaper =
     first.sourceKey.startsWith("openalex:") || first.sourceKey.startsWith("europepmc:");
   const what = isPaper ? "paper" : first.sourceKey.startsWith("nih_") ? "project" : "page";
-  const area = o.title.charAt(0).toLowerCase() + o.title.slice(1);
+  const area = inSentence(o.title);
   const hello = `Hello ${input.contactName ?? "[Contact name]"},`;
-  const saw = `I read the ${what} “${source.title.replace(/\.$/, "")}” (${source.url}), which is linked to ${orgName}.`;
+  const saw = `I came across the ${what} “${source.title.replace(/\.$/, "")}” (${source.url}), which is linked to ${orgName}.`;
   const axon =
     "Axon, from Mirror Physics, is an agent environment for preclinical discovery that runs scientific tools and keeps an auditable record of each step.";
   const question = o.validate[0] ?? "How does your team handle this step today?";

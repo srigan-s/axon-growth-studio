@@ -64,7 +64,7 @@ const pageTitle = (html: string) =>
     .slice(0, 200);
 
 export function internalLinks(html: string, base: string, hosts: readonly string[]): string[] {
-  const out = new Map<string, number>();
+  const out = new Map<string, { url: string; score: number }>();
   for (const m of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     try {
       const url = new URL(decode(m[1] ?? ""), base);
@@ -79,13 +79,18 @@ export function internalLinks(html: string, base: string, hosts: readonly string
           ? 1
           : 2;
       const depth = url.pathname.split("/").filter(Boolean).length;
-      const key = `${url.origin}${url.pathname}`;
-      out.set(key, Math.min(out.get(key) ?? 99, priority * 3 + depth));
+      // The same page is often linked with and without "www." or a trailing slash.
+      const page = `${url.hostname.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}`;
+      const score = priority * 3 + depth;
+      const old = out.get(page);
+      if (!old || score < old.score) out.set(page, { url: `${url.origin}${url.pathname}`, score });
     } catch {
       // Unparseable link: ignore it.
     }
   }
-  return [...out].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([u]) => u);
+  return [...out.values()]
+    .sort((a, b) => a.score - b.score || (a.url < b.url ? -1 : 1))
+    .map((p) => p.url);
 }
 
 /** Minimal robots.txt check for the `*` group. */
@@ -113,11 +118,17 @@ export function robotsAllows(robots: string, path: string): boolean {
 }
 
 const ROLE =
-  /\b(?:chief (?:scientific|technology|executive|medical|data|digital|information|AI|innovation|research) officer|(?:senior |executive )?vice president|SVP|EVP|VP|(?:global )?head of|(?:senior |executive )?director)\b/i;
+  /\b(?:chief (?:scientific|technology|executive|medical|data|digital|information|AI|innovation|research) officer|(?:senior |executive )?vice president|SVP|EVP|VP|(?:global )?head of|(?:senior |executive )?director|CEO|CSO|CTO|(?:co-?)?founder)\b/i;
 const ROLE_FOCUS =
-  /chief (?:scientific|technology|executive|data|digital|AI|innovation|research)|research|discovery|chemistry|computation|comput|informatics|data|\bAI\b|machine learning|technology|science|structural|modell?ing|biology/i;
+  /chief (?:scientific|technology|executive|data|digital|AI|innovation|research)|\bC[EST]O\b|founder|research|discovery|chemistry|computation|comput|informatics|data|\bAI\b|machine learning|technology|science|structural|modell?ing|biology/i;
 const NAME =
-  /^((?:Dr\.? |Prof\.? )?[A-Z][\p{L}'’.-]+(?: [A-Z]\.?)?(?: (?:van|von|de|der|den|di|la|le|al|bin))*(?: [A-Z][\p{L}'’-]+){1,2})(?:,? ?(?:Ph\.? ?D\.?|M\.? ?D\.?|D\.? ?Phil\.?|MBA|M\.?B\.?A\.?|MSc?|M\.S\.|FRSC|FRS|JD|PharmD|MPH)\.?)*,?$/u;
+  /^((?:Dr\.? |Prof\.? )?[A-Z][\p{L}'’.-]+(?: [A-Z]\.?)?(?: (?:van|von|de|der|den|di|la|le|al|bin))*(?: [A-Z][\p{L}'’-]+){1,2})(?:,? ?(?:Ph\.? ?D\.?|M\.? ?D\.?|M\.? ?A\.?|B\.? ?A\.?|MBBS|CFA|J\.D\.|D\.? ?Phil\.?|MBA|M\.?B\.?A\.?|MSc?|M\.S\.|FRSC|FRS|JD|PharmD|MPH)\.?)*,?$/u;
+/** Past jobs, advisers and other employers are not current decision-makers here. */
+const NOT_CURRENT =
+  /\b(?:former(?:ly)?|ex-|professor|author of|advis[eo]r|board member|retired|emerit)/i;
+/** "CEO, Another Therapeutics" on a board page describes a job somewhere else. */
+const OTHER_EMPLOYER =
+  /,\s+[A-Z][\w&.-]*(?: [A-Z][\w&.-]*)* (?:Therapeutics|Pharma\w*|Biopharma|Biosciences?|Ventures?|Capital|Partners|Inc|University|Holdings|Bio)\b/;
 const NOT_A_NAME =
   /\b(?:Our|The|Team|About|Board|Leadership|Management|Contact|News|Read|More|Learn|View|Chief|Head|Vice|Director|Officer|Research|Drug|Discovery|Science|Company|Therapeutics|Pharma\w*|University|Inc|Clinical|Program|Pipeline|Careers|Scientific|Advisory|Technology|Platform|Privacy|Policy|San|New|Cambridge|Boston|London)\b/;
 
@@ -142,6 +153,7 @@ export function parseLeadership(text: string, url: string, title: string): RawCo
   };
   lines.forEach((line, i) => {
     if (line.length > 110 || !ROLE.test(line) || !ROLE_FOCUS.test(line)) return;
+    if (NOT_CURRENT.test(line) || OTHER_EMPLOYER.test(line)) return;
     const before = nameOf(lines[i - 1]);
     if (before && !nameOf(line)) {
       add(before, line);

@@ -114,6 +114,8 @@ const unknown = (
   contradicting,
 });
 
+const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
 export function assessDimensions(input: ScoringInput): DimensionResult[] {
   // Sorting makes the result independent of database row order.
   const claims = [...input.claims].sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -147,7 +149,7 @@ export function assessDimensions(input: ScoringInput): DimensionResult[] {
       score: round1(clamp(score)),
       confidence: conf(relevant),
       contradicting: [],
-      rationale: `${relevant} eligible source(s) describe relevant computational workflows, ${distinct(small)} refer to small-molecule or related modalities, and OpenAlex lists ${input.topicWorks ?? "an unknown number of"} recent works on computational drug discovery.`,
+      rationale: `${n(relevant, "eligible source describes", "eligible sources describe")} relevant computational workflows, ${distinct(small)} refer to small-molecule or related modalities, and OpenAlex lists ${input.topicWorks ?? "an unknown number of"} recent works on computational drug discovery.`,
       missing: input.topicWorks === null ? ["OpenAlex topic publication count"] : [],
       supporting: [...workflows, ...small]
         .slice(0, 12)
@@ -215,7 +217,7 @@ export function assessDimensions(input: ScoringInput): DimensionResult[] {
       score: Math.min(70, 25 + 15 * distinct(bn)),
       confidence: "low",
       contradicting: [],
-      rationale: `${distinct(bn)} source(s) with affiliated authors describe limitations in this research area. Capped at 70 because published limitations describe a field, not this organization's operations.`,
+      rationale: `${n(distinct(bn), "source with affiliated authors describes", "sources with affiliated authors describe")} limitations in this research area. Capped at 70 because published limitations describe a field, not this organization's operations.`,
       missing: ["Direct confirmation of internal workflow problems"],
       supporting: bn.slice(0, 12).map(ref),
     });
@@ -254,7 +256,7 @@ export function assessDimensions(input: ScoringInput): DimensionResult[] {
       score: Math.min(85, g + t + (funding.length ? 35 : 0)),
       confidence: conf(activeGrants.length + funding.length + (activeTrials.length ? 1 : 0)),
       contradicting: [],
-      rationale: `${activeGrants.length} active matched NIH award(s) totalling $${award.toLocaleString("en-US")}, ${activeTrials.length} active sponsored trial(s), ${distinct(funding)} financing mention(s). These indicate operating resources, not an available software budget.`,
+      rationale: `${n(activeGrants.length, "active matched NIH award")} totalling $${award.toLocaleString("en-US")}, ${n(activeTrials.length, "active sponsored trial")}, ${n(distinct(funding), "financing mention")}. These indicate operating resources, not an available software budget.`,
       missing: ["Software purchasing budget", "Procurement process"],
       supporting: [
         ...funding.map(ref),
@@ -280,7 +282,7 @@ export function assessDimensions(input: ScoringInput): DimensionResult[] {
       score: Math.min(90, 20 + 18 * shared.length + 8 * other.length),
       confidence: conf(distinct(tools)),
       contradicting: [],
-      rationale: `Sources name ${keys.size} tool(s); ${shared.length} also appear in Axon's public integration list${shared.length ? ` (${shared.map((t) => t.label).join(", ")})` : ""}.`,
+      rationale: `Sources name ${n(keys.size, "tool")}; ${shared.length} also appear in Axon's public integration list${shared.length ? ` (${shared.map((t) => t.label).join(", ")})` : ""}.`,
       missing: [
         "Current production software stack",
         "Data restrictions and deployment requirements",
@@ -316,7 +318,7 @@ export function assessDimensions(input: ScoringInput): DimensionResult[] {
       ),
       confidence: conf(hiring.length + newGrants.length + recentFunding.length),
       contradicting: [],
-      rationale: `${distinct(hiring)} computational hiring signal(s), ${newGrants.length} award(s) begun in the past 18 months, ${recentFunding.length} dated recent financing mention(s). None establishes buying intent.`,
+      rationale: `${n(distinct(hiring), "computational hiring signal")}, ${n(newGrants.length, "award")} begun in the past 18 months, ${n(recentFunding.length, "dated recent financing mention")}. None establishes buying intent.`,
       missing: ["Buying intent", "Existing vendor commitments"],
       supporting: [...hiring, ...recentFunding]
         .map(ref)

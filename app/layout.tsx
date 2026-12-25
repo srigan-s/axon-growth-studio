@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import "./design.css";
 import "./motion.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
   title: "Axon Growth Studio",

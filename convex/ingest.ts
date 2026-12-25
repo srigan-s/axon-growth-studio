@@ -288,7 +288,7 @@ export const finish = internalMutation({
   args: { runId: v.id("discoveryRuns"), status: runStatus },
   handler: async (ctx, { runId, status }) => {
     const run = await ctx.db.get(runId);
-    if (!run || run.status !== "running") return;
+    if (run?.status !== "running") return;
     const orgs = (await allOrgs(ctx, run.workspaceId)).filter((o) => !o.duplicateOf);
     let queued = 0;
     for (let i = 0; i < orgs.length; i++)

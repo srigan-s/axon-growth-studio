@@ -40,7 +40,10 @@ function checkUrl(raw: string, allowedHosts: readonly string[]): URL {
   if (url.port && url.port !== "443")
     throw new PermanentFetchError("port_not_allowed", "Default port only.");
   if (!allowedHosts.includes(url.hostname)) {
-    throw new PermanentFetchError("host_not_allowed", "Host is not on the approved list.");
+    throw new PermanentFetchError(
+      "host_not_allowed",
+      "The address leads to a host that is not on the approved list, such as a site that moved to another domain.",
+    );
   }
   return url;
 }

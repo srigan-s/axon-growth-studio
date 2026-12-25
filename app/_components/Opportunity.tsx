@@ -1,0 +1,120 @@
+"use client";
+
+import { useMutation } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { api } from "../../convex/_generated/api";
+import { CAPABILITIES } from "../../domain/capabilities";
+import { External, StatusBadge, useTask } from "./studio";
+import { Badge } from "./ui";
+import { useWorkspace } from "./Workspace";
+
+type Opp = FunctionReturnType<typeof api.organizations.get>["opportunities"][number];
+export const DOC_LABEL: Record<string, string> = {
+  documented: "Documented by Mirror Physics",
+  inferred: "Inferred, not documented",
+  not_documented: "Not documented",
+};
+
+export function Opportunity({
+  o,
+  sourceUrl,
+}: {
+  o: Opp;
+  sourceUrl: (key: string) => { url: string; title: string } | null;
+}) {
+  const { workspaceId } = useWorkspace();
+  const review = useMutation(api.outreach.reviewOpportunity);
+  const { busy, run, feedback } = useTask();
+  const cap = CAPABILITIES.find((c) => c.key === o.capabilityKey);
+  const set = (value: "hypothesis" | "accepted" | "dismissed") =>
+    run(value, () => review({ workspaceId, opportunityId: o._id, review: value }));
+  return (
+    <article className="panel opp">
+      <header>
+        <h3>{o.title}</h3>
+        <StatusBadge status={o.review} />
+        <span className="opp-score num" title="Match score">
+          {Math.round(o.score)}
+          <span className="sub"> match</span>
+        </span>
+      </header>
+      {feedback}
+      <div className="opp-map">
+        <section>
+          <h4>Observed in public sources</h4>
+          <ul className="evidence">
+            {o.observed.map((x) => {
+              const s = sourceUrl(x.sourceKey);
+              return (
+                <li key={x.ref}>
+                  <p>{x.statement}</p>
+                  <blockquote>{x.excerpt}</blockquote>
+                  {s ? <External href={s.url}>{s.title}</External> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section>
+          <h4>Hypothesis</h4>
+          <p>{o.problem}</p>
+          <h4>Proposed Axon integration</h4>
+          <p>{o.integration}</p>
+          <p className="row">
+            <Badge tone={o.documentation === "documented" ? "success" : "warning"}>
+              {DOC_LABEL[o.documentation] ?? o.documentation}
+            </Badge>
+            {cap ? <External href={cap.documentationUrl}>Capability source</External> : null}
+          </p>
+          <p className="muted small">{o.plausibility}</p>
+        </section>
+        <section>
+          <h4>Not known</h4>
+          <ul>
+            {o.unknowns.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <h4>Ask in discovery</h4>
+          <ul>
+            {o.validate.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <div className="row">
+        {o.review !== "accepted" ? (
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={busy !== null}
+            onClick={() => set("accepted")}
+          >
+            Worth pursuing
+          </button>
+        ) : null}
+        {o.review !== "dismissed" ? (
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={busy !== null}
+            onClick={() => set("dismissed")}
+          >
+            Dismiss
+          </button>
+        ) : null}
+        {o.review !== "hypothesis" ? (
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            disabled={busy !== null}
+            onClick={() => set("hypothesis")}
+          >
+            Reset
+          </button>
+        ) : null}
+      </div>
+    </article>
+  );
+}

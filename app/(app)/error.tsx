@@ -14,7 +14,7 @@ export default function AppError({ reset }: { error: Error; reset: () => void })
           Try again
         </button>
         <Link className="btn btn-ghost" href="/organizations">
-          Back to prospects
+          Back to organizations
         </Link>
       </div>
     </div>

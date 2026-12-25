@@ -39,7 +39,7 @@ export const WORKFLOWS: Term[] = [
   {
     key: "qsar",
     label: "QSAR and molecular property modelling",
-    re: /\bQSAR\b|\bQSPR\b|\bstructure[- –]activity relationships?\b|\bmolecular property prediction\b|\bbioactivity prediction\b/i,
+    re: /\bQSAR\b|\bQSPR\b|\bquantitative structure[- –](?:activity|property) relationships?\b|\bmolecular property prediction\b|\bbioactivity prediction\b/i,
   },
   {
     key: "generative_design",
@@ -283,3 +283,7 @@ export const ORG_TYPES: Record<string, string> = {
   software: "Scientific software",
   other_company: "Other company",
 };
+
+/** Lowercases the first letter for use mid-sentence, but leaves acronyms such as ADMET and QSAR alone. */
+export const inSentence = (s: string): string =>
+  /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;

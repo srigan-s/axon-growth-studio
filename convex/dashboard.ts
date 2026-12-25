@@ -32,6 +32,12 @@ export const overview = query({
       .withIndex("by_workspace_started", (q) => q.eq("workspaceId", workspaceId))
       .order("desc")
       .take(500);
+    const duplicates = await ctx.db
+      .query("mergeCandidates")
+      .withIndex("by_workspace_status", (q) =>
+        q.eq("workspaceId", workspaceId).eq("status", "open"),
+      )
+      .take(100);
     const today = new Date().toISOString().slice(0, 10);
     const brief = (o: (typeof orgs)[number]) => ({
       id: o._id,
@@ -63,6 +69,7 @@ export const overview = query({
         .sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0))
         .slice(0, 8)
         .map(brief),
+      duplicates: duplicates.length,
       due: orgs
         .filter((o) => o.followUpDate && o.followUpDate <= today)
         .sort((a, b) => (a.followUpDate ?? "").localeCompare(b.followUpDate ?? ""))

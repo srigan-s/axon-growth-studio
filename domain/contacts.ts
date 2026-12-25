@@ -31,6 +31,10 @@ const nameKey = (n: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z ]/g, "")
+    .split(/\s+/)
+    // "Michael J Holliday" and "Michael Holliday" are the same person in one organization's papers.
+    .filter((part, i) => i === 0 || part.length > 1)
+    .join(" ")
     .trim();
 
 /** Merges repeated names and orders by likely relevance. Roles are only ever those stated by the source. */
