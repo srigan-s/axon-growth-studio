@@ -13,7 +13,7 @@ export default function AppError({ reset }: { error: Error; reset: () => void })
         <button type="button" className="btn" onClick={reset}>
           Try again
         </button>
-        <Link className="btn btn-ghost" href="/prospects">
+        <Link className="btn btn-ghost" href="/organizations">
           Back to prospects
         </Link>
       </div>

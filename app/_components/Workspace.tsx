@@ -7,6 +7,7 @@ import { UserRound } from "lucide-react";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
+import { localAuth } from "../_lib/authMode";
 import { Shell } from "./Shell";
 import { Notice } from "./ui";
 
@@ -63,15 +64,21 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={info}>
       <Shell
-        base=""
         workspaceName={info.name}
         userSlot={
           <div className="user-slot">
-            <span className="generic-user-button">
-              <UserButton appearance={{ elements: { avatarBox: "generic-user-avatar" } }} />
+            {localAuth ? (
               <UserRound size={17} aria-hidden="true" />
+            ) : (
+              <span className="generic-user-button">
+                <UserButton appearance={{ elements: { avatarBox: "generic-user-avatar" } }} />
+                <UserRound size={17} aria-hidden="true" />
+              </span>
+            )}
+            <span className="roles">
+              {localAuth ? "Local operator: " : ""}
+              {info.roles.join(", ")}
             </span>
-            <span className="roles">{info.roles.join(", ")}</span>
           </div>
         }
       >
@@ -135,7 +142,7 @@ function Onboarding() {
           reload this page. Or, from the repository:
         </p>
         <pre>
-          {`bunx convex run bootstrap:createWorkspaceWithAdmin '{"name":"Growth Studio","adminSubject":"${me?.tokenIdentifier ?? "<your token identifier>"}"}'`}
+          {`npx convex run bootstrap:createWorkspaceWithAdmin '{"name":"Axon Growth Studio","adminSubject":"${me?.tokenIdentifier ?? "<your token identifier>"}"}'`}
         </pre>
         <p className="muted">Status: {claim?.reason ?? "checking"}</p>
         {claim?.claims ? (
@@ -150,20 +157,25 @@ function Onboarding() {
             {claim.claims.rawEmailVerifiedClaim}).
           </p>
         ) : null}
-        <p>
-          To adopt the existing verification workspace without a verified email claim, run this in
-          your own terminal (works only while the workspace has no real member):
-        </p>
-        <pre>
-          {`bunx convex run bootstrap:adoptWorkspaceForSubject '{"adminSubject":"${me?.tokenIdentifier ?? "<your token identifier>"}"}'`}
-        </pre>
       </details>
     </div>
   );
 }
 
-/** Signed in with Clerk but rejected by Convex: a configuration problem, not a sign-in loop. */
+/** Signed in, but Convex refused the token: a configuration problem, not a sign-in loop. */
 export function BackendRejected() {
+  if (localAuth)
+    return (
+      <Centered>
+        <Notice tone="error" title="The backend rejected the local session">
+          Run npm run setup again, then restart the app.
+        </Notice>
+      </Centered>
+    );
+  return <ClerkRejected />;
+}
+
+function ClerkRejected() {
   const { isSignedIn, signOut } = useAuth();
   return (
     <Centered>

@@ -1,20 +1,25 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server";
+import { localAuth } from "./app/_lib/authMode";
 
 /**
- * Edge gate: everything except sign-in requires a Clerk session. This is a convenience (it avoids
- * rendering the app shell for signed-out users); the real authorization is in Convex, which checks
- * the token, workspace membership and role on every function.
- * /health and /dev-preview carry no Clerk: /dev-preview returns 404 in production builds.
+ * Everything except the landing and sign-in pages needs a Clerk session. This only avoids rendering the
+ * app for signed-out visitors; Convex does the real check of token, membership and role on every call.
+ * Local mode (development builds only) has no Clerk, so requests pass through to that same check.
  */
 const isPublic = createRouteMatcher(["/", "/sign-in(.*)"]);
 
-export default clerkMiddleware(
+const clerk = clerkMiddleware(
   async (auth, req) => {
     if (!isPublic(req)) await auth.protect();
   },
   { signInUrl: "/sign-in" },
 );
 
+export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  return localAuth ? NextResponse.next() : clerk(req, event);
+}
+
 export const config = {
-  matcher: ["/((?!_next|health|dev-preview|.*\\..*).*)", "/(api|trpc)(.*)"],
+  matcher: ["/((?!_next|health|.*\\..*).*)", "/(api|trpc)(.*)"],
 };

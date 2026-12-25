@@ -1,5 +1,5 @@
 {
-  "name": "growth-studio",
+  "name": "axon-growth-studio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "snapshot": "bun run scripts/snapshot.ts",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -16,8 +18,6 @@
     "format": "biome format --write .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "e2e:live:login": "bun e2e-live/login.ts",
-    "e2e:live": "playwright test --config playwright.live.config.ts",
     "secrets": "bun run scripts/secrets.ts",
     "gate": "bun run scripts/gate.ts"
   },

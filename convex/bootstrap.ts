@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { normalizeRoles, type Role } from "../domain/authz";
 import type { Id } from "./_generated/dataModel";
 import {
   internalMutation,
@@ -8,64 +9,21 @@ import {
   query,
 } from "./_generated/server";
 import { fail } from "./lib/errors";
+import { roleValidator } from "./lib/validators";
 
-const WORKSPACE_NAME = "Growth Studio";
-/**
- * Token identifiers are "<issuer>|<subject>". The issuer below is the offline placeholder used for local
- * verification and is not a valid issuer for any real identity provider, so a workspace whose only members
- * carry it was provisioned for verification and has no real owner yet.
- */
-const PLACEHOLDER_SUBJECT_PREFIX = "https://placeholder.invalid|";
-
-async function placeholderOnlyWorkspace(ctx: QueryCtx | MutationCtx) {
-  const workspaces = await ctx.db.query("workspaces").take(2);
-  const [workspace, second] = workspaces;
-  if (!workspace || second) return null;
-  const members = await ctx.db
-    .query("memberships")
-    .withIndex("by_workspace_subject", (q) => q.eq("workspaceId", workspace._id))
-    .take(50);
-  const adoptable =
-    members.length > 0 && members.every((m) => m.subject.startsWith(PLACEHOLDER_SUBJECT_PREFIX));
-  return adoptable ? { workspace, members } : null;
-}
-
-/** Retires the offline placeholder member(s) and makes `subject` the admin. Audited; nothing is deleted. */
-async function adopt(
-  ctx: MutationCtx,
-  adoptable: NonNullable<Awaited<ReturnType<typeof placeholderOnlyWorkspace>>>,
-  subject: string,
-  actor: string,
-): Promise<{ workspaceId: Id<"workspaces"> }> {
-  const now = Date.now();
-  for (const member of adoptable.members) await ctx.db.patch(member._id, { active: false });
-  await ctx.db.insert("memberships", {
-    workspaceId: adoptable.workspace._id,
-    subject,
-    roles: ["admin"],
-    active: true,
-    createdAt: now,
-  });
-  await ctx.db.insert("auditEvents", {
-    workspaceId: adoptable.workspace._id,
-    actor,
-    action: "workspace.adopted",
-    resource: adoptable.workspace._id,
-    at: now,
-  });
-  return { workspaceId: adoptable.workspace._id };
-}
+const WORKSPACE_NAME = "Axon Growth Studio";
 
 async function provision(
   ctx: MutationCtx,
   name: string,
   adminSubject: string,
   actor: string,
+  roles: Role[] = ["admin"],
 ): Promise<{ workspaceId: Id<"workspaces"> }> {
   if (name.trim().length === 0 || adminSubject.trim().length === 0) {
     fail("INVALID_INPUT", "name and adminSubject are required.");
   }
-  // One workspace per deployment for the MVP: refuse if any workspace exists.
+  // One workspace per deployment: refuse if any workspace exists.
   if (await ctx.db.query("workspaces").first()) {
     fail("CONFLICT", "Already bootstrapped: a workspace exists.");
   }
@@ -74,7 +32,7 @@ async function provision(
   await ctx.db.insert("memberships", {
     workspaceId,
     subject: adminSubject.trim(),
-    roles: ["admin"],
+    roles,
     active: true,
     createdAt: now,
   });
@@ -90,30 +48,22 @@ async function provision(
 
 /**
  * Operator-run provisioning (internal: unreachable from browsers). Fallback to the self-service claim:
- *   bunx convex run bootstrap:createWorkspaceWithAdmin '{"name":"...","adminSubject":"<token identifier>"}'
+ *   npx convex run bootstrap:createWorkspaceWithAdmin '{"name":"...","adminSubject":"<token identifier>"}'
  */
 export const createWorkspaceWithAdmin = internalMutation({
-  args: { name: v.string(), adminSubject: v.string() },
-  handler: (ctx, { name, adminSubject }) => provision(ctx, name, adminSubject, "system:operator"),
-});
-
-/**
- * Operator-run adoption (internal: unreachable from browsers) for when the Clerk session token carries
- * no usable verified email. Works only while the single workspace has nothing but offline placeholder
- * members, so it can never take over a workspace that has a real member:
- *   bunx convex run bootstrap:adoptWorkspaceForSubject '{"adminSubject":"<token identifier>"}'
- */
-export const adoptWorkspaceForSubject = internalMutation({
-  args: { adminSubject: v.string() },
-  handler: async (ctx, { adminSubject }) => {
-    const subject = adminSubject.trim();
-    if (!subject.includes("|") || subject.startsWith(PLACEHOLDER_SUBJECT_PREFIX)) {
-      fail("INVALID_INPUT", "adminSubject must be a real token identifier (<issuer>|<subject>).");
-    }
-    const adoptable = await placeholderOnlyWorkspace(ctx);
-    if (!adoptable) fail("CONFLICT", "No placeholder-only workspace to adopt.");
-    return adopt(ctx, adoptable, subject, "system:operator");
+  args: {
+    name: v.string(),
+    adminSubject: v.string(),
+    roles: v.optional(v.array(roleValidator)),
   },
+  handler: (ctx, { name, adminSubject, roles }) =>
+    provision(
+      ctx,
+      name,
+      adminSubject,
+      "system:operator",
+      normalizeRoles(["admin", ...(roles ?? [])]),
+    ),
 });
 
 type ClaimCheck =
@@ -131,9 +81,7 @@ async function checkClaim(ctx: QueryCtx | MutationCtx): Promise<ClaimCheck> {
   if (!identity) return { ok: false, reason: "unauthenticated" };
   const allowed = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
   if (!allowed) return { ok: false, reason: "disabled" };
-  if ((await ctx.db.query("workspaces").first()) && !(await placeholderOnlyWorkspace(ctx))) {
-    return { ok: false, reason: "workspace_exists" };
-  }
+  if (await ctx.db.query("workspaces").first()) return { ok: false, reason: "workspace_exists" };
   if (identity.emailVerified !== true || identity.email?.trim().toLowerCase() !== allowed) {
     return { ok: false, reason: "email_mismatch" };
   }
@@ -203,8 +151,6 @@ export const claimFirstAdmin = mutation({
         "First-admin claim is not available for this account.",
       );
     }
-    const adoptable = await placeholderOnlyWorkspace(ctx);
-    if (adoptable) return adopt(ctx, adoptable, check.subject, "system:bootstrap-claim");
     return provision(ctx, WORKSPACE_NAME, check.subject, "system:bootstrap-claim");
   },
 });

@@ -1,7 +1,7 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, History, Info, XCircle } from "lucide-react";
+import { AlertTriangle, Info } from "lucide-react";
 import type { ReactNode } from "react";
 
-type Tone = "neutral" | "success" | "warning" | "error" | "accent";
+export type Tone = "neutral" | "success" | "warning" | "error" | "accent";
 
 /** Status is always icon + text, never colour alone. */
 export function Badge({
@@ -24,46 +24,9 @@ export function Badge({
   );
 }
 
-export function RosterStatusBadge({ status }: { status: "active" | "historical_only" }) {
-  return status === "active" ? (
-    <Badge tone="success" icon={<CheckCircle2 size={12} aria-hidden />}>
-      Active on roster
-    </Badge>
-  ) : (
-    <Badge tone="warning" icon={<History size={12} aria-hidden />}>
-      Historical only
-    </Badge>
-  );
-}
-
 export function FlagValue({ value }: { value: boolean | null }) {
   if (value === null) return <span className="muted">Unknown</span>;
   return value ? <span>Yes</span> : <span className="muted">No</span>;
-}
-
-export function SnapshotStatusBadge({ status }: { status: string }) {
-  switch (status) {
-    case "active":
-      return (
-        <Badge tone="success" icon={<CheckCircle2 size={12} aria-hidden />}>
-          Active
-        </Badge>
-      );
-    case "failed":
-      return (
-        <Badge tone="error" icon={<XCircle size={12} aria-hidden />}>
-          Failed
-        </Badge>
-      );
-    case "superseded":
-      return <Badge icon={<History size={12} aria-hidden />}>Superseded</Badge>;
-    default:
-      return (
-        <Badge tone="warning" icon={<CircleDashed size={12} aria-hidden />}>
-          {status === "validated" ? "Validated" : "Importing"}
-        </Badge>
-      );
-  }
 }
 
 /** Busy indicator for a real in-flight operation. Decorative; the adjacent text states the status. */

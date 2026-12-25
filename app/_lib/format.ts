@@ -1,5 +1,3 @@
-import type { Cell } from "../../domain/values";
-
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -28,41 +26,22 @@ export function safeHttpUrl(value: string): string | null {
   }
 }
 
-export type Rendered =
-  | { kind: "text"; text: string }
-  | { kind: "link"; text: string; href: string }
-  | { kind: "state"; label: string; raw?: string };
+export const formatInt = (n: number): string => n.toLocaleString("en-US");
 
-/** Never coerces a non-present state into a value: each state keeps an explicit label. */
-export function renderCell(column: string, cell: Cell): Rendered {
-  switch (cell.state) {
-    case "present": {
-      const v = cell.value;
-      if (typeof v === "boolean") return { kind: "text", text: v ? "Yes" : "No" };
-      if (Array.isArray(v)) return { kind: "text", text: v.join(", ") };
-      if (typeof v === "number") return { kind: "text", text: String(v) };
-      if (column.endsWith("_date")) return { kind: "text", text: formatDate(v) };
-      if (column === "aco_public_reporting_website") {
-        const href = safeHttpUrl(v);
-        if (href) return { kind: "link", text: v, href };
-      }
-      return { kind: "text", text: v };
-    }
-    case "missing":
-      return { kind: "state", label: "Not provided" };
-    case "not_applicable":
-      return { kind: "state", label: "Not applicable", raw: cell.raw };
-    case "suppressed":
-      return { kind: "state", label: "Suppressed", raw: cell.raw };
-    case "unclassified":
-      return { kind: "state", label: "Unclassified", raw: cell.raw };
-    case "invalid":
-      return { kind: "state", label: "Invalid", raw: cell.raw };
-  }
+export const formatUsd = (micros: number): string =>
+  `$${(micros / 1_000_000).toFixed(micros > 0 && micros < 1_000_000 ? 4 : 2)}`;
+
+/** Compact dollars for grant totals: 1,250,000 -> "$1.3M". */
+export const formatUsdCompact = (dollars: number): string =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(dollars);
+
+export function formatDuration(ms: number): string {
+  if (ms < 1000) return `${ms} ms`;
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
 }
-
-export { formatInt, formatUsdCompact } from "../../domain/qualification/format";
-
-/** "Evidence 50%" style helpers keep coverage visibly separate from the score. */
-export const tierLabel = (tier: number | null): string =>
-  tier === null ? "Unknown" : `Tier ${tier}`;

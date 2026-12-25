@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { ArrowRight, Building2, Check, Compass, FileText, Target } from "lucide-react";
 import Link from "next/link";
+import { localAuth } from "./_lib/authMode";
 import styles from "./landing.module.css";
 
 const workflow = ["Discover", "Research", "Qualify", "Engage"];
@@ -12,8 +13,8 @@ function Brand() {
         <Compass size={24} strokeWidth={2.2} />
       </span>
       <span>
-        <span className={styles.brandName}>Growth Studio</span>
-        <span className={styles.brandSub}>Healthcare acquisition</span>
+        <span className={styles.brandName}>Axon Growth Studio</span>
+        <span className={styles.brandSub}>Preclinical customer discovery</span>
       </span>
     </span>
   );
@@ -92,14 +93,14 @@ function ProductPreview() {
 }
 
 export default async function HomePage() {
-  const { userId } = await auth();
-  const destination = userId ? "/overview" : "/sign-in?redirect_url=%2Foverview";
+  const signedIn = localAuth || Boolean((await auth()).userId);
+  const destination = signedIn ? "/overview" : "/sign-in?redirect_url=%2Foverview";
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <Brand />
         <Link className={styles.signIn} href={destination}>
-          Sign in
+          {signedIn ? "Open" : "Sign in"}
         </Link>
       </header>
       <main>
@@ -107,7 +108,7 @@ export default async function HomePage() {
           <div className={styles.heroCopy}>
             <p className={`${styles.eyebrow} ${styles.enterOne}`}>
               <span aria-hidden="true" />
-              Healthcare acquisition intelligence
+              Customer discovery for preclinical research
             </p>
             <h1 id="landing-title" className={`${styles.title} ${styles.enterTwo}`}>
               Growth begins
@@ -115,22 +116,22 @@ export default async function HomePage() {
               with <em>knowing.</em>
             </h1>
             <p className={`${styles.lede} ${styles.enterThree}`}>
-              Discover the right healthcare organizations, understand their needs, and turn evidence
-              into meaningful customer conversations.
+              Find the research teams that Axon could help, see the public evidence behind every
+              score, and turn it into a pilot worth discussing.
             </p>
             <div className={`${styles.actions} ${styles.enterFour}`}>
               <Link className={styles.cta} href={destination}>
-                Explore Growth Studio <ArrowRight size={21} aria-hidden="true" />
+                Open the studio <ArrowRight size={21} aria-hidden="true" />
               </Link>
               <p className={styles.attribution}>
-                <span>An independent prototype developed for</span>
-                <strong>Beacon Health&apos;s acquisition use case.</strong>
+                <span>An independent engineering demonstration.</span>
+                <strong>Not a Mirror Physics product.</strong>
               </p>
             </div>
           </div>
           <ProductPreview />
         </section>
-        <section className={styles.workflow} aria-label="Growth Studio workflow">
+        <section className={styles.workflow} aria-label="Axon Growth Studio workflow">
           <ol>
             {workflow.map((stage, index) => (
               <li key={stage}>
@@ -143,8 +144,8 @@ export default async function HomePage() {
         </section>
       </main>
       <footer className={styles.footer}>
-        <p>Designed and engineered by Praveena Chenthooran</p>
-        <p>Independent prototype · Not affiliated with Beacon Health</p>
+        <p>Built on the Growth Studio design by Praveena Chenthooran</p>
+        <p>Independent demonstration · Not affiliated with Mirror Physics or Beacon Health</p>
       </footer>
     </div>
   );

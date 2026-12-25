@@ -1,7 +1,10 @@
 import { SignIn } from "@clerk/nextjs";
 import { Compass } from "lucide-react";
+import { redirect } from "next/navigation";
+import { localAuth } from "../../../_lib/authMode";
 
 export default function SignInPage() {
+  if (localAuth) redirect("/overview");
   return (
     <div className="auth-card">
       <div className="brand auth-brand">
@@ -9,8 +12,8 @@ export default function SignInPage() {
           <Compass size={16} />
         </span>
         <span>
-          <span className="brand-name">Growth Studio</span>
-          <span className="brand-sub">Healthcare acquisition</span>
+          <span className="brand-name">Axon Growth Studio</span>
+          <span className="brand-sub">Preclinical customer discovery</span>
         </span>
       </div>
       <SignIn
@@ -42,7 +45,7 @@ export default function SignInPage() {
           },
         }}
       />
-      <p className="disclaimer">Independent prototype. Not affiliated with Beacon Health.</p>
+      <p className="disclaimer">Independent demonstration. Not a Mirror Physics product.</p>
     </div>
   );
 }

@@ -84,3 +84,15 @@ export const setRoles = mutation({
     );
   },
 });
+
+export const list = query({
+  args: { workspaceId: v.id("workspaces") },
+  handler: async (ctx, { workspaceId }) => {
+    await requireMember(ctx, workspaceId, ["admin"]);
+    const rows = await ctx.db
+      .query("memberships")
+      .withIndex("by_workspace_subject", (q) => q.eq("workspaceId", workspaceId))
+      .take(200);
+    return rows.map(({ subject, roles, active }) => ({ subject, roles, active }));
+  },
+});

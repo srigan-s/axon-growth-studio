@@ -8,9 +8,9 @@ import "./design.css";
 import "./motion.css";
 
 export const metadata: Metadata = {
-  title: "Growth Studio",
+  title: "Axon Growth Studio",
   description:
-    "Independent healthcare prospect intelligence prototype. Not affiliated with Beacon Health.",
+    "Evidence-driven customer discovery for preclinical research software. An independent demonstration, not a Mirror Physics product.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <span className="intro-mark">
               <Compass size={30} />
             </span>
-            <span className="intro-word">Growth Studio</span>
+            <span className="intro-word">Axon Growth Studio</span>
           </div>
         </div>
         {children}

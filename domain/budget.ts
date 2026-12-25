@@ -1,33 +1,24 @@
 /**
- * Spend arithmetic for the bounded AI features. Money is integer micro-dollars (1 USD = 1,000,000).
- * Prices verified from the Anthropic docs on 2026-12-10: Claude Sonnet 5.5 $2/MTok input, $10/MTok
- * output, $0.10/MTok cache read, cache write 1.25x input; web search $10 per 1,000 searches; web fetch
- * has no charge beyond tokens.
+ * Spend arithmetic for the optional model features. Money is integer micro-dollars (1 USD = 1,000,000).
+ * Prices from the Anthropic docs, checked 2026-12-10: Claude Sonnet 5.5 at $2/MTok input, $10/MTok
+ * output, $0.10/MTok cache read, cache write 1.25x input.
  */
 export const AI_MODEL = "claude-sonnet-5-5";
-export const HARD_BUDGET_LIMIT_MICROS = 5_000_000; // $5 total overnight cap
-// Cumulative cap on live research runs. Owner-authorized: 3 -> 5 (Block I, 2026-12-10), 5 -> 10 (Block L).
-// The dollar budget above is independent and still binds first if runs cost more than expected.
-export const MAX_REAL_RESEARCH_RUNS = 10;
-export const MAX_SEARCHES_PER_RUN = 5;
-export const MAX_FETCHES_PER_RUN = 5;
-export const MAX_FETCH_CONTENT_TOKENS = 6_000;
-export const RESEARCH_MAX_OUTPUT_TOKENS = 12_000;
-export const OUTREACH_MAX_OUTPUT_TOKENS = 5_000;
+/** Defaults for a new workspace. Both limits apply independently. */
+export const DEFAULT_BUDGET_MICROS = 5_000_000;
+export const DEFAULT_MODEL_RUNS = 10;
+export const EXTRACTION_MAX_OUTPUT_TOKENS = 6_000;
 
 const MICROS_PER_INPUT_TOKEN = 2;
 const MICROS_PER_OUTPUT_TOKEN = 10;
 const MICROS_PER_CACHE_READ_TOKEN = 0.1;
 const MICROS_PER_CACHE_WRITE_TOKEN = 2.5;
-const MICROS_PER_SEARCH = 10_000;
 
 export type Usage = {
   inputTokens: number;
   outputTokens: number;
   cacheReadTokens: number;
   cacheWriteTokens: number;
-  searches: number;
-  fetches: number;
 };
 
 export const emptyUsage = (): Usage => ({
@@ -35,8 +26,6 @@ export const emptyUsage = (): Usage => ({
   outputTokens: 0,
   cacheReadTokens: 0,
   cacheWriteTokens: 0,
-  searches: 0,
-  fetches: 0,
 });
 
 /** Actual cost of reported usage, rounded up so the ledger never under-counts. */
@@ -45,32 +34,18 @@ export function costMicros(u: Usage): number {
     u.inputTokens * MICROS_PER_INPUT_TOKEN +
       u.outputTokens * MICROS_PER_OUTPUT_TOKEN +
       u.cacheReadTokens * MICROS_PER_CACHE_READ_TOKEN +
-      u.cacheWriteTokens * MICROS_PER_CACHE_WRITE_TOKEN +
-      u.searches * MICROS_PER_SEARCH,
+      u.cacheWriteTokens * MICROS_PER_CACHE_WRITE_TOKEN,
   );
 }
 
 /**
- * Reservation for one research run: the worst case the configured limits allow. Input is bounded by
- * 11 sampling passes over a context that cannot exceed ~63k tokens; output by max_tokens; searches by
- * max_uses. Reserved BEFORE the paid call; the difference is released when actual usage is known.
+ * Worst case for one extraction call: the prompt is at most 12 sources of 3,000 characters, and output
+ * is bounded by max_tokens. Reserved before the paid call; the unused part is released afterwards.
  */
-export const RESEARCH_RESERVE_MICROS = costMicros({
-  inputTokens: 400_000,
-  outputTokens: RESEARCH_MAX_OUTPUT_TOKENS,
-  cacheReadTokens: 0,
-  cacheWriteTokens: 0,
-  searches: MAX_SEARCHES_PER_RUN,
-  fetches: 0,
-});
-
-export const OUTREACH_RESERVE_MICROS = costMicros({
+export const EXTRACTION_RESERVE_MICROS = costMicros({
+  ...emptyUsage(),
   inputTokens: 20_000,
-  outputTokens: OUTREACH_MAX_OUTPUT_TOKENS,
-  cacheReadTokens: 0,
-  cacheWriteTokens: 0,
-  searches: 0,
-  fetches: 0,
+  outputTokens: EXTRACTION_MAX_OUTPUT_TOKENS,
 });
 
 export type BudgetState = {
