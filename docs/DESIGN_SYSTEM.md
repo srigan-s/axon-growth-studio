@@ -1,11 +1,13 @@
 # Design system
 
-A warm dark workspace kept from the original Growth Studio. Tokens are in `app/globals.css` and `app/design.css`; use them instead of raw colors.
+A light, neutral workspace styled after the look of mirrorphysics.com, built on the original Growth Studio components. Tokens are in `app/globals.css` and `app/design.css`; use them instead of raw colors.
 
 ## Principles
 
 - Open layouts, dividers and tables first. Use a card only for a group that needs one.
-- Orange (`--accent`) marks the main action or the current item. Don't use it as decoration.
+- White canvas, `#f7f7f7` for the sidebar and quiet panels, one-pixel `#ebebeb` lines, almost no shadows.
+- Black (`--action`) is for the main button, the brand mark and the current tab. Buttons are pills.
+- Blue (`--accent`) is for links, scores, meters and focus. Grey marks the selected menu item or filter. Orange appears only in the landing page artwork.
 - Show what a person needs to decide by default. Put methods, hashes and raw fields behind a disclosure.
 - State a caveat once, where it matters.
 
@@ -27,7 +29,11 @@ A warm dark workspace kept from the original Growth Studio. Tokens are in `app/g
 
 ## Layout and access
 
-- Type is Geist Sans and Geist Mono, with tabular figures for numbers.
+- Type is Figtree (open license, bundled from `@fontsource-variable/figtree`) and Geist Mono. Headings are weight 500, with tabular figures for numbers.
 - Below 860px the sidebar becomes a top bar. Wide tables scroll inside their own container and never widen the page.
 - One h1 per page, headings in order, visible focus, and a label on every control. The browser tests run axe on the main pages.
 - Filters and tabs live in the URL, so a view can be linked and survives a refresh.
+
+## What is not copied
+
+The style is matched; Mirror Physics' logo, wordmark, illustrations, page copy and private font file are not used. The hexagon artwork is drawn by `app/_components/HexField.tsx`. Keep the "Not a Mirror Physics product" notices visible on the landing, sign-in and studio pages, because the resemblance makes them more important.

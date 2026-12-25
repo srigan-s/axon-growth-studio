@@ -1,92 +1,110 @@
 import { auth } from "@clerk/nextjs/server";
-import { ArrowRight, Building2, Check, Compass, FileText, Target } from "lucide-react";
+import { Building2, Compass, FileText, Inbox, LayoutGrid, Search } from "lucide-react";
 import Link from "next/link";
+import { HexField } from "./_components/HexField";
 import { localAuth } from "./_lib/authMode";
 import styles from "./landing.module.css";
 
-const workflow = ["Discover", "Research", "Qualify", "Engage"];
+const workflow = [
+  ["Discover", "Build a directory from publications, NIH grants and clinical trials."],
+  ["Research", "Collect source passages and check that each one supports its finding."],
+  ["Qualify", "Score fit across six dimensions. Missing evidence stays unknown."],
+  ["Engage", "Propose a pilot and draft outreach that a person approves."],
+] as const;
 
-function Brand() {
-  return (
-    <span className={styles.brand}>
-      <span className={styles.brandMark} aria-hidden="true">
-        <Compass size={24} strokeWidth={2.2} />
-      </span>
-      <span>
-        <span className={styles.brandName}>Axon Growth Studio</span>
-        <span className={styles.brandSub}>Preclinical customer discovery</span>
-      </span>
-    </span>
-  );
-}
+const navigation = [
+  [LayoutGrid, "Overview"],
+  [Building2, "Organizations"],
+  [Search, "Discovery"],
+  [FileText, "Research"],
+  [Inbox, "Outreach"],
+] as const;
+
+const dimensions = [
+  ["Scientific alignment", 90],
+  ["Workflow compatibility", 75],
+  ["Technical readiness", 60],
+  ["Commercial timing", null],
+] as const;
+
+const evidence = [
+  ["Trial registry", "Small-molecule program in phase 1"],
+  ["Publication", "Docking used to rank a compound series"],
+  ["Grant", "Funding for structure-based design"],
+] as const;
 
 function ProductPreview() {
   return (
-    <figure className={styles.preview} aria-label="Illustrative product preview">
-      <div className={styles.glow} aria-hidden="true" />
-      <div className={`${styles.productCard} ${styles.researchCard}`}>
-        <div className={styles.cardHeading}>
-          <span className={styles.iconTile}>
-            <FileText size={23} />
-          </span>
-          <strong>Research findings</strong>
-        </div>
-        {["one", "two"].map((row) => (
-          <div className={styles.findingRow} key={row}>
-            <span className={styles.verified}>
-              <Check size={15} strokeWidth={3} />
-            </span>
-            <span
-              className={`${styles.findingLine} ${row === "two" ? styles.findingLineShort : ""}`}
-            />
-          </div>
-        ))}
+    <figure className={styles.window} aria-label="Illustrative product preview with sample values">
+      <div className={styles.side}>
+        <span className={styles.dots} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <ul>
+          {navigation.map(([Icon, label]) => (
+            <li key={label} className={label === "Organizations" ? styles.sideOn : undefined}>
+              <Icon size={14} aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className={`${styles.productCard} ${styles.profileCard}`}>
-        <div className={styles.cardHeading}>
-          <span className={styles.iconTile}>
-            <Building2 size={24} />
-          </span>
-          <strong>Organization profile</strong>
+      <div className={styles.main}>
+        <div className={styles.titleBar}>
+          <span>Example organization</span>
         </div>
-        <div className={styles.profileMetrics}>
-          <div
-            className={styles.donut}
-            role="img"
-            aria-label="Illustrative observed fit: 70 out of 100"
-          >
-            <svg className={styles.donutSvg} viewBox="0 0 120 120" aria-hidden="true">
-              <circle className={styles.donutTrack} cx="60" cy="60" r="48" />
-              <circle className={styles.donutValue} cx="60" cy="60" r="48" pathLength="100" />
-            </svg>
-            <span className={styles.donutText}>
-              <strong>70</strong>
-              <small>Observed fit</small>
-            </span>
+        <div className={styles.panes}>
+          <div className={styles.pane}>
+            <p className={styles.paneTitle}>Qualification</p>
+            <dl className={styles.totals}>
+              <div>
+                <dt>Observed fit</dt>
+                <dd>
+                  79<small>/100</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Evidence coverage</dt>
+                <dd>
+                  60<small>%</small>
+                </dd>
+              </div>
+            </dl>
+            <ul className={styles.dimensions}>
+              {dimensions.map(([label, value]) => (
+                <li key={label}>
+                  <span>{label}</span>
+                  {value === null ? (
+                    <em>Unknown</em>
+                  ) : (
+                    <>
+                      <b aria-hidden="true">
+                        <i style={{ width: `${value}%` }} />
+                      </b>
+                      <span className={styles.score}>{value}</span>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className={styles.metricDivider} />
-          <div className={styles.coverage}>
-            <span>Evidence coverage</span>
-            <strong>60%</strong>
-            <span className={styles.coverageTrack} aria-hidden="true">
-              <span className={styles.coverageValue} />
-            </span>
+          <div className={`${styles.pane} ${styles.evidence}`}>
+            <p className={styles.paneTitle}>Evidence</p>
+            <ul>
+              {evidence.map(([source, finding]) => (
+                <li key={source}>
+                  <span>{source}</span>
+                  {finding}
+                </li>
+              ))}
+            </ul>
+            <p className={styles.question}>
+              Ask first: which docking tools does the team use today, and who maintains them?
+            </p>
           </div>
         </div>
-      </div>
-      <div className={`${styles.productCard} ${styles.opportunitiesCard}`}>
-        <div className={styles.cardHeading}>
-          <span className={styles.iconTile}>
-            <Target size={23} />
-          </span>
-          <strong>Opportunities</strong>
-        </div>
-        {["one", "two"].map((row) => (
-          <div className={styles.opportunityRow} key={row}>
-            <span />
-            <i className={row === "two" ? styles.opportunityShort : undefined} />
-          </div>
-        ))}
       </div>
     </figure>
   );
@@ -98,7 +116,12 @@ export default async function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Brand />
+        <span className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true">
+            <Compass size={18} />
+          </span>
+          Axon Growth Studio
+        </span>
         <Link className={styles.signIn} href={destination}>
           {signedIn ? "Open" : "Sign in"}
         </Link>
@@ -106,38 +129,38 @@ export default async function HomePage() {
       <main>
         <section className={styles.hero} aria-labelledby="landing-title">
           <div className={styles.heroCopy}>
-            <p className={`${styles.eyebrow} ${styles.enterOne}`}>
-              <span aria-hidden="true" />
-              Customer discovery for preclinical research
-            </p>
-            <h1 id="landing-title" className={`${styles.title} ${styles.enterTwo}`}>
-              Growth begins
-              <br />
-              with <em>knowing.</em>
+            <h1 id="landing-title" className={styles.title}>
+              Growth begins with knowing
             </h1>
-            <p className={`${styles.lede} ${styles.enterThree}`}>
+            <p className={styles.lede}>
               Find the research teams that Axon could help, see the public evidence behind every
               score, and turn it into a pilot worth discussing.
             </p>
-            <div className={`${styles.actions} ${styles.enterFour}`}>
+            <div className={styles.actions}>
+              <a className={styles.secondary} href="#workflow">
+                How it works
+              </a>
               <Link className={styles.cta} href={destination}>
-                Open the studio <ArrowRight size={21} aria-hidden="true" />
+                Open the studio
               </Link>
-              <p className={styles.attribution}>
-                <span>An independent engineering demonstration.</span>
-                <strong>Not a Mirror Physics product.</strong>
-              </p>
             </div>
+            <p className={styles.notice}>
+              An independent engineering demonstration. Not a Mirror Physics product.
+            </p>
           </div>
-          <ProductPreview />
+          <HexField className={styles.art} />
         </section>
-        <section className={styles.workflow} aria-label="Axon Growth Studio workflow">
+        <ProductPreview />
+        <section id="workflow" className={styles.workflow} aria-labelledby="workflow-title">
+          <h2 id="workflow-title">
+            From public data to a pilot. <span>Every step keeps its sources.</span>
+          </h2>
           <ol>
-            {workflow.map((stage, index) => (
+            {workflow.map(([stage, detail], index) => (
               <li key={stage}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{stage}</strong>
-                {index < workflow.length - 1 ? <i aria-hidden="true" /> : null}
+                <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{stage}</h3>
+                <p>{detail}</p>
               </li>
             ))}
           </ol>

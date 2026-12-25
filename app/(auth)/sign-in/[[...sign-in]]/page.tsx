@@ -20,8 +20,8 @@ export default function SignInPage() {
         fallbackRedirectUrl="/overview"
         appearance={{
           variables: {
-            colorPrimary: "#c26406",
-            colorBackground: "#14110f",
+            colorPrimary: "#0a0a0a",
+            colorBackground: "#ffffff",
             borderRadius: "12px",
             fontFamily: "var(--font-sans)",
           },

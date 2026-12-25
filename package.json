@@ -27,6 +27,7 @@
     "@clerk/nextjs": "7.12.4",
     "@convex-dev/workflow": "0.5.1",
     "@convex-dev/workpool": "0.5.1",
+    "@fontsource-variable/figtree": "6.0.0",
     "convex": "1.51.2",
     "convex-helpers": "0.1.139",
     "geist": "1.10.0",
