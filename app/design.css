@@ -1001,7 +1001,7 @@ a.tab:hover {
 .tbl tbody tr:has(.org-link):hover .org-link {
   color: var(--accent-strong);
 }
-.tbl tbody tr:has(.org-link):focus-within {
+.tbl tbody tr:has(.org-link:focus-visible) {
   background: var(--elevated);
   outline: 2px solid var(--focus);
   outline-offset: -2px;
