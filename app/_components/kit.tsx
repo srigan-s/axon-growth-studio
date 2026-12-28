@@ -2,7 +2,8 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { formatInt } from "../_lib/format";
 
 /** Shared design-system primitives (docs/DESIGN_SYSTEM.md). Route files compose these; they do not restyle them. */
 
@@ -71,6 +72,59 @@ export function KpiStrip({ items, label }: { items: KpiItem[]; label: string }) 
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Counts up to the real number once. Without motion, the final number is there from the start. */
+export function Count({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const from = useRef(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const start = from.current;
+    if (!el || start === value || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const began = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, now - began) / 550);
+      const at = Math.round(start + (value - start) * (1 - (1 - t) ** 3));
+      from.current = at;
+      el.textContent = formatInt(at);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    tick(began);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <span ref={ref}>{formatInt(value)}</span>;
+}
+
+export type JourneyStep = {
+  value: number;
+  label: string;
+  hint?: string | undefined;
+  href: string;
+  icon: ReactNode;
+};
+
+/** The way through the studio, as connected steps with their real counts. */
+export function Journey({ steps, label }: { steps: JourneyStep[]; label: string }) {
+  return (
+    <ol className="journey" aria-label={label}>
+      {steps.map((s) => (
+        <li key={s.label} data-empty={s.value === 0 ? "" : undefined}>
+          <Link href={s.href}>
+            <span className="journey-icon" aria-hidden="true">
+              {s.icon}
+            </span>
+            <span className="journey-value num">
+              <Count value={s.value} />
+            </span>
+            <span className="journey-label">{s.label}</span>
+            {s.hint ? <span className="journey-hint">{s.hint}</span> : null}
+          </Link>
+        </li>
+      ))}
+    </ol>
   );
 }
 

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Fragment, type ReactNode, useCallback, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { human } from "../../domain/stages";
 import { LABELS, ORG_TYPES } from "../../domain/taxonomy";
 import { safeHttpUrl } from "../_lib/format";
@@ -113,9 +113,27 @@ export function DispositionBadge({ value }: { value: string }) {
 export function Fit({ fit, coverage }: { fit: number | null; coverage: number | null }) {
   return (
     <span className="fit-cell">
-      <strong className="num">{fit === null ? "—" : Math.round(fit)}</strong>
-      <span className="sub num">
-        {coverage === null || coverage === 0 ? "No coverage" : `${Math.round(coverage)}% coverage`}
+      <svg className="fit-ring" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" strokeDasharray={fit === null ? "2 4" : undefined} />
+        {fit === null ? null : (
+          <circle
+            cx="18"
+            cy="18"
+            r="15"
+            data-arc=""
+            pathLength={100}
+            strokeDasharray={`${Math.max(0, Math.min(100, fit))} 100`}
+            transform="rotate(-90 18 18)"
+          />
+        )}
+      </svg>
+      <span>
+        <strong className="num">{fit === null ? "—" : Math.round(fit)}</strong>
+        <span className="sub num">
+          {coverage === null || coverage === 0
+            ? "No coverage"
+            : `${Math.round(coverage)}% coverage`}
+        </span>
       </span>
     </span>
   );
@@ -275,9 +293,29 @@ export function Segments<T extends string>({
   onChange: (v: T) => void;
   options: { value: T; label: string; count?: number }[];
 }) {
+  const track = useRef<HTMLUListElement>(null);
+  // Moves the highlight under the pressed button. Without it the button still shows its own colour.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new value changes what is measured
+  useLayoutEffect(() => {
+    const list = track.current;
+    if (!list) return;
+    const place = () => {
+      const on = list.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!on) return;
+      list.style.setProperty("--seg-x", `${on.offsetLeft}px`);
+      list.style.setProperty("--seg-y", `${on.offsetTop}px`);
+      list.style.setProperty("--seg-w", `${on.offsetWidth}px`);
+      list.style.setProperty("--seg-h", `${on.offsetHeight}px`);
+      list.dataset.ready = "";
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    for (const el of [list, ...list.querySelectorAll("button")]) watch.observe(el);
+    return () => watch.disconnect();
+  }, [value]);
   return (
     <div className="seg">
-      <ul aria-label={name}>
+      <ul aria-label={name} ref={track}>
         {options.map((o) => (
           <li key={o.value}>
             <button

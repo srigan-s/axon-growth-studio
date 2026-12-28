@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { METRICS, type MetricKey, type Rubric } from "../../domain/explain";
 
-/** Repeats the short definition of each number next to where it appears. */
+/** The short definition of each number, one click from where it appears. */
 export function MetricNote({ of }: { of: MetricKey[] }) {
   return (
-    <p className="muted lead metric-note">
-      {of.map((k) => (
-        <span key={k}>
-          <strong>{METRICS[k].name}</strong> ({METRICS[k].unit}) is {METRICS[k].short}.{" "}
-        </span>
-      ))}
-      <Link href="/guide#numbers">How it works</Link>
-    </p>
+    <details className="more metric-note">
+      <summary>What do these numbers mean?</summary>
+      <p className="muted">
+        {of.map((k) => (
+          <span key={k}>
+            <strong>{METRICS[k].name}</strong> ({METRICS[k].unit}) is {METRICS[k].short}.{" "}
+          </span>
+        ))}
+        <Link href="/guide#numbers">How it works</Link>
+      </p>
+    </details>
   );
 }
 

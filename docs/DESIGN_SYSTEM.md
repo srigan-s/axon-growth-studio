@@ -1,6 +1,6 @@
 # Design system
 
-A light workspace with a navy sidebar and colored accents. Its type and shapes follow the look of mirrorphysics.com, and it is built on the original Growth Studio components. Tokens are in `app/globals.css`, `app/design.css` and `app/color.css` (loaded last); use them instead of raw colors.
+A light workspace with a navy sidebar and colored accents. Its type and shapes follow the look of mirrorphysics.com, and it is built on the original Growth Studio components. Tokens are in `app/globals.css`, `app/design.css` and `app/color.css`; the hexagon visuals and motion are in `app/visual.css` (loaded last). Use the tokens instead of raw colors.
 
 ## Principles
 
@@ -26,7 +26,26 @@ Set `data-hue` on an element and use `--hue` for text and bars, `--hue-soft` for
 | Teal | Technical integration readiness | 5 and 6, score and match | Estimated value |
 | Amber | Commercial timing | 7, drafts for review | |
 
-The four Overview totals use blue, amber, teal and violet only to tell them apart. Every hue sits beside a written name or number.
+The steps in the Overview strip use blue, amber, teal, violet and green only to tell them apart. Every hue sits beside a written name or number.
+
+## Visuals
+
+The hexagon is the shared shape. Each one stands for real data, never decoration, except on the landing page.
+
+| Visual | Where | How to read it |
+|---|---|---|
+| `Journey` | Top of Overview | One step per stage, with its count and a link to that list |
+| `HexMap` | Overview | One cell per organization. Darker is a better fit, bigger is more coverage, grey is not a prospect, dashed is not scored, a white dot is researched |
+| `HexScore` | Fit tab | One wedge per fit score. An unknown score is a dashed gap with a question mark |
+| Agent strip | Research | Seven agents in order, with the status of each |
+
+Every visual has the same facts in text nearby: the table, the score list or the agent list. Map cells are links, reached with one Tab stop and the arrow keys.
+
+## Motion
+
+- Motion shows where something came from or that it changed. Entrances finish within about 600ms and play once. Only the marker on a running agent repeats.
+- Animate only transform, opacity and stroke, so nothing shifts the layout. The sliding highlight in `Segments` is the one exception, and its container clips it.
+- All of it sits inside `prefers-reduced-motion: no-preference`. With reduced motion, everything appears in its final state.
 
 ## Showing evidence honestly
 
@@ -40,7 +59,8 @@ The four Overview totals use blue, amber, teal and violet only to tell them apar
 
 | File | Use |
 |---|---|
-| `app/_components/kit.tsx` | `PageHeader`, `Section`, `KpiStrip`, `ScoreRing`, `Meter`, `Drawer`, `Toast` |
+| `app/_components/kit.tsx` | `PageHeader`, `Section`, `KpiStrip`, `ScoreRing`, `Meter`, `Count`, `Journey`, `Drawer`, `Toast` |
+| `app/_components/HexMap.tsx`, `HexScore.tsx` | The two hexagon visuals; geometry is in `app/_lib/hex.ts` |
 | `app/_components/ui.tsx` | `Badge`, `Notice`, `EmptyState`, `Spinner` |
 | `app/_components/studio.tsx` | `Fit`, `StatusBadge`, `OrgLink`, `External`, `Select`, `Segments`, and the `useTask` and `useUrlState` hooks |
 

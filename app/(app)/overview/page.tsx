@@ -1,24 +1,59 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { ArrowRight, Database } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  CalendarClock,
+  CheckCircle2,
+  Database,
+  FlaskConical,
+  PenLine,
+  Star,
+} from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { api } from "../../../convex/_generated/api";
 import { human } from "../../../domain/stages";
 import { MetricNote } from "../../_components/explain";
-import { KpiStrip, PageHeader, Section } from "../../_components/kit";
+import { HexMap } from "../../_components/HexMap";
+import { Journey, PageHeader, Section } from "../../_components/kit";
 import { Fit, Loading, label, OrgLink, orgHref, useTask } from "../../_components/studio";
 import { EmptyState } from "../../_components/ui";
 import { WarmLeads } from "../../_components/Warmth";
 import { useWorkspace } from "../../_components/Workspace";
-import { formatDate, formatInt } from "../../_lib/format";
+import { formatDate } from "../../_lib/format";
 
 export default function OverviewPage() {
   const { workspaceId } = useWorkspace();
   const d = useQuery(api.dashboard.overview, { workspaceId });
   const load = useMutation(api.ingest.loadSnapshot);
   const { busy, run, feedback } = useTask();
+  const orgs = useQuery(api.organizations.list, { workspaceId });
   if (!d) return <Loading what="overview" />;
+  const decisions = [
+    {
+      key: "drafts",
+      hue: "outreach",
+      count: d.pendingReview as number | null,
+      text: "outreach drafts to review",
+      href: "/outreach?status=pending_review",
+    },
+    {
+      key: "duplicates",
+      hue: "match",
+      count: d.duplicates as number | null,
+      text: "possible duplicates to check",
+      href: "/settings?tab=data",
+    },
+    ...d.due.map((o) => ({
+      key: o.id as string,
+      hue: "value",
+      count: null,
+      text: `${o.name}: ${o.nextAction ?? "follow up"} (${formatDate(o.followUpDate ?? "")})`,
+      href: orgHref(o.id),
+    })),
+  ].filter((x) => x.count !== 0);
   return (
     <>
       <PageHeader
@@ -51,99 +86,94 @@ export default function OverviewPage() {
         </EmptyState>
       ) : (
         <>
-          <KpiStrip
-            label="Workspace totals"
-            items={[
+          <Journey
+            label="From directory to approved message"
+            steps={[
               {
-                value: formatInt(d.organizations),
+                value: d.organizations,
                 label: "Organizations",
                 href: "/organizations",
+                icon: <Building2 size={20} />,
               },
               {
                 value: d.shortlisted,
                 label: "Shortlisted",
                 href: "/organizations?view=shortlist",
+                icon: <Star size={20} />,
               },
               {
                 value: d.researched,
                 label: "Researched",
                 hint: d.running ? `${d.running} running` : undefined,
                 href: "/research",
+                icon: <FlaskConical size={20} />,
               },
               {
                 value: d.pendingReview,
                 label: "Drafts to review",
                 href: "/outreach?status=pending_review",
+                icon: <PenLine size={20} />,
+              },
+              {
+                value: d.approved,
+                label: "Approved",
+                hint: d.exported ? `${d.exported} exported` : undefined,
+                href: `/outreach?status=${d.approved > d.exported ? "approved" : d.exported ? "exported" : "approved"}`,
+                icon: <CheckCircle2 size={20} />,
               },
             ]}
           />
-          <div className="grid-main">
-            <div>
-              <Section
-                title="Strongest prospects"
-                id="top"
-                action={<Link href="/organizations">All organizations</Link>}
-              >
-                <MetricNote of={["fit", "coverage"]} />
-                <div className="tbl-wrap">
-                  <table className="tbl">
-                    <thead>
-                      <tr>
-                        <th>Organization</th>
-                        <th>Fit</th>
-                        <th>Stage</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {d.top.map((o) => (
-                        <tr key={o.id}>
-                          <td>
-                            <OrgLink id={o.id} name={o.name} />
-                            <span className="sub">{label(o.orgType)}</span>
-                          </td>
-                          <td>
-                            <Fit fit={o.observedFit} coverage={o.coverage} />
-                          </td>
-                          <td>{human(o.stage)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Section>
-              <WarmLeads />
-            </div>
-            <div>
-              <Section title="Needs a decision" id="decide" tone="panel">
-                <ul className="plain-list">
-                  {d.pendingReview ? (
-                    <li>
-                      <Link href="/outreach?status=pending_review">
-                        <strong className="num">{d.pendingReview}</strong> outreach drafts to review
-                      </Link>
-                    </li>
-                  ) : null}
-                  {d.duplicates ? (
-                    <li>
-                      <Link href="/settings?tab=data">
-                        <strong className="num">{d.duplicates}</strong> possible duplicates to check
-                      </Link>
-                    </li>
-                  ) : null}
-                  {d.due.map((o) => (
-                    <li key={o.id}>
-                      <Link href={orgHref(o.id)}>
-                        {o.name}: {o.nextAction ?? "follow up"} ({formatDate(o.followUpDate ?? "")})
-                      </Link>
-                    </li>
-                  ))}
-                  {d.pendingReview || d.duplicates || d.due.length ? null : (
-                    <li className="muted">Nothing is waiting for you.</li>
-                  )}
-                </ul>
-              </Section>
-            </div>
-          </div>
+          <Section title="Needs a decision" id="decide" tone="panel">
+            {decisions.length ? (
+              <ul className="todo">
+                {decisions.map((x) => (
+                  <li key={x.key} data-hue={x.hue}>
+                    <Link href={x.href}>
+                      <span className="todo-mark num" aria-hidden={x.count === null}>
+                        {x.count ?? <CalendarClock size={18} />}
+                      </span>
+                      <span>{x.text}</span>
+                      <ArrowRight size={16} aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Nothing is waiting for you.</p>
+            )}
+          </Section>
+          <Section
+            title="Everyone we know about"
+            id="map"
+            action={<Link href="/organizations">See the table</Link>}
+          >
+            {orgs ? <HexMap orgs={orgs} /> : <Loading what="map" />}
+          </Section>
+          <Section
+            title="Strongest prospects"
+            id="top"
+            action={<Link href="/organizations">All organizations</Link>}
+          >
+            <p className="muted ranked-key">
+              Ranked by fit and evidence together, so a lower fit with more evidence can come first.
+            </p>
+            <ol className="ranked">
+              {d.top.map((o, i) => (
+                <li key={o.id} style={{ "--i": i } as CSSProperties}>
+                  <span className="rank num">{i + 1}</span>
+                  <span className="ranked-name">
+                    <OrgLink id={o.id} name={o.name} />
+                    <span className="sub">
+                      {label(o.orgType)} · {human(o.stage)}
+                    </span>
+                  </span>
+                  <Fit fit={o.observedFit} coverage={o.coverage} />
+                </li>
+              ))}
+            </ol>
+            <MetricNote of={["fit", "coverage"]} />
+          </Section>
+          <WarmLeads />
         </>
       )}
     </>

@@ -133,6 +133,11 @@ export default function DiscoveryPage() {
                   <span className="num">
                     {s.eligible} of {s.considered} match
                   </span>
+                  <span className="meter" aria-hidden="true">
+                    <span
+                      style={{ width: `${s.considered ? (100 * s.eligible) / s.considered : 0}%` }}
+                    />
+                  </span>
                 </button>
               </li>
             ))}

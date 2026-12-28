@@ -59,6 +59,7 @@ export const overview = query({
       proposals: new Set(proposals.map((p) => p.organizationId)).size,
       pendingReview: drafts.filter((d) => d.status === "pending_review").length,
       approved: drafts.filter((d) => d.status === "approved" || d.status === "exported").length,
+      exported: drafts.filter((d) => d.status === "exported").length,
       running: runs.filter((r) => r.status === "running").length,
       failed: runs.filter((r) => r.status === "failed").length,
       costMicros: runs.reduce((n, r) => n + r.costMicros, 0),

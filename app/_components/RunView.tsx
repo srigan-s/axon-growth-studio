@@ -2,7 +2,19 @@
 
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { RotateCcw, Square } from "lucide-react";
+import {
+  Blocks,
+  Building2,
+  Gauge,
+  Landmark,
+  type LucideIcon,
+  Microscope,
+  PenLine,
+  RotateCcw,
+  ShieldCheck,
+  Square,
+} from "lucide-react";
+import type { CSSProperties } from "react";
 import { api } from "../../convex/_generated/api";
 import { AGENTS } from "../../domain/explain";
 import { human } from "../../domain/stages";
@@ -10,6 +22,16 @@ import { formatTimestamp } from "../_lib/format";
 import { StatusBadge, useTask } from "./studio";
 import { Notice } from "./ui";
 import { useWorkspace } from "./Workspace";
+
+const ICONS: Record<string, LucideIcon> = {
+  organization: Building2,
+  scientific: Microscope,
+  commercial: Landmark,
+  verification: ShieldCheck,
+  fit: Gauge,
+  architect: Blocks,
+  outreach: PenLine,
+};
 
 export type RunData = NonNullable<FunctionReturnType<typeof api.research.forOrg>>;
 
@@ -66,6 +88,23 @@ export function RunView({ run }: { run: RunData }) {
             <RotateCcw size={13} aria-hidden /> Retry unfinished agents
           </button>
         ) : null}
+      </div>
+      <div
+        className="flow"
+        aria-hidden="true"
+        style={{ "--done": run.agents.length > 1 ? done / run.agents.length : 0 } as CSSProperties}
+      >
+        {run.agents.map((a) => {
+          const Icon = ICONS[a.agent] ?? Building2;
+          return (
+            <span key={a._id} data-hue={a.agent} data-state={a.status}>
+              <i>
+                <Icon size={18} />
+              </i>
+              {human(a.agent)}
+            </span>
+          );
+        })}
       </div>
       {changes.length ? <p className="run-change num">{changes.join(" · ")}</p> : null}
       {run.error ? (

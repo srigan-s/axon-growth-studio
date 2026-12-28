@@ -1,0 +1,727 @@
+/*
+ * Visual layer: the hexagon map and score, the connected steps, and how things arrive on screen.
+ * Loaded last. Motion uses transforms and opacity only, ends within about 600ms, and is off for
+ * people who ask for reduced motion.
+ */
+
+/* ---------- Connected steps on Overview ---------- */
+.journey {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 0 var(--s5);
+  padding: var(--s5) 0 var(--s4);
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.journey li {
+  --hue: var(--blue);
+  --hue-soft: var(--blue-soft);
+  position: relative;
+}
+.journey li:nth-child(2) {
+  --hue: var(--amber);
+  --hue-soft: var(--amber-soft);
+}
+.journey li:nth-child(3) {
+  --hue: var(--teal);
+  --hue-soft: var(--teal-soft);
+}
+.journey li:nth-child(4) {
+  --hue: var(--violet);
+  --hue-soft: var(--violet-soft);
+}
+.journey li:nth-child(5) {
+  --hue: var(--green);
+  --hue-soft: var(--green-soft);
+}
+.journey li + li::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: calc(-50% + 34px);
+  width: calc(100% - 68px);
+  height: 2px;
+  background: var(--border-strong);
+  transform-origin: left center;
+}
+.journey a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--s2);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.journey-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--s2);
+  color: var(--hue);
+  background: var(--hue-soft);
+  border-radius: 50%;
+}
+.journey li:not([data-empty]) .journey-icon {
+  color: #fff;
+  background: var(--hue);
+}
+.journey-value {
+  color: var(--hue);
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.journey-label {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.journey a:hover .journey-label {
+  color: var(--hue);
+  text-decoration: underline;
+}
+.journey-hint {
+  color: var(--muted);
+  font-size: var(--text-meta);
+}
+
+/* ---------- One hexagon per organization ---------- */
+.hexmap {
+  position: relative;
+}
+#map {
+  margin-bottom: var(--s5);
+}
+.hexmap-key {
+  max-width: 80ch;
+  margin: 0 0 var(--s3);
+}
+[data-band] {
+  stroke: transparent;
+}
+[data-band="high"] {
+  fill: #193cb8;
+}
+[data-band="good"] {
+  fill: #2b7fff;
+}
+[data-band="some"] {
+  fill: #8ec5ff;
+}
+[data-band="low"] {
+  fill: #dbeafe;
+  stroke: #8ec5ff;
+}
+[data-band="none"] {
+  fill: transparent;
+  stroke: var(--faint);
+  stroke-dasharray: 2.5 2;
+}
+[data-band="other"] {
+  fill: #cbd5e1;
+}
+.hex-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0 0 var(--s5);
+  padding: 0;
+  list-style: none;
+}
+.hex-legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--s3) 0 var(--s2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-meta);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.hex-legend button:hover {
+  border-color: var(--accent);
+}
+.hex-legend button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.hex-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s5);
+}
+.hex-group {
+  display: flex;
+  flex-direction: column;
+  width: min-content;
+}
+.hex-group h3 {
+  flex: 1;
+  margin: 0 0 var(--s2);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hex-group svg {
+  display: block;
+  overflow: visible;
+}
+.hex-group a {
+  cursor: pointer;
+  outline: none;
+}
+.hex-hit {
+  fill: transparent;
+}
+.hex-dot {
+  fill: #fff;
+  stroke: #193cb8;
+  stroke-width: 1;
+}
+.hex-group a[data-dim] {
+  opacity: 0.16;
+}
+.hex-group a:hover [data-band],
+.hex-group a:focus-visible [data-band] {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+.hex-tip {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 260px;
+  padding: var(--s2) var(--s3);
+  color: #fff;
+  font-size: var(--text-meta);
+  background: #14213d;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgb(20 33 61 / 22%);
+  transform: translate(-50%, calc(-100% - 8px));
+  pointer-events: none;
+}
+.hex-tip strong {
+  font-size: 14.5px;
+}
+
+/* ---------- Six fit scores in one hexagon ---------- */
+.fit-glance {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s5);
+  margin-bottom: var(--s3);
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--border);
+}
+.fit-glance p {
+  max-width: 52ch;
+  margin: 0;
+}
+.hexscore {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+}
+.hexscore-frame {
+  fill: var(--canvas);
+  stroke: var(--border-strong);
+}
+.hexscore-half {
+  fill: none;
+  stroke: var(--border);
+}
+.hexscore-wedge {
+  fill: var(--hue);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.hexscore-gap {
+  fill: none;
+  stroke: var(--faint);
+  stroke-dasharray: 3 3;
+}
+.hexscore text {
+  fill: var(--hue);
+  font-size: 13px;
+  font-weight: 700;
+}
+.dim-basis > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.dim-basis > summary:hover {
+  color: var(--text);
+}
+.dim-basis[open] > summary {
+  margin-bottom: var(--s2);
+  color: var(--text);
+}
+.dim-basis > p {
+  margin: 0 0 var(--s2);
+}
+.show-all {
+  display: flex;
+  margin: var(--s4) auto 0;
+}
+
+/* ---------- The seven agents as one line of work ---------- */
+.flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: var(--s4) 0;
+  padding: var(--s4) 0;
+  background: var(--canvas);
+  border-radius: var(--radius-sm);
+}
+.flow::before,
+.flow::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--s4) + 20px);
+  left: calc(100% / 14);
+  width: calc(100% * 6 / 7);
+  height: 3px;
+  background: var(--border-strong);
+}
+.flow::after {
+  background: var(--accent);
+  transform: scaleX(var(--done));
+  transform-origin: left center;
+}
+.flow > span {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-meta);
+  font-weight: 500;
+}
+.flow i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+}
+.flow [data-state="running"] i {
+  color: var(--hue);
+  border-color: var(--hue);
+}
+.flow [data-state="completed"] i,
+.flow [data-state="awaiting_review"] i {
+  color: #fff;
+  background: var(--hue);
+  border-color: var(--hue);
+}
+.flow [data-state="failed"] i {
+  color: #fff;
+  background: var(--error);
+  border-color: var(--error);
+}
+
+/* ---------- Shared pieces ---------- */
+.fit-cell {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.fit-cell strong {
+  display: block;
+  color: var(--blue);
+  line-height: 1.2;
+}
+.fit-ring {
+  flex: none;
+}
+.fit-ring circle {
+  fill: none;
+  stroke: var(--raised);
+  stroke-width: 4;
+}
+.fit-ring circle[stroke-dasharray="2 4"] {
+  stroke: var(--faint);
+  stroke-width: 2;
+}
+.fit-ring circle[data-arc] {
+  stroke: var(--blue);
+  stroke-linecap: round;
+}
+.metric-note {
+  margin: var(--s3) 0;
+}
+.metric-note p {
+  max-width: 72ch;
+  margin: 0;
+}
+
+/* One track with a highlight that slides to the chosen option. */
+/* A sliding highlight must never widen the page while it catches up with a resize. */
+.seg {
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.seg ul {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  background: var(--raised);
+  border-radius: 22px;
+}
+.seg ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--seg-w, 0);
+  height: var(--seg-h, 0);
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: 0 1px 3px rgb(20 33 61 / 18%);
+  opacity: 0;
+  transform: translate(var(--seg-x, 0), var(--seg-y, 0));
+}
+.seg ul[data-ready]::before {
+  opacity: 1;
+}
+.seg-btn,
+.seg-btn.seg-on {
+  position: relative;
+  background: transparent;
+  border-color: transparent;
+}
+.seg-btn {
+  color: var(--text);
+}
+.seg-btn:hover {
+  color: var(--accent-strong);
+}
+
+.ranked,
+.todo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ranked li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 148px;
+  align-items: center;
+  gap: var(--s3);
+  padding: 10px var(--s2);
+}
+.ranked li + li {
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 1100px) {
+  .ranked {
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: var(--s6);
+  }
+  .ranked li:nth-child(4n + 1) {
+    border-top: 0;
+  }
+}
+@media (max-width: 860px) {
+  .opp > details > summary h3 {
+    flex: 1 1 0;
+    min-width: calc(100% - 40px);
+  }
+}
+.ranked-key {
+  margin: 0 0 var(--s2);
+}
+/* The filter above already names the status; an open draft still shows its own. */
+.one-status details:not([open]) .badge {
+  display: none;
+}
+.org-tbl td:last-child {
+  white-space: nowrap;
+}
+.ranked li:hover {
+  background: var(--canvas);
+}
+.rank {
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+.todo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--s3);
+}
+.todo a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3);
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  background: var(--hue-soft);
+  border-radius: var(--radius-sm);
+}
+.todo-mark {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 650;
+  background: var(--hue);
+  border-radius: var(--radius-sm);
+}
+.picker .meter {
+  height: 6px;
+}
+
+@media (max-width: 860px) {
+  .journey {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--s2) var(--s4);
+  }
+  .journey li + li::before {
+    top: -8px;
+    left: 19px;
+    width: 2px;
+    height: 16px;
+  }
+  .journey a {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    gap: var(--s3);
+    padding: var(--s2) 0;
+    text-align: left;
+  }
+  .journey-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+  .journey-value {
+    order: 2;
+    font-size: 24px;
+  }
+  .journey-hint {
+    grid-column: 2 / -1;
+    order: 3;
+  }
+  .fit-glance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hexscore {
+    margin: 0 auto;
+  }
+  .flow {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    font-size: 0;
+  }
+  .flow > span {
+    font-size: 0;
+  }
+  .flow i {
+    width: 34px;
+    height: 34px;
+  }
+  .flow::before,
+  .flow::after {
+    top: calc(var(--s4) + 16px);
+  }
+  .ranked li {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: var(--s2);
+    padding: 10px 0;
+  }
+}
+
+/* ---------- Motion ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
+  @keyframes line-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes ring-draw {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+  @keyframes halo {
+    to {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+
+  .journey li {
+    animation: rise 320ms var(--ease-out) backwards;
+  }
+  .journey li:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .journey li:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .journey li:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .journey li:nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .journey li + li::before {
+    animation: line-in 300ms var(--ease-out) 260ms backwards;
+  }
+  .journey-icon {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .journey a:hover .journey-icon {
+    transform: translateY(-3px) scale(1.06);
+  }
+
+  .hex-group a {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+    animation: pop 260ms var(--ease-out) calc(var(--i) * 7ms) backwards;
+  }
+  .hex-group a:hover,
+  .hex-group a:focus-visible {
+    transform: scale(1.3);
+  }
+  .hex-tip {
+    animation: fade-in var(--dur-fast) var(--ease-out);
+    transition:
+      left var(--dur-fast) var(--ease-out),
+      top var(--dur-fast) var(--ease-out);
+  }
+
+  .hexscore-wedge,
+  .hexscore-gap {
+    transform-origin: 100px 100px;
+    animation: pop 340ms var(--ease-out) calc(var(--i) * 45ms) backwards;
+  }
+  .fit-ring circle[data-arc] {
+    transition: stroke-dasharray var(--dur-data) var(--ease-out);
+    animation: ring-draw var(--dur-data) var(--ease-out) backwards;
+  }
+  .seg ul[data-ready]::before {
+    transition:
+      transform 240ms var(--ease-out),
+      width 240ms var(--ease-out);
+  }
+
+  .flow > span {
+    animation: rise 260ms var(--ease-out) backwards;
+  }
+  .flow::after {
+    transition: transform 600ms var(--ease-out);
+    animation: line-in 560ms var(--ease-out) backwards;
+  }
+  .flow i {
+    position: relative;
+    transition:
+      background var(--dur-base),
+      border-color var(--dur-base),
+      color var(--dur-base);
+  }
+  /* A ring spreads only from an agent that is really working. */
+  .flow [data-state="running"] i::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--hue);
+    border-radius: 50%;
+    animation: halo 1.3s var(--ease-out) infinite;
+  }
+
+  .ranked li {
+    animation: rise 260ms var(--ease-out) calc(var(--i) * 35ms) backwards;
+  }
+  .todo a,
+  .picker button,
+  .choices button {
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      border-color var(--dur-fast);
+  }
+  .todo a:hover,
+  .picker button:hover,
+  .choices button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(20 33 61 / 10%);
+  }
+  .todo a > svg {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .todo a:hover > svg {
+    transform: translateX(4px);
+  }
+
+  /* Lists arrive in order; only the first few are staggered so nothing is slow to read. */
+  .tbl tbody tr,
+  .sources > li,
+  .opp,
+  article.draft,
+  .agents > li {
+    animation: rise 260ms var(--ease-out) backwards;
+  }
+  :is(tr, li, article):nth-child(2) {
+    animation-delay: 30ms;
+  }
+  :is(tr, li, article):nth-child(3) {
+    animation-delay: 60ms;
+  }
+  :is(tr, li, article):nth-child(4) {
+    animation-delay: 90ms;
+  }
+  :is(tr, li, article):nth-child(5) {
+    animation-delay: 120ms;
+  }
+  :is(tr, li, article):nth-child(6) {
+    animation-delay: 150ms;
+  }
+  :is(tr, li, article):nth-child(n + 7) {
+    animation-delay: 180ms;
+  }
+}

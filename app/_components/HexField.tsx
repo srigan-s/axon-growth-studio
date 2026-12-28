@@ -1,3 +1,5 @@
+import { hexagon } from "../_lib/hex";
+
 const COLUMNS = 34;
 const ROWS = 15;
 const STEP = 17;
@@ -9,13 +11,6 @@ const ORANGES = ["#ff8904", "#ff6900", "#f54900"];
 function noise(x: number, y: number) {
   const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return value - Math.floor(value);
-}
-
-function hexagon(cx: number, cy: number, radius: number) {
-  return Array.from({ length: 6 }, (_, i) => {
-    const angle = (Math.PI / 3) * i + Math.PI / 6;
-    return `${(cx + radius * Math.cos(angle)).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`;
-  }).join(" ");
 }
 
 /** A field of cells: blue terrain (what is known) under a rising orange line (growth). */

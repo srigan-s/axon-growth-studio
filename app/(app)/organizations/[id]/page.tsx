@@ -14,6 +14,7 @@ import { DEFAULT_WEIGHTS, DIMENSION_LABELS, type Dimension } from "../../../../d
 import { human, OUTREACH_KINDS } from "../../../../domain/stages";
 import { DraftCard } from "../../../_components/DraftCard";
 import { MetricNote, RubricRules } from "../../../_components/explain";
+import { HexScore } from "../../../_components/HexScore";
 import { Meter, PageHeader, ScoreRing, Section } from "../../../_components/kit";
 import { Opportunity } from "../../../_components/Opportunity";
 import { Proposal } from "../../../_components/Proposal";
@@ -56,6 +57,8 @@ const RENAMED: Record<string, (typeof TABS)[number][0]> = {
   contacts: "outreach",
   activity: "history",
 };
+/** Sources shown before "Show all". */
+const FIRST = 8;
 const day = (n: number | null | undefined) =>
   n ? formatDate(new Date(n).toISOString().slice(0, 10)) : "Never";
 
@@ -77,6 +80,7 @@ function useStartResearch(d: Data) {
 function Evidence({ d }: { d: Data }) {
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
+  const [all, setAll] = useState(false);
   const { get, set } = useUrlState();
   const focus = get("claim");
   const source = new Map(d.sources.map((s) => [s.key, s]));
@@ -127,7 +131,7 @@ function Evidence({ d }: { d: Data }) {
       </div>
       <h2 className="sr-only">Findings by source</h2>
       <ul className="sources">
-        {[...groups].map(([key, claims], i) => {
+        {[...groups].slice(0, all || focus ? undefined : FIRST).map(([key, claims], i) => {
           const s = source.get(key);
           return (
             <li key={key}>
@@ -180,6 +184,11 @@ function Evidence({ d }: { d: Data }) {
           );
         })}
       </ul>
+      {!all && !focus && groups.size > FIRST ? (
+        <button type="button" className="btn show-all" onClick={() => setAll(true)}>
+          Show all {groups.size} sources
+        </button>
+      ) : null}
     </>
   );
 }
@@ -187,6 +196,8 @@ function Evidence({ d }: { d: Data }) {
 function FitTab({ d }: { d: Data }) {
   const o = d.org;
   const a = d.assessment;
+  const known = (a?.dimensions ?? []).filter((x) => x.score !== null);
+  const best = [...known].sort((x, y) => (y.score ?? 0) - (x.score ?? 0))[0];
   const facts: [string, React.ReactNode][] = [
     [
       "Website",
@@ -219,8 +230,26 @@ function FitTab({ d }: { d: Data }) {
       <div>
         {a ? (
           <>
-            <MetricNote of={["fit", "coverage"]} />
             <Section id="dims" title="How well it fits">
+              <div className="fit-glance">
+                <HexScore
+                  scores={a.dimensions.map((x) => ({
+                    key: x.dimension,
+                    name: DIMENSION_LABELS[x.dimension as Dimension],
+                    score: x.score,
+                  }))}
+                />
+                <div>
+                  <p>
+                    {known.length} of {a.dimensions.length} scores have evidence.
+                    {best && best.score !== null
+                      ? ` The strongest is ${DIMENSION_LABELS[best.dimension as Dimension].toLowerCase()} at ${Math.round(best.score)}.`
+                      : ""}{" "}
+                    A dashed wedge is unknown, not zero.
+                  </p>
+                  <MetricNote of={["fit", "coverage"]} />
+                </div>
+              </div>
               <ul className="dims">
                 {a.dimensions.map((x) => {
                   const name = DIMENSION_LABELS[x.dimension as Dimension];
@@ -234,10 +263,8 @@ function FitTab({ d }: { d: Data }) {
                       <span className="dim-tier num">
                         {x.score === null ? "Unknown" : Math.round(x.score)}
                       </span>
-                      <div className="dim-basis">
-                        <p>
-                          <strong>{RUBRICS[x.dimension as Dimension].question}</strong>
-                        </p>
+                      <details className="dim-basis">
+                        <summary>{RUBRICS[x.dimension as Dimension].question}</summary>
                         <p>{x.rationale}</p>
                         <details className="more rules">
                           <summary>How this is scored</summary>
@@ -292,7 +319,7 @@ function FitTab({ d }: { d: Data }) {
                             ) : null}
                           </details>
                         ) : null}
-                      </div>
+                      </details>
                     </li>
                   );
                 })}
