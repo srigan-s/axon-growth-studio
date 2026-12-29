@@ -8,6 +8,9 @@ export function formatDate(value: string): string {
   return m && month ? `${month} ${Number(m[3])}, ${m[1]}` : value;
 }
 
+export const formatDay = (ms: number): string =>
+  formatDate(new Date(ms).toISOString().slice(0, 10));
+
 export function formatTimestamp(ms: number | null): string {
   if (ms === null) return "—";
   const d = new Date(ms);

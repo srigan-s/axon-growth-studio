@@ -5,10 +5,12 @@ import type { FunctionReturnType } from "convex/server";
 import { Download, Search, SlidersHorizontal } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { HIRING, type Hiring, hiringOf, UNREAD, type Unread } from "../../domain/jobs";
 import { human, STAGES } from "../../domain/stages";
 import { ORG_TYPES, THERAPEUTIC_AREAS, WORKFLOWS } from "../../domain/taxonomy";
 import { download, toCsv } from "../_lib/csv";
 import { formatInt } from "../_lib/format";
+import { type Board, HiringTag, useJobs } from "./Jobs";
 import {
   Chips,
   DispositionBadge,
@@ -35,9 +37,16 @@ const SORTS = [
   { value: "works", label: "Relevant publications" },
   { value: "name", label: "Name" },
   { value: "updated", label: "Recently updated" },
+  { value: "jobs", label: "Most computational jobs" },
 ];
 
-function exportOrgs(rows: OrgRow[], name: string) {
+/** Blank counts mean unknown. The board column says why. */
+const jobColumns = (b?: Board) =>
+  b?.status === "read"
+    ? [b.core, b.related, b.partial ? "Read, may not list every job" : "Read", b.url]
+    : [null, null, b ? (UNREAD[b.why as Unread] ?? "Couldn't be read") : "Not checked", b?.url];
+
+function exportOrgs(rows: OrgRow[], name: string, boards: Map<string, Board>) {
   download(
     name,
     toCsv(
@@ -66,6 +75,10 @@ function exportOrgs(rows: OrgRow[], name: string) {
         "Next action",
         "Follow-up date",
         "Updated",
+        "Computational jobs open",
+        "Related jobs open",
+        "Job board",
+        "Careers page",
       ],
       rows.map((o) => [
         o.name,
@@ -89,6 +102,7 @@ function exportOrgs(rows: OrgRow[], name: string) {
         o.nextAction,
         o.followUpDate,
         new Date(o.updatedAt).toISOString().slice(0, 10),
+        ...jobColumns(boards.get(o._id)),
       ]),
     ),
   );
@@ -106,9 +120,10 @@ export function OrgTable({
   const { workspaceId } = useWorkspace();
   const star = useMutation(api.organizations.setShortlisted);
   const { run, feedback } = useTask();
+  const { byOrg } = useJobs();
   const { get, set } = useUrlState();
   const filter = (patch: Record<string, string | null>) => set({ page: null, ...patch });
-  const [q, type, focus, area, country, disposition, stage, sort] = [
+  const [q, type, focus, area, country, disposition, stage, hiring, sort] = [
     "q",
     "type",
     "focus",
@@ -116,9 +131,10 @@ export function OrgTable({
     "country",
     "rel",
     "stage",
+    "hiring",
     "sort",
-  ].map(get) as [string, string, string, string, string, string, string, string];
-  const extra = [focus, area, country, disposition, stage].filter(Boolean).length;
+  ].map(get) as [string, string, string, string, string, string, string, string, string];
+  const extra = [focus, area, country, disposition, stage, hiring].filter(Boolean).length;
   const [more, setMore] = useState(extra > 0);
   const countries = useMemo(
     () =>
@@ -147,6 +163,7 @@ export function OrgTable({
       works: (a, b) => n(b.topicWorks) - n(a.topicWorks),
       name: () => 0,
       updated: (a, b) => b.updatedAt - a.updatedAt,
+      jobs: (a, b) => (byOrg.get(b._id)?.core ?? 0) - (byOrg.get(a._id)?.core ?? 0),
     };
     return rows
       .filter(
@@ -157,15 +174,16 @@ export function OrgTable({
           (!country || o.country === country) &&
           (!disposition || o.disposition === disposition) &&
           (!stage || o.stage === stage) &&
+          (!hiring || hiringOf(byOrg.get(o._id)) === hiring) &&
           words.every((w) => hay(o).includes(w)),
       )
       .sort((a, b) => (by[sort] ?? by[""])?.(a, b) || a.name.localeCompare(b.name));
-  }, [rows, q, type, focus, area, country, disposition, stage, sort]);
+  }, [rows, byOrg, q, type, focus, area, country, disposition, stage, hiring, sort]);
 
   if (!rows.length) return <>{empty}</>;
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
   const page = Math.min(pages, Math.max(1, Number(get("page")) || 1));
-  const filtered = Boolean(q || type || focus || area || country || disposition || stage);
+  const filtered = Boolean(q || type || extra);
   return (
     <>
       {feedback}
@@ -241,6 +259,16 @@ export function OrgTable({
               onChange={(v) => filter({ stage: v })}
               options={STAGES.map((v) => ({ value: v, label: human(v) }))}
             />
+            <Select
+              name="Job openings"
+              all="Any"
+              value={hiring}
+              onChange={(v) => filter({ hiring: v })}
+              options={(Object.keys(HIRING) as Hiring[]).map((v) => ({
+                value: v,
+                label: HIRING[v],
+              }))}
+            />
           </div>
         ) : null}
       </search>
@@ -261,6 +289,7 @@ export function OrgTable({
                 country: null,
                 rel: null,
                 stage: null,
+                hiring: null,
               })
             }
           >
@@ -271,7 +300,7 @@ export function OrgTable({
           type="button"
           className="btn btn-sm push"
           disabled={!shown.length}
-          onClick={() => exportOrgs(shown, fileName)}
+          onClick={() => exportOrgs(shown, fileName, byOrg)}
         >
           <Download size={14} aria-hidden /> Export CSV
         </button>
@@ -313,6 +342,7 @@ export function OrgTable({
                         : ""}
                     </span>
                     <DispositionBadge value={o.disposition} />
+                    <HiringTag id={o._id} board={byOrg.get(o._id)} />
                   </td>
                   <td>
                     <Chips keys={o.focus} max={2} />

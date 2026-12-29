@@ -11,6 +11,7 @@ test.describe.configure({ mode: "serial" });
 let page: Page;
 let org = "";
 let orgUrl = "";
+let theirUrl = "";
 const problems: string[] = [];
 
 const text = async (d: Download) => readFile((await d.path()) as string, "utf8");
@@ -19,12 +20,16 @@ const button = (name: string | RegExp) =>
   main().getByRole("button", { name, exact: typeof name === "string" });
 const tab = (t: string) => page.goto(`${orgUrl}?tab=${t}`);
 
-test.beforeAll(async ({ browser }) => {
-  page = await (await browser.newContext()).newPage();
-  page.on("pageerror", (e) => problems.push(`${page.url()}: ${e.message}`));
-  page.on("console", (m) => {
-    if (m.type() === "error") problems.push(`${page.url()}: ${m.text()}`);
+const watch = (p: Page) => {
+  p.on("pageerror", (e) => problems.push(`${p.url()}: ${e.message}`));
+  p.on("console", (m) => {
+    if (m.type() === "error") problems.push(`${p.url()}: ${m.text()}`);
   });
+  return p;
+};
+
+test.beforeAll(async ({ browser }) => {
+  page = watch(await (await browser.newContext()).newPage());
 });
 
 test.afterAll(async () => {
@@ -64,6 +69,15 @@ test("searches, filters, pages and exports the directory", async () => {
   expect(rows.length).toBe(30);
   await page.goto("/organizations?q=relay");
   await expect(main().getByRole("link", { name: "Relay Therapeutics", exact: true })).toBeVisible();
+});
+
+test("shows hiring as unknown until the job boards are read", async () => {
+  await page.goto("/organizations?view=hiring");
+  await expect(button("Check job boards")).toBeVisible();
+  await page.goto("/organizations?hiring=unknown");
+  await expect(main().getByText("190 of 190 organizations")).toBeVisible();
+  await page.goto("/organizations?hiring=none");
+  await expect(main().getByText("0 of 190 organizations")).toBeVisible();
 });
 
 test("adds a strategy, previews it and saves it", async () => {
@@ -117,6 +131,18 @@ test("refuses an unearned stage and says why", async () => {
     .selectOption({ label: "Outreach approved" });
   await button("Save").click();
   await expect(main().getByText(/Approve an outreach draft first/)).toBeVisible();
+});
+
+test("tracks owner, next step and stage", async () => {
+  await tab("fit");
+  await main().getByLabel("Owner", { exact: true }).fill("Test owner");
+  await main().getByLabel("Next action").fill("Prepare questions");
+  await main().getByRole("combobox", { name: "Stage" }).selectOption({ label: "Qualified" });
+  await button("Save").click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.goto("/organizations?view=pipeline");
+  await expect(main().getByRole("combobox", { name: `Stage of ${org}` })).toHaveValue("qualified");
+  await expect(main().getByText("Test owner").first()).toBeVisible();
 });
 
 test("runs all seven agents offline and records each one", async () => {
@@ -208,6 +234,24 @@ test("edits and exports the pilot proposal", async () => {
   expect(md).toMatch(/https:\/\//);
 });
 
+test("plays the demo video with this team's numbers and starts a download", async () => {
+  await tab("outreach");
+  const film = main().locator("#film");
+  await film.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(film.getByRole("button", { name: "Pause" })).toBeVisible();
+  await film.getByRole("button", { name: /^Money/ }).click();
+  await expect(film.getByRole("slider")).toHaveAttribute("aria-valuetext", /^1:\d\d of 2:00$/);
+  await film.getByRole("button", { name: "Pause" }).click();
+  await expect(film.getByText("numbers entered for this team")).toBeVisible();
+  await film.getByText("Words and sources").click();
+  await expect(film.getByText("These are your team's own numbers.")).toBeVisible();
+  // Making the whole file takes longer than this test should, so it stops once it has started.
+  await film.getByRole("button", { name: "Download video" }).click();
+  await expect(film.getByRole("progressbar", { name: "Making the video" })).toBeVisible();
+  await film.getByRole("button", { name: "Cancel" }).click();
+  await expect(film.getByRole("button", { name: "Download video" })).toBeVisible();
+});
+
 test("approval covers exact wording, and an edit reopens review", async () => {
   await tab("outreach");
   const draft = main().locator("article.draft").first();
@@ -230,16 +274,131 @@ test("approval covers exact wording, and an edit reopens review", async () => {
   await expect(draft.getByText("Exported", { exact: true })).toBeVisible();
 });
 
-test("tracks owner, next step and stage", async () => {
-  await tab("fit");
-  await main().getByLabel("Owner", { exact: true }).fill("Test owner");
-  await main().getByLabel("Next action").fill("Prepare questions");
-  await main().getByRole("combobox", { name: "Stage" }).selectOption({ label: "Qualified" });
-  await button("Save").click();
-  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
-  await page.goto("/organizations?view=pipeline");
-  await expect(main().getByRole("combobox", { name: `Stage of ${org}` })).toHaveValue("qualified");
-  await expect(main().getByText("Test owner").first()).toBeVisible();
+test("runs the pilot only after they have the video and say yes", async () => {
+  const step = (name: string) => main().getByRole("link", { name });
+  await tab("pilot");
+  await expect(main().getByText("The pilot starts when they say yes")).toBeVisible();
+  await expect(main().locator("#ready")).toHaveCount(0);
+  await expect(step("Send the video (now)")).toBeVisible();
+  await button("I sent it").click();
+  await expect(step("They say yes (now)")).toBeVisible();
+  await button("They said yes").click();
+  await expect(step("Pilot (now)")).toBeVisible();
+  await expect(main().locator("#ready")).toBeVisible();
+});
+
+test("ticks off what a pilot needs before it starts", async () => {
+  await tab("pilot");
+  const ready = main().locator("#ready");
+  await expect(ready.getByText("0 of 4 ready")).toBeVisible();
+  await ready.getByLabel("Which data will they use?").fill("Public data only");
+  await ready.getByLabel("Which data will they use?").press("Enter");
+  await expect(ready.getByText("1 of 4 ready")).toBeVisible();
+  await expect(ready.getByText("Public data only")).toBeVisible();
+});
+
+test("runs a pilot, and its misses go back to the engineers", async () => {
+  await tab("pilot");
+  const pilot = main().locator("#scorecard");
+  const press = (name: string | RegExp) =>
+    pilot.getByRole("button", { name, exact: typeof name === "string" }).click();
+  await expect(pilot.getByRole("button", { name: "Agree and start" })).toBeDisabled();
+  for (const n of [1, 2, 3, 4, 5]) {
+    await pilot.getByLabel(`Question ${n}`, { exact: true }).fill(`Example question ${n}?`);
+    if (n < 5) await pilot.getByLabel(`Question ${n}`, { exact: true }).press("Enter");
+  }
+  await expect(pilot.getByText("4 of 5", { exact: true })).toBeVisible();
+  await expect(pilot.getByText("Still missing: access", { exact: false })).toBeVisible();
+  await press("Agree and start");
+  for (const n of [1, 2, 3]) {
+    await expect(pilot.getByText(`Example question ${n}?`)).toBeVisible();
+    await press("Right");
+  }
+  await expect(pilot.getByText("Example question 4?")).toBeVisible();
+  await press("Wrong");
+  await press("Missing data");
+  await expect(pilot.getByText("Example question 5?")).toBeVisible();
+  await press("Wrong");
+  await press("See the result");
+  await expect(pilot.getByText("3 of 5 right")).toBeVisible();
+  await expect(pilot.getByText("1 short of the target.")).toBeVisible();
+  await expect(pilot.getByText("What the engineers need to fix")).toBeVisible();
+  await press("Ask those 2 again");
+  await expect(pilot.getByText("Example question 4?")).toBeVisible();
+});
+
+test("takes their marks and their feedback on a page that needs no account", async ({
+  browser,
+}) => {
+  await tab("pilot");
+  const said = main().locator("#feedback");
+  await said.getByRole("button", { name: "Make their page" }).click();
+  theirUrl = await said.getByLabel("Their private page").inputValue();
+  await expect(said.getByText("This link works only on this computer")).toBeVisible();
+
+  const phone = { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" } as const;
+  const customer = watch(await (await browser.newContext(phone)).newPage());
+  const press = (name: string) => customer.getByRole("button", { name, exact: true }).click();
+  await customer.goto(theirUrl);
+  await expect(customer.getByRole("heading", { level: 1 })).toHaveText(`Axon pilot at ${org}`);
+  await expect(customer.getByText("Example question 4?")).toBeVisible();
+  expect((await new AxeBuilder({ page: customer }).analyze()).violations).toEqual([]);
+  await press("Right");
+  await expect(customer.getByText("Example question 5?")).toBeVisible();
+  await press("Right");
+  await expect(customer.getByText("5 were right, and the target was 4.")).toBeVisible();
+  await expect(customer.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
+  await press("Yes");
+  await customer.getByLabel("What helped most?").fill("Example: it showed its sources");
+  await customer.getByLabel("What is the one thing to change?").fill("Example: dark mode");
+  await press("Send");
+  await expect(customer.getByText("Thank you")).toBeVisible();
+  await customer.context().close();
+
+  await expect(said.getByText("1 of 1 would keep using it")).toBeVisible();
+  await expect(said.getByText("keep the result out of it")).toBeVisible();
+  await said.getByRole("button", { name: "Add to field notes" }).click();
+  await expect(page.getByText("Added to field notes", { exact: true })).toBeVisible();
+  const pilot = main().locator("#scorecard");
+  await expect(pilot.getByText("It worked, and they want to keep it")).toBeVisible();
+  await expect(pilot.getByRole("img", { name: /5 of 5 right/ })).toBeVisible();
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    pilot.getByRole("button", { name: "Save this page" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toMatch(/-pilot-result\.png$/);
+});
+
+test("moves on to their other teams once they want to keep it", async () => {
+  await tab("pilot");
+  await expect(main().getByRole("link", { name: "Other teams (now)" })).toBeVisible();
+  const teams = main().getByRole("region", { name: "Other teams" });
+  await expect(teams.getByText("1 of 1 on the first team would keep using it.")).toBeVisible();
+  // Not pressed: it would read real papers.
+  await expect(teams.getByRole("button", { name: "Find its teams" })).toBeEnabled();
+});
+
+test("flags a request once a second organization makes it", async () => {
+  const add = async (ask: string) => {
+    await main().getByLabel("What did they ask for on the call?").fill(ask);
+    await button("Add request").click();
+  };
+  await tab("history");
+  await add("Example: export to a spreadsheet");
+  await expect(button("Remove Example: export to a spreadsheet")).toBeVisible();
+  await page.goto("/overview");
+  await expect(main().locator("#asks").getByText("1 organization:")).toHaveCount(2);
+  await expect(main().getByText("request from more than one organization")).toHaveCount(0);
+
+  await page.goto("/organizations");
+  await main().getByRole("table").getByRole("link").nth(1).click();
+  await page.waitForURL(/\/organizations\/\w+/);
+  await page.goto(`${page.url().split("?")[0]}?tab=history`);
+  await button("They asked for this too: Example: export to a spreadsheet").click();
+  await expect(main().getByText("Also asked by")).toBeVisible();
+  await page.goto("/overview");
+  await expect(main().locator("#asks").getByText("Build it once", { exact: true })).toBeVisible();
+  await expect(main().getByText("request from more than one organization")).toBeVisible();
 });
 
 test("shows cost, accuracy and the audit trail", async () => {
@@ -274,14 +433,16 @@ test("saves the AI budget", async () => {
 test("every page passes axe and fits a phone", async () => {
   test.setTimeout(180_000);
   const pages = "overview discovery organizations research outreach settings guide".split(" ");
-  const tabs = "fit evidence match pilot outreach history".split(" ");
+  const tabs = "fit evidence match outreach pilot history".split(" ");
   const urls = [
     "/",
     ...pages.map((p) => `/${p}`),
     "/organizations?view=shortlist",
     "/organizations?view=pipeline",
+    "/organizations?view=hiring",
     ...["data", "budget", "accuracy", "log", "members"].map((t) => `/settings?tab=${t}`),
     ...tabs.map((t) => `${orgUrl}?tab=${t}`),
+    theirUrl,
   ];
   const failures: string[] = [];
   for (const url of urls) {

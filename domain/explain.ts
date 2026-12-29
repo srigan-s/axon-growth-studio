@@ -51,6 +51,13 @@ export const METRICS = {
       )}. News must be from the last ${RECENT_MONTHS} months. News and job openings need a source and at least ${MIN_CONFIDENCE}% confidence. ${WARM_AT} or more is warm.`,
     not: "Not a sign they know Mirror Physics or want to buy, and it never changes fit or ranking. Unknown if none of the timing signals could be checked.",
   },
+  jobs: {
+    name: "Computational jobs",
+    unit: "a count",
+    short: "computational chemistry jobs open on their own careers site",
+    how: "We read each organization's public job board and go by the job title. Software is counted only when the post names it.",
+    not: "Not proof of need, and it never changes fit or ranking. Many boards can't be read automatically. Those show as unknown, not as zero.",
+  },
   confidence: {
     name: "Confidence",
     unit: "low, medium or high",

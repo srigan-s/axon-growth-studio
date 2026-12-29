@@ -815,6 +815,13 @@ a.tab:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+button.link {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 .field > span {
   font-size: 12px;
   color: var(--muted);

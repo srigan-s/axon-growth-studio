@@ -8,6 +8,7 @@ import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { ORG_TYPES } from "../../../domain/taxonomy";
 import { MetricNote } from "../../_components/explain";
+import { HiringView, useJobs } from "../../_components/Jobs";
 import { Drawer, PageHeader } from "../../_components/kit";
 import { OrgTable } from "../../_components/OrgTable";
 import { Pipeline } from "../../_components/Pipeline";
@@ -73,12 +74,14 @@ export default function OrganizationsPage() {
   const all = useQuery(api.organizations.list, { workspaceId });
   const start = useMutation(api.research.start);
   const { busy, run, feedback } = useTask();
+  const { data: jobs } = useJobs();
   const { get, set } = useUrlState();
   const [adding, setAdding] = useState(false);
   const starred = (all ?? []).filter((o) => o.shortlisted);
   // Untouched directory records are not being worked on, so they stay out of the pipeline.
   const deals = (all ?? []).filter((o) => o.stage !== "discovered" || o.shortlisted);
-  const view = (["shortlist", "pipeline"] as const).find((v) => v === get("view")) ?? "all";
+  const view =
+    (["shortlist", "pipeline", "hiring"] as const).find((v) => v === get("view")) ?? "all";
   const todo = starred
     .filter((o) => o.researchStatus !== "completed" && o.researchStatus !== "running")
     .slice(0, 10);
@@ -105,6 +108,13 @@ export default function OrganizationsPage() {
                 { value: "all", label: "All", count: all.length },
                 { value: "shortlist", label: "Shortlist", count: starred.length },
                 { value: "pipeline", label: "Pipeline", count: deals.length },
+                {
+                  value: "hiring",
+                  label: "Hiring",
+                  ...(jobs?.boards.length
+                    ? { count: jobs.boards.filter((b) => b.core).length }
+                    : {}),
+                },
               ]}
             />
             {view === "shortlist" && todo.length ? (
@@ -133,9 +143,11 @@ export default function OrganizationsPage() {
               </button>
             ) : null}
           </div>
-          <MetricNote of={["fit", "coverage", "ranking"]} />
+          {view === "hiring" ? null : <MetricNote of={["fit", "coverage", "ranking"]} />}
           {view === "pipeline" ? (
             <Pipeline rows={deals} />
+          ) : view === "hiring" ? (
+            <HiringView orgs={all} />
           ) : (
             <OrgTable
               rows={view === "shortlist" ? starred : all}

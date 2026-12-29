@@ -10,15 +10,25 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { CAPABILITIES } from "../../../../domain/capabilities";
 import { RUBRICS } from "../../../../domain/explain";
+import { aboutThisTry, readFeedback } from "../../../../domain/feedback";
+import { saidYes } from "../../../../domain/journey";
+import { readScorecard } from "../../../../domain/pilot";
 import { DEFAULT_WEIGHTS, DIMENSION_LABELS, type Dimension } from "../../../../domain/scoring";
 import { human, OUTREACH_KINDS } from "../../../../domain/stages";
+import { CustomerSteps } from "../../../_components/CustomerSteps";
 import { DraftCard } from "../../../_components/DraftCard";
 import { MetricNote, RubricRules } from "../../../_components/explain";
+import { Feedback } from "../../../_components/Feedback";
+import { FieldNotes } from "../../../_components/FieldNotes";
+import { FilmPlayer } from "../../../_components/FilmPlayer";
 import { HexScore } from "../../../_components/HexScore";
+import { JobsFact, OpenJobs } from "../../../_components/Jobs";
 import { Meter, PageHeader, ScoreRing, Section } from "../../../_components/kit";
 import { Opportunity } from "../../../_components/Opportunity";
 import { Proposal } from "../../../_components/Proposal";
+import { Ready } from "../../../_components/Ready";
 import { RunView } from "../../../_components/RunView";
+import { Scorecard } from "../../../_components/Scorecard";
 import {
   Chips,
   DispositionBadge,
@@ -31,6 +41,7 @@ import {
   useTask,
   useUrlState,
 } from "../../../_components/studio";
+import { Teams } from "../../../_components/Teams";
 import { Tracking } from "../../../_components/Tracking";
 import { Badge, EmptyState, Notice } from "../../../_components/ui";
 import { Warmth } from "../../../_components/Warmth";
@@ -43,8 +54,8 @@ const TABS = [
   ["fit", "Fit"],
   ["evidence", "Evidence"],
   ["match", "Axon match"],
-  ["pilot", "Pilot"],
   ["outreach", "Outreach"],
+  ["pilot", "Pilot"],
   ["history", "History"],
 ] as const;
 /** Earlier tab names, so saved links still open the right place. */
@@ -211,6 +222,7 @@ function FitTab({ d }: { d: Data }) {
     ],
     ["Relevant publications", o.topicWorks ?? "Unknown"],
     ["Trial phases", o.stages.length ? o.stages.map(human).join(", ") : "None found"],
+    ["Computational jobs open", <JobsFact key="jobs" organizationId={o._id} />],
     [
       "Registry IDs",
       o.rorId ? (
@@ -557,15 +569,12 @@ function OutreachTab({ d }: { d: Data }) {
   const { workspaceId } = useWorkspace();
   const create = useMutation(api.outreach.create);
   const { busy, run, feedback } = useTask();
-  const [kind, setKind] = useState<(typeof OUTREACH_KINDS)[number]>("introduction");
+  const [kind, setKind] = useState<(typeof OUTREACH_KINDS)[number]>("pilot_invitation");
   const [to, setTo] = useState("");
   const [cap, setCap] = useState("");
   return (
     <>
-      <Warmth organizationId={d.org._id} />
-      <Section id="people" title="People to contact">
-        <Contacts d={d} />
-      </Section>
+      <FilmPlayer data={d} />
       <Section id="drafts" title="Messages">
         {feedback}
         {d.org.disposition !== "prospect" ? (
@@ -637,6 +646,50 @@ function OutreachTab({ d }: { d: Data }) {
           ))}
         </div>
       </Section>
+      <Section id="people" title="People to contact">
+        <Contacts d={d} />
+      </Section>
+      <Warmth organizationId={d.org._id} />
+      <OpenJobs organizationId={d.org._id} />
+    </>
+  );
+}
+
+function PilotTab({ d }: { d: Data }) {
+  const { workspaceId } = useWorkspace();
+  const organizationId = d.org._id;
+  const pilot = useQuery(api.pilots.get, { workspaceId, organizationId });
+  const said = useQuery(api.feedback.forOrg, { workspaceId, organizationId });
+  const card = pilot?.cards[0];
+  const heard = readFeedback(aboutThisTry(said?.answers ?? [], card));
+  const passed = Boolean(card?.tries && readScorecard(card).passed);
+  return (
+    <>
+      <div className="no-print">
+        {!pilot || !said ? (
+          <Loading what="pilot" />
+        ) : saidYes(d.org.stage, Boolean(pilot.ready.length || card)) ? (
+          <>
+            <Ready organizationId={organizationId} ready={pilot.ready} />
+            <Scorecard
+              organizationId={organizationId}
+              company={d.org.name}
+              pilot={pilot}
+              heard={heard}
+            />
+            <Feedback organizationId={organizationId} card={card} said={said} />
+            <Teams organizationId={organizationId} heard={passed && heard.liked ? heard : null} />
+          </>
+        ) : (
+          <Notice title="The pilot starts when they say yes">
+            Send them their video first, then write down their answer at the top of this page.{" "}
+            <Link className="link" href={orgHref(organizationId, "outreach#film")}>
+              Open the video
+            </Link>
+          </Notice>
+        )}
+      </div>
+      <Proposal data={d} />
     </>
   );
 }
@@ -660,6 +713,7 @@ function HistoryTab({ d }: { d: Data }) {
         </Section>
       </div>
       <div>
+        <FieldNotes organizationId={d.org._id} />
         <Section id="notes" title="Notes" tone="panel">
           <form
             className="form"
@@ -820,6 +874,7 @@ function Workspace({ d }: { d: Data }) {
           <span>{o.dispositionReason}</span>
         </div>
       ) : null}
+      <CustomerSteps data={d} />
       <nav className="tabs" aria-label="Organization sections">
         <ul>
           {TABS.map(([k, name]) => (
@@ -845,7 +900,7 @@ function Workspace({ d }: { d: Data }) {
         ) : tab === "match" ? (
           <MatchTab d={d} />
         ) : tab === "pilot" ? (
-          <Proposal data={d} />
+          <PilotTab d={d} />
         ) : tab === "outreach" ? (
           <OutreachTab d={d} />
         ) : (

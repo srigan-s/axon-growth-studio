@@ -1,3 +1,4 @@
+import { decode } from "../text";
 import { TransientFetchError } from "./fetchBounded";
 import type { HttpClient } from "./http";
 import type { AdapterResult, RawContact, RawSource } from "./types";
@@ -17,30 +18,6 @@ export function publicHosts(domain: string): string[] | null {
   return [d, `www.${d}`];
 }
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  rsquo: "'",
-  lsquo: "'",
-  ldquo: '"',
-  rdquo: '"',
-  ndash: "-",
-  mdash: "-",
-};
-const decode = (s: string) =>
-  s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, code: string) => {
-    if (code.startsWith("#")) {
-      const n =
-        code[1]?.toLowerCase() === "x" ? parseInt(code.slice(2), 16) : Number(code.slice(1));
-      return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : " ";
-    }
-    return ENTITIES[code.toLowerCase()] ?? whole;
-  });
-
 /** Visible text, one block per line. Scripts, styles and hidden templates are dropped. */
 export function htmlToText(html: string): string {
   return decode(
@@ -59,7 +36,7 @@ export function htmlToText(html: string): string {
     .join("\n");
 }
 
-const pageTitle = (html: string) =>
+export const pageTitle = (html: string) =>
   decode(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "")
     .replace(/\s+/g, " ")
     .trim()
@@ -95,7 +72,25 @@ export function internalLinks(html: string, base: string, hosts: readonly string
     .map((p) => p.url);
 }
 
-/** Minimal robots.txt check for the `*` group. */
+/** In a robots.txt rule `*` stands for any text, and a final `$` means the address ends there. */
+function ruleMatches(rule: string, path: string): boolean {
+  const ends = rule.endsWith("$");
+  const [first = "", ...rest] = (ends ? rule.slice(0, -1) : rule).split("*");
+  if (!path.startsWith(first)) return false;
+  const last = ends ? rest.pop() : undefined;
+  let at = first.length;
+  for (const piece of rest) {
+    const found = path.indexOf(piece, at);
+    if (found < 0) return false;
+    at = found + piece.length;
+  }
+  if (!ends) return true;
+  return last === undefined
+    ? at === path.length
+    : path.length - last.length >= at && path.endsWith(last);
+}
+
+/** Checks the rules for all robots. The longest matching rule decides, and a tie allows. */
 export function robotsAllows(robots: string, path: string): boolean {
   let applies = false;
   let inAgents = false;
@@ -111,10 +106,9 @@ export function robotsAllows(robots: string, path: string): boolean {
       continue;
     }
     inAgents = false;
-    if (!applies || !value) continue;
-    const prefix = value.replace(/\*.*$/, "").replace(/\$$/, "");
-    if (path.startsWith(prefix) && prefix.length > best.len)
-      best = { len: prefix.length, allow: field === "allow" };
+    if (!applies || !value || value.length < best.len || !ruleMatches(value, path)) continue;
+    const allow = field === "allow";
+    if (value.length > best.len || allow) best = { len: value.length, allow };
   }
   return best.allow;
 }
@@ -172,7 +166,7 @@ export function parseLeadership(text: string, url: string, title: string): RawCo
 }
 
 /** A missing robots.txt means no restriction. One that cannot be reached means the site is not read. */
-async function readRobots(http: HttpClient, home: string, hosts: readonly string[]) {
+export async function readRobots(http: HttpClient, home: string, hosts: readonly string[]) {
   try {
     const robots = await http.text(`${home}robots.txt`, hosts);
     return /<html/i.test(robots) ? "" : robots;

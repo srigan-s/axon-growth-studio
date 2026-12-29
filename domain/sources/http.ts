@@ -3,6 +3,8 @@ import { type FetchLimits, fetchBounded, TransientFetchError } from "./fetchBoun
 export type HttpClient = {
   json: (url: string, body?: unknown) => Promise<unknown>;
   text: (url: string, allowedHosts: readonly string[]) => Promise<string>;
+  /** A site's own list of its pages. These files are large, so they get a registry's patience. */
+  list: (url: string, allowedHosts: readonly string[]) => Promise<string>;
   stats: { calls: number; retries: number };
 };
 
@@ -13,13 +15,28 @@ const API_HOSTS = [
   "api.reporter.nih.gov",
   "clinicaltrials.gov",
 ] as const;
+/** Job board services that publish open jobs for anyone to read. */
+const JOB_HOSTS = [
+  "boards-api.greenhouse.io",
+  "api.ashbyhq.com",
+  "api.lever.co",
+  "apply.workable.com",
+] as const;
+const WORKDAY_HOST = /^[a-z0-9-]+\.wd\d{1,3}\.myworkdayjobs\.com$/;
 
+/** Pauses between two requests to the same host. The job sites are set to the delay their robots.txt asks for. */
 const MIN_INTERVAL_MS: Record<string, number> = {
   "api.reporter.nih.gov": 1000,
   "api.openalex.org": 120,
   "clinicaltrials.gov": 200,
   "www.ebi.ac.uk": 150,
+  "api.lever.co": 1000,
+  "www.novartis.com": 2000,
+  "www.wuxiappteccareers.com": 2000,
+  "myworkdayjobs.com": 4000,
 };
+/** Every Workday customer has its own host name, but they all share one limit. */
+const pacedAs = (host: string) => (WORKDAY_HOST.test(host) ? "myworkdayjobs.com" : host);
 const MAX_ATTEMPTS = 3;
 /** Company websites are optional evidence, so a slow one gets less patience than a registry. */
 const WEBSITE = { attempts: 2, timeoutMs: 8_000 };
@@ -38,15 +55,19 @@ export function createHttp(
   const last = new Map<string, number>();
   const stats = { calls: 0, retries: 0 };
 
-  async function run(url: string, hosts: readonly string[], accept: string, body?: unknown) {
-    const website = !hosts.some((h) => (API_HOSTS as readonly string[]).includes(h));
+  async function run(
+    url: string,
+    hosts: readonly string[],
+    accept: string,
+    { body, website = false }: { body?: unknown; website?: boolean } = {},
+  ) {
     const limits: FetchLimits = {
       allowedHosts: hosts,
       maxBytes: 6_000_000,
       timeoutMs: options.timeoutMs ?? (website ? WEBSITE.timeoutMs : 20_000),
       maxRedirects: 3,
     };
-    const host = new URL(url).hostname;
+    const host = pacedAs(new URL(url).hostname);
     for (let attempt = 1; ; attempt++) {
       const wait = (last.get(host) ?? 0) + (MIN_INTERVAL_MS[host] ?? 300) - now();
       if (wait > 0) await sleep(wait);
@@ -72,7 +93,12 @@ export function createHttp(
 
   return {
     stats,
-    json: async (url, body) => JSON.parse(await run(url, API_HOSTS, "application/json", body)),
-    text: (url, hosts) => run(url, hosts, "text/html,text/plain;q=0.8"),
+    json: async (url, body) => {
+      const host = new URL(url).hostname;
+      const hosts = WORKDAY_HOST.test(host) ? [host] : [...API_HOSTS, ...JOB_HOSTS];
+      return JSON.parse(await run(url, hosts, "application/json", { body }));
+    },
+    text: (url, hosts) => run(url, hosts, "text/html,text/plain;q=0.8", { website: true }),
+    list: (url, hosts) => run(url, hosts, "application/xml,text/xml;q=0.9,*/*;q=0.5"),
   };
 }

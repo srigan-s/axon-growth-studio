@@ -3,6 +3,7 @@ import type { Match } from "./matching";
 import type { VerifiedClaim } from "./profile";
 import { DIMENSION_LABELS, type DimensionResult, type FitScore } from "./scoring";
 import { inSentence, LABELS, ORG_TYPES } from "./taxonomy";
+import { listed } from "./text";
 
 export const ARCHITECT_VERSION = "architect-1.0.0";
 
@@ -22,8 +23,6 @@ export type Opportunity = {
   validate: string[];
 };
 
-const list = (xs: string[]) =>
-  xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 const label = (k: string) => LABELS[k] ?? k.replaceAll("_", " ");
 
 export function buildOpportunities(input: {
@@ -48,7 +47,7 @@ export function buildOpportunities(input: {
     });
     if (!cap || !observed.length) return [];
     const sources = new Set(observed.map((o) => o.sourceKey)).size;
-    const workflows = list(m.workflowKeys.map((k) => label(k)));
+    const workflows = listed(m.workflowKeys.map((k) => label(k)));
     const tools = m.toolKeys.map(label);
     return [
       {
@@ -65,8 +64,8 @@ export function buildOpportunities(input: {
             ? "Mirror Physics describes this capability publicly."
             : "Mirror Physics only lists a related integration, so confirm the capability first."),
         integration: tools.length
-          ? `Start from ${list(tools)}, which appear${tools.length === 1 ? "s" : ""} in both the organization's sources and Axon's public integration list.`
-          : `Proposed starting tools from Axon's public integration list: ${list(cap.integrations.slice(0, 4))}. No source confirms which tools ${input.name} uses for this.`,
+          ? `Start from ${listed(tools)}, which appear${tools.length === 1 ? "s" : ""} in both the organization's sources and Axon's public integration list.`
+          : `Proposed starting tools from Axon's public integration list: ${listed(cap.integrations.slice(0, 4))}. No source confirms which tools ${input.name} uses for this.`,
         unknowns: [
           "Whether the work runs in-house or with collaborators",
           ...(tools.length ? [] : ["Current software for this step"]),
@@ -110,7 +109,7 @@ export type Proposal = {
 const bullets = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
 const uniq = <T>(xs: T[]) => [...new Set(xs)];
 
-/** Every section is assembled from stored evidence and the capability catalog. No savings figure is included: the value estimate stays in the app. */
+/** Every section is assembled from stored evidence and the capability catalog. No savings figure is included: the value estimate is only in the app and the demo video. */
 export function buildProposal(input: {
   org: {
     name: string;
@@ -180,10 +179,10 @@ export function buildProposal(input: {
       ...(org.dispositionReason ? [`Relationship flag: ${org.dispositionReason}`] : []),
     ].join("\n\n"),
     context: bullets([
-      `Modalities seen in public sources: ${list(input.profile.modalities.map(label)) || "none found"}`,
-      `Therapeutic areas seen in public sources: ${list(input.profile.therapeuticAreas.map(label)) || "none found"}`,
-      `Active sponsored trials by phase: ${list(input.profile.stages.map((s) => s.replace("PHASE", "Phase ").replaceAll("_", " ").toLowerCase())) || "none found"}`,
-      `Tools named in public sources: ${list(input.profile.tools.map(label)) || "none found"}`,
+      `Modalities seen in public sources: ${listed(input.profile.modalities.map(label)) || "none found"}`,
+      `Therapeutic areas seen in public sources: ${listed(input.profile.therapeuticAreas.map(label)) || "none found"}`,
+      `Active sponsored trials by phase: ${listed(input.profile.stages.map((s) => s.replace("PHASE", "Phase ").replaceAll("_", " ").toLowerCase())) || "none found"}`,
+      `Tools named in public sources: ${listed(input.profile.tools.map(label)) || "none found"}`,
     ]),
     reasons: bullets(
       input.dimensions
@@ -218,7 +217,7 @@ export function buildProposal(input: {
       "Proposed design, to be confirmed with both technical teams:",
       bullets([
         "**Customer side:** public or approved data in a dedicated project folder",
-        `**Axon side:** an agent run that calls ${list(leadCap.integrations.slice(0, 4))}`,
+        `**Axon side:** an agent run that calls ${listed(leadCap.integrations.slice(0, 4))}`,
         "**Return path:** results, report and tool-call trace exported to the customer's existing record system",
         "**Later, if the pilot succeeds:** connections to internal tools, data and compute",
       ]),
@@ -278,7 +277,7 @@ export function buildProposal(input: {
           .map((d) => `${DIMENSION_LABELS[d.dimension]} is unknown: ${d.rationale}`),
         ...(undocumented.length
           ? [
-              `Sources mention ${list(uniq(undocumented.map((c) => inSentence(label(c.claimKey)))))}, which we did not find in Axon's public documentation${cite(undocumented[0]?.sourceId ?? "")}. Do not offer it without confirmation`,
+              `Sources mention ${listed(uniq(undocumented.map((c) => inSentence(label(c.claimKey)))))}, which we did not find in Axon's public documentation${cite(undocumented[0]?.sourceId ?? "")}. Do not offer it without confirmation`,
             ]
           : []),
         ...(org.disposition === "potential_competitor"
@@ -289,7 +288,7 @@ export function buildProposal(input: {
     next: [
       "1. A domain scientist at Mirror Physics reviews this brief and its sources",
       "2. Confirm the best contact and check for an existing relationship",
-      "3. Approve an introduction, then ask for a 30-minute discovery call",
+      "3. Approve the message, send it with their video and ask whether they would try a pilot",
       "4. Agree the test case and success criteria in writing",
     ].join("\n"),
     references: "",

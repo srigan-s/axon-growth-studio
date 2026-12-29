@@ -37,6 +37,15 @@ The hexagon is the shared shape. Each one stands for real data, never decoration
 | `Journey` | Top of Overview | One step per stage, with its count and a link to that list |
 | `HexMap` | Overview | One cell per organization. Darker is a better fit, bigger is more coverage, grey is not a prospect, dashed is not scored, a white dot is researched |
 | `HexScore` | Fit tab | One wedge per fit score. An unknown score is a dashed gap with a question mark |
+| Customer steps | Top of an organization | One cell per step, from finding them to their other teams. Green with a tick is done, blue is now, white is not yet, a dash means nobody recorded it. The line below says what to do next |
+| Hiring map | Organizations, Hiring view | One cell per organization. Dark blue has computational chemistry jobs open, mid blue only related ones, pale none, dashed can't be read |
+| Software bars | Organizations, Hiring view | Teams naming each tool in a job post. Blue is a tool Mirror Physics lists for Axon. Choose one to filter the jobs |
+| Team cells | Pilot tab, Other teams | One cell per person. Blue is your first team, orange cells in it could introduce you, purple is a team to meet next |
+| Ready tiles | Pilot tab, Ready to start | One tile per thing a pilot needs. Green with a tick once someone has said who or what |
+| Score cells | Pilot tab, Pilot scorecard | One cell per question. Green with a tick is right, amber with a cross is wrong, white is still to ask. The bar below marks the target and the first try. The customer sees the same cells on their own page |
+| Voices | Pilot tab, Their feedback | One cell per person who answered. Green with a tick would keep using it |
+| Request cells | Overview, What customers ask for | The number of organizations that asked. Green once there are two |
+| Demo video | Outreach tab | One cell per public source, then one cell per hands-on hour. Dark green hours are given back, light green only at best |
 | Agent strip | Research | Seven agents in order, with the status of each |
 
 Every visual has the same facts in text nearby: the table, the score list or the agent list. Map cells are links, reached with one Tab stop and the arrow keys.
@@ -46,6 +55,7 @@ Every visual has the same facts in text nearby: the table, the score list or the
 - Motion shows where something came from or that it changed. Entrances finish within about 600ms and play once. Only the marker on a running agent repeats.
 - Animate only transform, opacity and stroke, so nothing shifts the layout. The sliding highlight in `Segments` is the one exception, and its container clips it.
 - All of it sits inside `prefers-reduced-motion: no-preference`. With reduced motion, everything appears in its final state.
+- The demo video on Outreach moves for two minutes, so it only ever starts when someone presses Play.
 
 ## Showing evidence honestly
 
@@ -61,6 +71,13 @@ Every visual has the same facts in text nearby: the table, the score list or the
 |---|---|
 | `app/_components/kit.tsx` | `PageHeader`, `Section`, `KpiStrip`, `ScoreRing`, `Meter`, `Count`, `Journey`, `Drawer`, `Toast` |
 | `app/_components/HexMap.tsx`, `HexScore.tsx` | The two hexagon visuals; geometry is in `app/_lib/hex.ts` |
+| `app/_components/Jobs.tsx` | The Hiring view, the open jobs of one organization and the list on Overview |
+| `app/_components/CustomerSteps.tsx` | Where one customer is and what to do next |
+| `app/_components/Feedback.tsx`, `Marking.tsx` | What the customer said, and the marking cells shared with their own page in `app/feedback/` |
+| `app/_components/Teams.tsx` | Their other teams, how Axon fits each one and who could introduce you |
+| `app/_components/Ready.tsx`, `Scorecard.tsx`, `ResultPage.tsx` | What a pilot needs before it starts, whether it worked, and the page to show the next team |
+| `app/_components/FieldNotes.tsx` | What one organization asked for, and the list of every request on Overview |
+| `app/_components/FilmPlayer.tsx`, `film/` | The demo video: player and download, then the drawing, sound and file writing |
 | `app/_components/ui.tsx` | `Badge`, `Notice`, `EmptyState`, `Spinner` |
 | `app/_components/studio.tsx` | `Fit`, `StatusBadge`, `OrgLink`, `External`, `Select`, `Segments`, and the `useTask` and `useUrlState` hooks |
 

@@ -11,19 +11,21 @@ Finds drug discovery organizations that may suit [Axon](https://mirrorphysics.co
 The app has six pages, and each organization has its own workspace.
 
 1. **Discover.** Pick one of four editable customer profiles, see how many organizations match, and get the next ten. Each batch mixes new organizations with ones worth another look. Star the ones to keep.
-2. **Organizations.** 190 real companies, universities and institutes with 1,872 public sources, built from OpenAlex, Europe PMC, NIH RePORTER and ClinicalTrials.gov. Search, filter, export to CSV, add your own, and track each one from shortlist to pilot.
+2. **Organizations.** 190 real companies, universities and institutes with 1,872 public sources, built from OpenAlex, Europe PMC, NIH RePORTER and ClinicalTrials.gov. Search, filter, export to CSV, add your own, and track each one from shortlist to pilot. The **Hiring** view reads their public job boards and lists open computational chemistry jobs, with the software each post names.
 3. **Research.** Seven agents read registries and the organization's own website, check every quote, rescore and propose. Runs can be cancelled, retried and resumed.
 4. **Outreach.** Drafts go from review to approved to exported. Nothing is sent.
-5. **Overview and Settings.** What to do next, and warm leads: recent reasons to talk, checked with Sixtyfour or shown as sample data without a key. Settings has the Axon capability catalog, data, AI budget, measured accuracy and activity log.
+5. **Overview and Settings.** What to do next, what more than one customer asked for, and warm leads: recent reasons to talk, checked with Sixtyfour or shown as sample data without a key. Settings has the Axon capability catalog, data, AI budget, measured accuracy and activity log.
 
-Inside an organization:
+Inside an organization, a bar at the top shows where that customer is and the one thing to do next: **Find, Research, Plan, Send the video, They say yes, Pilot, Their feedback, Other teams.** The tabs follow the same order:
 
 - **Fit.** Six scores computed in code. Fit is shown next to evidence coverage, and missing evidence is shown as unknown, never as zero.
 - **Evidence.** Every finding with its quote, source link and checks.
 - **Axon match.** Published work matched to capabilities Mirror Physics documents publicly, with what was observed, the hypothesis and the unknowns kept apart. Each match shows how its score adds up, and an estimate of hours and dollars a month that starts from labelled example numbers you replace with the team's own.
-- **Pilot.** An 18-section proposal you can edit, export or print.
-- **Outreach.** Contacts that come only from a named public page or paper, and the drafts.
-- **History.** Owner, next step, stage and every change.
+- **Outreach.** A two-minute video made for that organization: what its public sources say, the same work with Axon, and what that could save in hours and dollars. Download it and send it with the short message below it, which a person has to approve first. Contacts come only from a named public page or paper.
+- **Pilot.** Opens when they say yes. It has the four things a pilot needs before it starts, a scorecard that shows whether it worked, and an 18-section proposal you can edit, export or print.
+  - **Their feedback.** Make a private page for the people who tried Axon. They mark each answer and say whether they would keep using it, with no account.
+  - **Other teams.** Once they want to keep it, this shows their other teams, how Axon fits each one, who could introduce you, and drafts the first message.
+- **History.** Owner, next step, stage, every change, and field notes: what the customer asked for on each call. When a second organization asks for the same thing, it says to build it once.
 
 **How it works**, at the foot of the sidebar, defines every number, the six fit scores and the seven agents.
 
@@ -71,11 +73,13 @@ npm run build                     # needs the Clerk and Convex variables in .env
 
 These need [Bun](https://bun.sh) 1.4.5: `bun run gate` (everything above plus a secret scan, which needs gitleaks 8.30.1), `bun run evaluate` and `bun run snapshot`. Without Bun installed, prefix them with `npx -y`, as in `npx -y bun@1.4.5 run evaluate`.
 
+After changing what the video says, run `bun run voice` to record the new sentences. It needs uv and ffmpeg, and downloads a 350 MB voice model.
+
 ## Documentation
 
 | Document | Covers |
 |---|---|
-| [Demo script](docs/DEMO_SCRIPT.md) | The 16-step walkthrough |
+| [Demo script](docs/DEMO_SCRIPT.md) | The 23-step walkthrough |
 | [Architecture](docs/ARCHITECTURE.md) | How the parts fit together, and why |
 | [Data sources](docs/DATA_SOURCES.md) | Where every record comes from |
 | [Scoring methodology](docs/SCORING_METHODOLOGY.md) | The exact formulas |
@@ -88,3 +92,5 @@ These need [Bun](https://bun.sh) 1.4.5: `bun run gate` (everything above plus a 
 ## Credits
 
 This started from an existing Next.js and Convex app written by another developer. Its authorization, audit, spend ledger and approval patterns are kept. The repository has no license file, so no reuse rights are granted.
+
+In the demo video, the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) and the music is by [Sascha Ende](https://ende.app) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened). [Mediabunny](https://mediabunny.dev) (MPL 2.0) writes the video file.

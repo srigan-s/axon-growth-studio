@@ -2,19 +2,24 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
   agentName,
+  answerFields,
   capabilityFields,
   dimensionResult,
   extractedClaim,
   match,
   num,
+  openJob,
   opportunityFields,
   orgIdentity,
   outreachKind,
+  question,
   rawContact,
   rawSource,
+  readyItem,
   roleValidator,
   runStatus,
   stage,
+  teamMap,
   text,
   valueInputs,
   warmthPerson,
@@ -260,7 +265,8 @@ export default defineSchema({
 
   outreachDrafts: defineTable({
     ...forOrg,
-    kind: outreachKind,
+    /** Only the app starts a message to a second team, once the first one's answers are in. */
+    kind: v.union(outreachKind, v.literal("next_team")),
     recipient: text,
     subject: v.string(),
     body: v.string(),
@@ -326,6 +332,106 @@ export default defineSchema({
     error: text,
     startedAt: v.number(),
     finishedAt: num,
+  })
+    .index("by_org", ["organizationId"])
+    .index("by_workspace", ["workspaceId"]),
+
+  /**
+   * One row per organization: what its public job board last said. Never feeds a score.
+   * A failed try keeps the last good answer and only sets `error` and `triedAt`.
+   */
+  jobBoards: defineTable({
+    ...forOrg,
+    status: v.union(v.literal("read"), v.literal("unread"), v.literal("failed")),
+    why: text,
+    url: text,
+    open: num,
+    partial: v.boolean(),
+    /** `foundAt` is set when a later check was the first to see a post, so it is new. */
+    jobs: v.array(openJob.extend({ foundAt: num })),
+    error: text,
+    readAt: num,
+    triedAt: v.number(),
+  })
+    .index("by_org", ["organizationId"])
+    .index("by_workspace", ["workspaceId"]),
+
+  /** `todo` holds the boards still to read, so a stopped or restarted run knows what is left. */
+  jobRuns: defineTable({
+    ...owned,
+    status: v.union(v.literal("running"), v.literal("done"), v.literal("stopped")),
+    workflowId: text,
+    todo: v.array(v.object({ orgs: v.array(v.id("organizations")), lane: v.number() })),
+    total: v.number(),
+    failed: v.number(),
+    actor: v.string(),
+    startedAt: v.number(),
+    finishedAt: num,
+  }).index("by_workspace", ["workspaceId"]),
+
+  /** `found` keeps the last good answer while its papers are read again, or if that fails. */
+  teamMaps: defineTable({
+    ...forOrg,
+    running: v.boolean(),
+    startedAt: v.number(),
+    readAt: num,
+    error: text,
+    found: v.union(teamMap, v.null()),
+  }).index("by_org", ["organizationId"]),
+
+  /** What a pilot can't begin without. A row means it is in place, and says who or what. */
+  readiness: defineTable({
+    ...forOrg,
+    item: readyItem,
+    detail: v.string(),
+    actor: v.string(),
+    at: v.number(),
+  }).index("by_org", ["organizationId", "item"]),
+
+  /** The newest row is the pilot on screen. Starting again adds a row, so earlier results stay. */
+  scorecards: defineTable({
+    ...forOrg,
+    questions: v.array(question),
+    /** Null until somebody picks one. It is locked with the questions by the first try. */
+    target: num,
+    tries: v.number(),
+    agreedAt: num,
+    changedAt: v.number(),
+    actor: v.string(),
+  }).index("by_org", ["organizationId"]),
+
+  /** A page the customer opens without an account. Whoever has the token can open it, so it can be closed. */
+  feedbackLinks: defineTable({
+    ...forOrg,
+    token: v.string(),
+    open: v.boolean(),
+    closesAt: v.number(),
+    actor: v.string(),
+    at: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_org", ["organizationId"]),
+
+  /** One answer per browser and try, so sending again changes an answer instead of adding one. */
+  feedback: defineTable({
+    ...forOrg,
+    linkId: v.id("feedbackLinks"),
+    scorecardId: v.id("scorecards"),
+    tries: v.number(),
+    /** A random value their browser keeps. We don't know who it is. */
+    who: v.string(),
+    ...answerFields,
+    at: v.number(),
+  })
+    .index("by_org", ["organizationId"])
+    .index("by_link", ["linkId"]),
+
+  /** Field notes: one thing one customer asked for. */
+  asks: defineTable({
+    ...forOrg,
+    ask: v.string(),
+    actor: v.string(),
+    at: v.number(),
   })
     .index("by_org", ["organizationId"])
     .index("by_workspace", ["workspaceId"]),

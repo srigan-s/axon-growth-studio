@@ -39,7 +39,7 @@ const AGENTS = [
   "architect",
   "outreach",
 ] as const;
-/** Below this observed fit no introduction is drafted automatically. A person can still write one. */
+/** Below this observed fit no message is drafted automatically. A person can still write one. */
 const MIN_DRAFT_FIT = 25;
 const AGENT_ACTOR = "system:research-agent";
 const editors = ["admin", "analyst"] as const;
@@ -447,7 +447,7 @@ export const decideStep = internalMutation({
         open || org.disposition !== "prospect" || poorFit
           ? null
           : await writeDraft(ctx, org, {
-              kind: "introduction",
+              kind: "pilot_invitation",
               recipient: null,
               capabilityKey: null,
               actor: AGENT_ACTOR,
@@ -470,8 +470,8 @@ export const decideStep = internalMutation({
         patch = {
           status: issues.length ? "completed" : "awaiting_review",
           result: issues.length
-            ? `Drafted an introduction that needs editing: ${issues[0]?.message}.`
-            : "Drafted an introduction. A person must approve it.",
+            ? `Drafted a message that needs editing: ${issues[0]?.message}.`
+            : "Drafted the message that goes with their video. A person must approve it.",
         };
       } else
         patch = {

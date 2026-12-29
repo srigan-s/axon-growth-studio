@@ -53,6 +53,15 @@ export const orgSources = (ctx: QueryCtx, organizationId: Id<"organizations">) =
     .withIndex("by_org_key", (q) => q.eq("organizationId", organizationId))
     .take(200);
 
+/** Papers its teams were worked out from. A message may link to these as well as to the stored sources. */
+export async function teamPapers(ctx: QueryCtx, organizationId: Id<"organizations">) {
+  const map = await ctx.db
+    .query("teamMaps")
+    .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
+    .unique();
+  return map?.found?.teams.map((t) => t.url) ?? [];
+}
+
 export async function profileOf(
   ctx: QueryCtx,
   org: Doc<"organizations">,

@@ -2,11 +2,14 @@ import type { Opportunity, SourceInfo } from "./architect";
 import { sha256Hex } from "./hash";
 import type { OUTREACH_KINDS } from "./stages";
 import { inSentence } from "./taxonomy";
+import { yours } from "./text";
 
 export type OutreachKind = (typeof OUTREACH_KINDS)[number];
 export type Draft = { subject: string; body: string; claimRefs: string[] };
 
 const SIGN_OFF = "Best regards,\n[Your name]\n[Your role]";
+const AXON =
+  "Axon, from Mirror Physics, is an agent environment for preclinical discovery that runs scientific tools and keeps an auditable record of each step.";
 
 /**
  * Drafts from evidence without a model. Each message cites one public source, asks rather than asserts,
@@ -30,15 +33,13 @@ export function draftOutreach(input: {
   const area = inSentence(o.title);
   const hello = `Hello ${input.contactName ?? "[Contact name]"},`;
   const saw = `I came across the ${what} “${source.title.replace(/\.$/, "")}” (${source.url}), which is linked to ${orgName}.`;
-  const axon =
-    "Axon, from Mirror Physics, is an agent environment for preclinical discovery that runs scientific tools and keeps an auditable record of each step.";
   const question = o.validate[0] ?? "How does your team handle this step today?";
   const body: Record<OutreachKind, { subject: string; text: string[] }> = {
     introduction: {
       subject: `A question about ${area} at ${orgName}`,
       text: [
         saw,
-        `${axon} I am trying to learn whether it would be useful for work like this, and I may be wrong about how your team is set up.`,
+        `${AXON} I am trying to learn whether it would be useful for work like this, and I may be wrong about how your team is set up.`,
         `One question: ${question}`,
         "If this is not your area, I would be grateful to know who to ask.",
       ],
@@ -47,7 +48,7 @@ export function draftOutreach(input: {
       subject: `Technical partnership idea: ${area}`,
       text: [
         saw,
-        `${axon} ${o.integration}`,
+        `${AXON} ${o.integration}`,
         "Would you be open to a technical conversation about whether connecting the two would be worthwhile? We could begin with public data only.",
       ],
     },
@@ -55,7 +56,7 @@ export function draftOutreach(input: {
       subject: `Possible collaboration on ${area}`,
       text: [
         saw,
-        `${axon} I would like to explore a small joint benchmark on public data, with the method and success criteria agreed in advance and results shared either way.`,
+        `${AXON} I would like to explore a small joint benchmark on public data, with the method and success criteria agreed in advance and results shared either way.`,
         `To shape it, it would help to know: ${question}`,
       ],
     },
@@ -63,8 +64,8 @@ export function draftOutreach(input: {
       subject: `Proposed pilot: ${area}`,
       text: [
         saw,
-        `${axon} I have drafted a short pilot outline for ${area}. It uses public data first and sets success criteria before any results are seen.`,
-        "May I send it for your comments? I expect some assumptions will need correcting.",
+        `${AXON} I made you a two-minute video of how it could help with ${area}, and I have attached it. I worked from public pages, so some of it may be wrong about how your team is set up.`,
+        "If it looks useful, would you try a small pilot? You choose the questions, you already know the answers, and we agree on a target before it starts.",
       ],
     },
     follow_up: {
@@ -79,7 +80,7 @@ export function draftOutreach(input: {
       subject: `30 minutes on ${area}?`,
       text: [
         saw,
-        `${axon} Could we find 30 minutes to talk through your current process? I would mainly like to ask:`,
+        `${AXON} Could we find 30 minutes to talk through your current process? I would mainly like to ask:`,
         o.validate.map((q) => `- ${q}`).join("\n"),
         "I will not need any confidential information.",
       ],
@@ -90,6 +91,38 @@ export function draftOutreach(input: {
     subject: d.subject,
     body: [hello, ...d.text, SIGN_OFF].join("\n\n"),
     claimRefs: [first.ref],
+  };
+}
+
+/**
+ * The first message to a second team. The first team's result, and even that there was one, stay out of it
+ * unless everybody who answered said their other teams may be told. A team's name here is our own guess from
+ * its papers, so the message never uses one.
+ */
+export function draftNextTeam(input: {
+  orgName: string;
+  /** Their newest paper on this work. */
+  url: string;
+  area: string;
+  task: string;
+  told: { questions: number; target: number; right: number; quote: string | null } | null;
+}): Omit<Draft, "claimRefs"> {
+  const { orgName, url, area, task, told } = input;
+  return {
+    subject: `A small trial of Axon on ${area}`,
+    body: [
+      "Hello [Contact name],",
+      `I came across a recent paper from your team (${url}) that mentions ${area}.`,
+      AXON,
+      told
+        ? `Another team at ${orgName} has just tried it. They wrote ${told.questions} questions they already knew the answers to and agreed on a target of ${told.target}. Axon got ${told.right} right.${told.quote ? ` One of them said: “${told.quote}”` : ""}`
+        : null,
+      `Your team could start with something small: ${inSentence(yours(task))}.`,
+      "Would you like to try it with questions you choose and already know the answers to?",
+      SIGN_OFF,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
   };
 }
 

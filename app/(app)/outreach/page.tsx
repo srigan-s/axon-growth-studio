@@ -64,7 +64,8 @@ export default function OutreachPage() {
             </Link>
           }
         >
-          Research writes an introduction when an organization is a reasonable fit.
+          Research writes the message that goes with the video when an organization is a reasonable
+          fit.
         </EmptyState>
       )}
     </>

@@ -191,6 +191,74 @@ export const warmthPerson = v.object({
   location: text,
 });
 
+/** A public job post whose title matched (domain/jobs.ts). Never holds a recruiter's name or contact details. */
+export const openJob = v.object({
+  title: v.string(),
+  url: v.string(),
+  location: text,
+  department: text,
+  postedOn: text,
+  kind: v.union(v.literal("core"), v.literal("related")),
+  role: v.string(),
+  shortTerm: v.boolean(),
+  workflows: v.array(v.string()),
+  tools: v.array(v.string()),
+  quote: text,
+});
+const unread = v.union(v.literal("no_list"), v.literal("no_page"), v.literal("refused"));
+/** What came of one try at a job board. */
+export const boardResult = v.union(
+  v.object({
+    status: v.literal("read"),
+    url: text,
+    /** All jobs on the board. Null when the source doesn't say. */
+    open: num,
+    /** True when the board may hold more matching posts than these. */
+    partial: v.boolean(),
+    jobs: v.array(openJob),
+  }),
+  v.object({ status: v.literal("unread"), url: text, why: unread }),
+  v.object({ status: v.literal("failed"), url: text, error: v.string() }),
+);
+
+export const teamMap = v.object({
+  papers: v.number(),
+  /** Every paper on record, which can be more than were read. */
+  total: v.number(),
+  since: v.string(),
+  /** Teams with no paper that names work Axon covers. */
+  others: v.number(),
+  teams: v.array(
+    v.object({
+      people: v.number(),
+      papers: v.number(),
+      matching: v.number(),
+      latest: text,
+      url: v.string(),
+      work: v.array(v.object({ key: v.string(), papers: v.number() })),
+      intros: v.array(v.object({ name: v.string(), team: v.number(), url: v.string() })),
+    }),
+  ),
+});
+
+export const readyItem = v.union(
+  v.literal("data"),
+  v.literal("access"),
+  v.literal("security"),
+  v.literal("scientist"),
+);
+export const miss = v.union(v.literal("data"), v.literal("tool"), v.literal("unclear"), v.null());
+export const question = v.object({
+  ask: v.string(),
+  marks: v.array(v.object({ right: v.boolean(), why: miss })),
+});
+export const answerFields = {
+  use: v.union(v.literal("yes"), v.literal("not_yet"), v.literal("no")),
+  helped: text,
+  change: text,
+  share: v.boolean(),
+};
+
 export const stage = v.union(
   v.literal("discovered"),
   v.literal("shortlisted"),

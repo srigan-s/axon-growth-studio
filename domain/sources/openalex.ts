@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_READ, type TeamPaper } from "../teams";
 import type { HttpClient } from "./http";
 import type { AdapterResult, RawContact, RawSource } from "./types";
 
@@ -200,4 +201,62 @@ export async function getWorks(
   const page = Page.parse(await http.json(withKey(url, options.apiKey)));
   const parsed = parseWorks(page.results, institutionId);
   return { ...parsed, found: page.meta?.count ?? parsed.found };
+}
+
+const TeamWork = Work.extend({
+  authorships: z
+    .array(
+      z.object({
+        author: z
+          .object({ id: z.string().nullish(), display_name: z.string().nullish() })
+          .nullish(),
+        institutions: z
+          .array(z.object({ id: z.string().nullish(), lineage: z.array(z.string()).nullish() }))
+          .nullish(),
+      }),
+    )
+    .nullish(),
+});
+/** One reply with every paper can pass the size limit, so they are read in pages. */
+const TEAM_PAGE = 100;
+
+/** The newest papers from an organization and its labs, each with only the authors who work there. */
+export async function getTeamPapers(
+  http: HttpClient,
+  institutionId: string,
+  dates: { from: string; to: string },
+  apiKey?: string,
+): Promise<{ papers: TeamPaper[]; total: number }> {
+  const papers = new Map<string, TeamPaper>();
+  let total = 0;
+  for (let page = 1; page <= MAX_READ / TEAM_PAGE; page++) {
+    const url = `${BASE}/works?filter=authorships.institutions.lineage:${institutionId},topics.id:${TOPICS.join("|")},from_publication_date:${dates.from},to_publication_date:${dates.to}&sort=publication_date:desc&per-page=${TEAM_PAGE}&page=${page}&select=id,doi,title,publication_date,authorships,abstract_inverted_index`;
+    const reply = Page.parse(await http.json(withKey(url, apiKey)));
+    total = reply.meta?.count ?? reply.results.length;
+    for (const item of reply.results) {
+      const parsed = TeamWork.safeParse(item);
+      if (!parsed.success || !parsed.data.title) continue;
+      const w = parsed.data;
+      const authors = new Map<string, string>();
+      for (const { author, institutions } of w.authorships ?? []) {
+        const ours = institutions?.some((i) =>
+          [i.id, ...(i.lineage ?? [])].some((id) => id && shortId(id) === institutionId),
+        );
+        if (ours && author?.id && author.display_name)
+          authors.set(shortId(author.id), author.display_name);
+      }
+      const title = plain(w.title ?? "");
+      // A preprint and its journal version share a title. The newest one counts.
+      const key = title.toLowerCase().replace(/[^a-z0-9]+/g, "") || w.id;
+      if (!authors.size || papers.has(key)) continue;
+      papers.set(key, {
+        url: w.doi ?? w.id,
+        date: w.publication_date ?? null,
+        text: `${title}. ${plain(abstractFromIndex(w.abstract_inverted_index))}`,
+        authors: [...authors].map(([id, name]) => ({ id, name })),
+      });
+    }
+    if (total <= page * TEAM_PAGE) break;
+  }
+  return { papers: [...papers.values()], total };
 }

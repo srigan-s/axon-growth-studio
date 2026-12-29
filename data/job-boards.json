@@ -1,0 +1,766 @@
+{
+  "checkedOn": "2026-12-28",
+  "boards": [
+    {
+      "orgs": ["3ds.com"],
+      "careers": "https://www.3ds.com/careers",
+      "reader": "sitemap",
+      "maps": ["https://www.3ds.com/sitemap/sitemap-careers.xml"],
+      "path": "/careers/jobs/"
+    },
+    { "orgs": ["abbisko.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["abbvie.com"],
+      "careers": "https://careers.abbvie.com/en",
+      "reader": "sitemap",
+      "maps": ["https://careers.abbvie.com/en/vacanciessitemap.xml"],
+      "path": "/en/job/"
+    },
+    { "orgs": ["accenttx.com"], "careers": "https://accenttx.com/join-us/", "why": "no_list" },
+    { "orgs": ["acellera.com"], "careers": "https://www.acellera.com/careers/", "why": "no_list" },
+    { "orgs": ["agios.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["aigendrug.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["almirall.com"], "careers": "https://www.almirall.com/careers", "why": "no_list" },
+    {
+      "orgs": ["amgen.com"],
+      "careers": "https://careers.amgen.com/en",
+      "reader": "sitemap",
+      "maps": ["https://careers.amgen.com/sitemap.xml"],
+      "path": "/en/job/"
+    },
+    {
+      "orgs": ["aqemia.com"],
+      "careers": "https://careers.aqemia.com/jobs",
+      "reader": "sitemap",
+      "maps": ["https://careers.aqemia.com/sitemap.xml"],
+      "path": "/jobs/"
+    },
+    { "orgs": ["arcusbio.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["arrakistx.com"],
+      "careers": "https://arrakistx.com/careers/current-openings/",
+      "why": "no_list"
+    },
+    { "orgs": ["artios.com"], "careers": "https://www.artios.com/careers/", "why": "no_list" },
+    {
+      "orgs": ["arvinas.com"],
+      "careers": "https://www.arvinas.com/join-us/",
+      "reader": "greenhouse",
+      "board": "arvinas"
+    },
+    {
+      "orgs": ["astellas.com"],
+      "careers": "https://careers.astellas.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.astellas.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["astrazeneca.com", "astrazeneca-us.com"],
+      "careers": "https://careers.astrazeneca.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.astrazeneca.com/sitemap.xml"],
+      "path": "/job/",
+      "search": [
+        "https://careers.astrazeneca.com/search-jobs/computational%20chemistry/7684/1",
+        "https://careers.astrazeneca.com/search-jobs/cheminformatics/7684/1",
+        "https://careers.astrazeneca.com/search-jobs/molecular%20design/7684/1",
+        "https://careers.astrazeneca.com/search-jobs/protein%20design/7684/1",
+        "https://careers.astrazeneca.com/search-jobs/molecular%20modelling/7684/1"
+      ]
+    },
+    {
+      "orgs": ["astx.com"],
+      "careers": "https://astx.com/our-people-and-culture/career-opportunities/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["atavistikbio.com"],
+      "careers": "https://atavistikbio.com/joinus/",
+      "reader": "lever",
+      "board": "atavistik-bio"
+    },
+    { "orgs": ["atomwise.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["aurigene.com"], "careers": "https://www.aurigene.com/careers/", "why": "no_list" },
+    {
+      "orgs": ["axcelead-hd.com"],
+      "careers": "https://recruit.jobcan.jp/axcelead-hd/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["bayer.com"],
+      "careers": "https://jobs.bayer.com/",
+      "reader": "sitemap",
+      "maps": ["https://jobs.bayer.com/sitemap-e3d902d0-en.xml"],
+      "path": "/job/"
+    },
+    { "orgs": ["benevolent.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["biogen.com"],
+      "careers": "https://www.biogen.com/careers.html",
+      "reader": "workday",
+      "host": "biibhr.wd3.myworkdayjobs.com",
+      "sites": ["external"]
+    },
+    {
+      "orgs": ["blueprintmedicines.com"],
+      "careers": "https://www.blueprintmedicines.com/careers/",
+      "reader": "greenhouse",
+      "board": "blueprintmedicines"
+    },
+    {
+      "orgs": ["bms.com"],
+      "careers": "https://bristolmyerssquibb.wd5.myworkdayjobs.com/BMS",
+      "reader": "workday",
+      "host": "bristolmyerssquibb.wd5.myworkdayjobs.com",
+      "sites": ["BMS"]
+    },
+    {
+      "orgs": ["boehringer-ingelheim.com"],
+      "careers": "https://jobs.boehringer-ingelheim.com/",
+      "reader": "sitemap",
+      "maps": ["https://jobs.boehringer-ingelheim.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["broadinstitute.org"],
+      "careers": "https://www.broadinstitute.org/careers",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["c4therapeutics.com"],
+      "careers": "https://c4therapeutics.com/life-at-c4t/open-positions/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["cam.ac.uk"],
+      "careers": "https://www.cam.ac.uk/jobs",
+      "reader": "sitemap",
+      "maps": [
+        "https://www.cam.ac.uk/sitemap.xml?page=1",
+        "https://www.cam.ac.uk/sitemap.xml?page=2"
+      ],
+      "path": "/jobs/"
+    },
+    { "orgs": ["carnabio.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["ccdc.cam.ac.uk"],
+      "careers": "https://www.ccdc.cam.ac.uk/about-us/careers/open-vacancies/",
+      "why": "no_list"
+    },
+    { "orgs": ["certara.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["chemistryondemand.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["chordiatherapeutics.com"],
+      "careers": "https://www.chordiatherapeutics.com/en/career.html",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["chugai-pharm.co.jp"],
+      "careers": "https://www.chugai-pharm.co.jp/recruit/",
+      "why": "no_list"
+    },
+    { "orgs": ["cmu.edu"], "careers": "https://www.cmu.edu/jobs/", "why": "no_list" },
+    {
+      "orgs": ["collaborationspharma.com"],
+      "careers": "https://collaborations.com/careers",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["collaborativedrug.com"],
+      "careers": "https://www.collaborativedrug.com/careers",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["congruencetx.com"],
+      "careers": "https://congruencetx.com/careers/",
+      "why": "no_list"
+    },
+    { "orgs": ["cresset-group.com"], "careers": null, "why": "refused" },
+    { "orgs": ["criver.com"], "careers": null, "why": "refused" },
+    { "orgs": ["cyrusbio.com"], "careers": null, "why": "refused" },
+    {
+      "orgs": ["daiichisankyo.com"],
+      "careers": "https://careers.daiichisankyo.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.daiichisankyo.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    { "orgs": ["deargen.me"], "careers": null, "why": "refused" },
+    {
+      "orgs": ["denalitherapeutics.com"],
+      "careers": "https://www.denalitherapeutics.com/careers/",
+      "reader": "workday",
+      "host": "dnli.wd1.myworkdayjobs.com",
+      "sites": [
+        "Discovery",
+        "Development",
+        "Technical_Operations_Manufacturing",
+        "Corporate_Positions",
+        "Commercial",
+        "Medical_Affairs",
+        "Post_Docs",
+        "Internships"
+      ]
+    },
+    { "orgs": ["denovosciences.ai"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["deshawresearch.com"],
+      "careers": "https://www.deshawresearch.com/joining.html",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["dompe.com"],
+      "careers": "https://careers.dompe.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.dompe.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["dundee.ac.uk"],
+      "careers": "https://www.dundee.ac.uk/work-for-us",
+      "why": "no_list"
+    },
+    { "orgs": ["ed.ac.uk"], "careers": "https://www.ed.ac.uk/jobs", "why": "no_list" },
+    {
+      "orgs": ["edisonscientific.com"],
+      "careers": "https://edisonscientific.com/careers",
+      "reader": "ashby",
+      "board": "Edison Scientific"
+    },
+    {
+      "orgs": ["emdgroup.com"],
+      "careers": "https://careers.emdgroup.com/us/en",
+      "reader": "sitemap",
+      "maps": [
+        "https://careers.emdgroup.com/us/en/sitemap1.xml",
+        "https://careers.emdgroup.com/us/en/sitemap2.xml"
+      ],
+      "path": "/us/en/job/"
+    },
+    { "orgs": ["enamine.net"], "careers": null, "why": "no_page" },
+    { "orgs": ["english.simm.cas.cn"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["envedatherapeutics.com"],
+      "careers": "https://jobs.lever.co/enveda",
+      "reader": "lever",
+      "board": "enveda"
+    },
+    { "orgs": ["ethz.ch"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["evotec.com"],
+      "careers": "https://careers.evotec.com/en",
+      "reader": "sitemap",
+      "maps": ["https://careers.evotec.com/sitemap.xml"],
+      "path": "/en/job/"
+    },
+    { "orgs": ["foghorntx.com"], "careers": null, "why": "refused" },
+    {
+      "orgs": ["fogpharma.com"],
+      "careers": "https://parabilismed.com/careers/",
+      "reader": "greenhouse",
+      "board": "parabilismed"
+    },
+    {
+      "orgs": ["frontiermeds.com"],
+      "careers": "https://www.frontiermeds.com/careers/",
+      "reader": "workable",
+      "board": "frontier-medicines"
+    },
+    {
+      "orgs": ["gedeonrichter.com"],
+      "careers": "https://careers.gedeonrichter.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.gedeonrichter.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["gene.com"],
+      "careers": "https://careers.gene.com/us/en",
+      "reader": "sitemap",
+      "maps": ["https://careers.gene.com/us/en/sitemap.xml"],
+      "path": "/us/en/job/"
+    },
+    {
+      "orgs": ["genesistherapeutics.ai"],
+      "careers": "https://www.genesis.ml/careers",
+      "reader": "ashby",
+      "board": "genesis-molecular-ai"
+    },
+    {
+      "orgs": ["glpg.com"],
+      "careers": "https://lakefrontbio.com/join-us/",
+      "reader": "greenhouse",
+      "board": "lakefrontbiotherapeuticsinc"
+    },
+    {
+      "orgs": ["google.com"],
+      "careers": "https://www.google.com/about/careers/applications/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["grunenthal.com"],
+      "careers": "https://careers.grunenthal.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.grunenthal.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["harvard.edu"],
+      "careers": "https://careers.harvard.edu/",
+      "reader": "sitemap",
+      "maps": ["https://careers.harvard.edu/vacanciessitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["helmholtz-munich.de"],
+      "careers": "https://jobs.helmholtz-muenchen.de/",
+      "reader": "sitemap",
+      "maps": ["https://jobs.helmholtz-muenchen.de/sitemap.xml.gz"],
+      "path": "/jobposting/"
+    },
+    { "orgs": ["heptares.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["iambic.ai"],
+      "careers": "https://www.iambic.ai/careers",
+      "reader": "ashby",
+      "board": "iambic-therapeutics"
+    },
+    { "orgs": ["ibm.com"], "careers": "https://www.ibm.com/careers", "why": "no_list" },
+    {
+      "orgs": ["idorsia.com"],
+      "careers": "https://careers.idorsia.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.idorsia.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    { "orgs": ["iktos.ai"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["immuneering.com"],
+      "careers": "https://immuneering.com/careers/overview/",
+      "why": "no_list"
+    },
+    { "orgs": ["imperial.ac.uk"], "careers": "https://www.imperial.ac.uk/jobs/", "why": "no_list" },
+    { "orgs": ["incyte.com"], "careers": "https://incyte.com/careers/jobs", "why": "no_list" },
+    { "orgs": ["insilico.com"], "careers": "https://insilico.com/careers", "why": "no_list" },
+    {
+      "orgs": ["insitro.com"],
+      "careers": "https://www.insitro.com/join-us/",
+      "reader": "ashby",
+      "board": "insitro"
+    },
+    { "orgs": ["inteligand.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["irbm.com"], "careers": null, "why": "refused" },
+    {
+      "orgs": ["isomorphiclabs.com"],
+      "careers": "https://www.isomorphiclabs.com/job-openings",
+      "reader": "greenhouse",
+      "board": "isomorphiclabs"
+    },
+    { "orgs": ["jnanatx.com"], "careers": "https://www.jnanatx.com/join-us/", "why": "no_list" },
+    {
+      "orgs": ["jnj.com", "janssen.com", "I4405282460"],
+      "careers": "https://www.careers.jnj.com/en/",
+      "reader": "sitemap",
+      "maps": ["https://www.careers.jnj.com/sitemap.xml"],
+      "path": "/en/jobs/"
+    },
+    { "orgs": ["kaist.ac.kr"], "careers": null, "why": "no_page" },
+    { "orgs": ["ki.se"], "careers": "https://ki.se/jobs", "why": "no_list" },
+    {
+      "orgs": ["kimiatx.com"],
+      "careers": "https://www.kimiatx.com/careers",
+      "reader": "lever",
+      "board": "kimiatherapeutics"
+    },
+    {
+      "orgs": ["kymeratx.com"],
+      "careers": "https://www.kymeratx.com/careers-culture/working-at-kymera/",
+      "reader": "greenhouse",
+      "board": "kymeratherapeutics"
+    },
+    {
+      "orgs": ["lead-discovery.de"],
+      "careers": "https://www.lead-discovery.de/en/careers/",
+      "reader": "page",
+      "path": "/en/careers/karriere-detail/"
+    },
+    { "orgs": ["leiden.edu"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["lilly.com"],
+      "careers": "https://careers.lilly.com/us/en",
+      "reader": "sitemap",
+      "maps": [
+        "https://careers.lilly.com/us/en/sitemap1.xml",
+        "https://careers.lilly.com/us/en/sitemap2.xml"
+      ],
+      "path": "/us/en/job/"
+    },
+    {
+      "orgs": ["lundbeck.com"],
+      "careers": "https://www.lundbeck.com/da/careers",
+      "why": "no_list"
+    },
+    { "orgs": ["marionegri.it"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["merck.com"],
+      "careers": "https://jobs.merck.com/us/en",
+      "reader": "sitemap",
+      "maps": ["https://jobs.merck.com/us/en/sitemap.xml"],
+      "path": "/us/en/job/"
+    },
+    {
+      "orgs": ["microsoft.com"],
+      "careers": "https://careers.microsoft.com/v2/global/en/home.html",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["mila.quebec"],
+      "careers": "https://apply.workable.com/mila-2/",
+      "reader": "workable",
+      "board": "mila-2"
+    },
+    {
+      "orgs": ["moldiscovery.com"],
+      "careers": "https://www.moldiscovery.com/jobs/",
+      "why": "no_list"
+    },
+    { "orgs": ["molecure.com"], "careers": "https://molecure.com/careers/", "why": "no_list" },
+    { "orgs": ["molsoft.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["monash.edu"], "careers": null, "why": "refused" },
+    {
+      "orgs": ["monterosatx.com"],
+      "careers": "https://www.monterosatx.com/careers/",
+      "reader": "page",
+      "host": "careers-monterosatx.icims.com",
+      "path": "/jobs/"
+    },
+    {
+      "orgs": ["mskcc.org"],
+      "careers": "https://careers.mskcc.org/",
+      "reader": "workday",
+      "host": "msk.wd108.myworkdayjobs.com",
+      "sites": ["MSKCC_Careers_Primary"]
+    },
+    { "orgs": ["ncats.nih.gov"], "careers": "https://ncats.nih.gov/about/jobs", "why": "no_list" },
+    {
+      "orgs": ["neomorph.com"],
+      "careers": "https://neomorph-inc.alphastaff-hiring.com/",
+      "reader": "page",
+      "path": "/job/"
+    },
+    {
+      "orgs": ["nimbustx.com"],
+      "careers": "https://www.nimbustx.com/culture-careers/",
+      "reader": "greenhouse",
+      "board": "nimbustherapeutics"
+    },
+    { "orgs": ["novamechanics.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["novartis.com"],
+      "careers": "https://www.novartis.com/careers/career-search",
+      "reader": "sitemap",
+      "maps": ["https://www.novartis.com/sitemap.xml"],
+      "path": "/careers/career-search/job/details/"
+    },
+    {
+      "orgs": ["novonordisk.com"],
+      "careers": "https://careers.novonordisk.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.novonordisk.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["nuchemsciences.com"],
+      "careers": "https://careers.sygnaturediscovery.com/",
+      "reader": "sitemap",
+      "maps": ["https://careers.sygnaturediscovery.com/sitemap.xml"],
+      "path": "/jobs/"
+    },
+    {
+      "orgs": ["nurixtx.com"],
+      "careers": "https://www.nurixtx.com/explore-jobs/",
+      "reader": "greenhouse",
+      "board": "nurix"
+    },
+    {
+      "orgs": ["nus.edu.sg"],
+      "careers": "https://careers.nus.edu.sg/",
+      "reader": "sitemap",
+      "maps": ["https://careers.nus.edu.sg/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["nuvalent.com"],
+      "careers": "https://nuvalent.com/careers",
+      "reader": "greenhouse",
+      "board": "nuvalent"
+    },
+    { "orgs": ["nuvisan.de"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["nvidia.com"],
+      "careers": "https://www.nvidia.com/en-us/about-nvidia/careers/",
+      "why": "no_list"
+    },
+    { "orgs": ["odysseytx.com"], "careers": "https://odysseytx.com/careers/", "why": "no_list" },
+    { "orgs": ["omsf.io"], "careers": null, "why": "no_page" },
+    { "orgs": ["ono.co.jp"], "careers": "https://recruit.ono-pharma.com/", "why": "no_list" },
+    {
+      "orgs": ["optibrium.com"],
+      "careers": "https://optibrium.com/jobs/",
+      "reader": "page",
+      "path": "/jobs/"
+    },
+    { "orgs": ["oricpharma.com"], "careers": "https://oricpharma.com/careers/", "why": "no_list" },
+    { "orgs": ["ox.ac.uk"], "careers": "https://www.ox.ac.uk/careers", "why": "no_list" },
+    {
+      "orgs": ["peptidream.com"],
+      "careers": "https://recruit.jobcan.jp/peptidream/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["pfizer.com"],
+      "careers": "https://pfizer.wd1.myworkdayjobs.com/PfizerCareers",
+      "reader": "workday",
+      "host": "pfizer.wd1.myworkdayjobs.com",
+      "sites": ["PfizerCareers"]
+    },
+    {
+      "orgs": ["pharmaron.com"],
+      "careers": "https://www.pharmaron.com/careers/job-openings/",
+      "why": "no_list"
+    },
+    { "orgs": ["pitt.edu"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["preludetx.com"],
+      "careers": "https://preludetx.com/life-at-prelude/careers/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["proteinqure.com"],
+      "careers": "https://www.proteinqure.com/careers/",
+      "reader": "greenhouse",
+      "board": "proteinqureinc"
+    },
+    {
+      "orgs": ["psivant.com"],
+      "careers": "https://psithera.com/company/careers/",
+      "reader": "lever",
+      "board": "psivant"
+    },
+    { "orgs": ["quantumbioinc.com"], "careers": null, "why": "refused" },
+    { "orgs": ["qubit-pharmaceuticals.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["reactionbiology.com"],
+      "careers": "https://www.reactionbiology.com/about/careers/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["recursionpharma.com", "exscientia.com"],
+      "careers": "https://www.recursion.com/careers",
+      "reader": "greenhouse",
+      "board": "recursionpharmaceuticals"
+    },
+    {
+      "orgs": ["relaytx.com"],
+      "careers": "https://relaytx.com/careers/",
+      "reader": "greenhouse",
+      "board": "relaytherapeutics"
+    },
+    {
+      "orgs": ["revmed.com"],
+      "careers": "https://www.revmed.com/careers/",
+      "reader": "greenhouse",
+      "board": "revolutionmedicines"
+    },
+    {
+      "orgs": ["roche.com"],
+      "careers": "https://careers.roche.com/global/en",
+      "reader": "sitemap",
+      "maps": [
+        "https://careers.roche.com/global/en/sitemap1.xml",
+        "https://careers.roche.com/global/en/sitemap2.xml",
+        "https://careers.roche.com/global/en/sitemap3.xml"
+      ],
+      "path": "/global/en/job/"
+    },
+    {
+      "orgs": ["sandboxaq.com"],
+      "careers": "https://www.sandboxaq.com/careers",
+      "reader": "ashby",
+      "board": "sandboxaq"
+    },
+    {
+      "orgs": ["sanofi.com", "sanofi.de", "sanofi.us"],
+      "careers": "https://jobs.sanofi.com/en",
+      "reader": "sitemap",
+      "maps": ["https://jobs.sanofi.com/sitemap.xml"],
+      "path": "/en/job/"
+    },
+    {
+      "orgs": ["schrodinger.com"],
+      "careers": "https://www.schrodinger.com/company/careers/",
+      "reader": "greenhouse",
+      "board": "schrdinger"
+    },
+    {
+      "orgs": ["scilifelab.se"],
+      "careers": "https://www.scilifelab.se/careers/",
+      "reader": "page",
+      "path": "/career/"
+    },
+    { "orgs": ["scripps.edu"], "careers": "https://www.scripps.edu/careers/", "why": "no_list" },
+    {
+      "orgs": ["servier.fr"],
+      "careers": "https://jobs.servier.com/",
+      "reader": "sitemap",
+      "maps": ["https://jobs.servier.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    { "orgs": ["silcsbio.com"], "careers": null, "why": "refused" },
+    {
+      "orgs": ["simulations-plus.com"],
+      "careers": "https://www.simulations-plus.com/career-center/",
+      "why": "no_list"
+    },
+    { "orgs": ["sorbonne-universite.fr"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["sprintbioscience.com"],
+      "careers": "https://sprintbioscience.com/en/career/",
+      "why": "no_list"
+    },
+    { "orgs": ["standigm.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["stanford.edu"], "careers": null, "why": "no_page" },
+    { "orgs": ["structuretx.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["syngeneintl.com"],
+      "careers": "https://www.syngeneintl.com/careers/",
+      "why": "no_list"
+    },
+    { "orgs": ["syntekabio.com"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["takeda.com"],
+      "careers": "https://jobs.takeda.com/",
+      "reader": "sitemap",
+      "maps": ["https://jobs.takeda.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["tanabe-pharma.com"],
+      "careers": "https://www.tanabe-pharma.com/recruit/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["tangotx.com"],
+      "careers": "https://www.tangotx.com/join-us/",
+      "reader": "greenhouse",
+      "board": "tangotherapeutics"
+    },
+    { "orgs": ["teijin-pharma.co.jp"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["tencent.com"],
+      "careers": "https://careers.tencent.com/en-us/home.html",
+      "why": "no_list"
+    },
+    { "orgs": ["terraytx.com"], "careers": null, "why": "refused" },
+    {
+      "orgs": ["thesgc.org"],
+      "careers": "https://www.thesgc.org/careers",
+      "reader": "page",
+      "path": "/careers/"
+    },
+    {
+      "orgs": ["treeline.bio"],
+      "careers": "https://treeline.bio/careers",
+      "reader": "greenhouse",
+      "board": "treelinebiosciences"
+    },
+    {
+      "orgs": ["tyra.bio"],
+      "careers": "https://jobs.ashbyhq.com/TyraBiosciences",
+      "reader": "ashby",
+      "board": "TyraBiosciences"
+    },
+    {
+      "orgs": ["ucb.com"],
+      "careers": "https://careers.ucb.com/global/en",
+      "reader": "sitemap",
+      "maps": ["https://careers.ucb.com/global/en/sitemap.xml"],
+      "path": "/global/en/job/"
+    },
+    { "orgs": ["uci.edu"], "careers": null, "why": "no_page" },
+    { "orgs": ["ucl.ac.uk"], "careers": "https://www.ucl.ac.uk/work-at-ucl/", "why": "no_list" },
+    {
+      "orgs": ["ucsd.edu"],
+      "careers": "https://employment.ucsd.edu/",
+      "reader": "sitemap",
+      "maps": ["https://employment.ucsd.edu/sitemap-7d5be798-en.xml"],
+      "path": "/job/"
+    },
+    { "orgs": ["ucsf.edu"], "careers": null, "why": "refused" },
+    { "orgs": ["umich.edu"], "careers": null, "why": "no_page" },
+    { "orgs": ["unc.edu"], "careers": "https://hr.unc.edu/careers/", "why": "no_list" },
+    {
+      "orgs": ["uni-bonn.de"],
+      "careers": "https://www.uni-bonn.de/de/universitaet/arbeiten-an-der-uni/stellenangebote",
+      "why": "no_list"
+    },
+    { "orgs": ["uni-hamburg.de"], "careers": null, "why": "no_page" },
+    { "orgs": ["unistra.fr"], "careers": null, "why": "no_page" },
+    {
+      "orgs": ["univie.ac.at"],
+      "careers": "https://jobs.univie.ac.at/",
+      "reader": "sitemap",
+      "maps": ["https://jobs.univie.ac.at/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["us.gsk.com", "uk.gsk.com"],
+      "careers": "https://jobs.gsk.com/",
+      "reader": "workday",
+      "host": "gsk.wd5.myworkdayjobs.com",
+      "sites": ["GSKCareers"]
+    },
+    {
+      "orgs": ["utoronto.ca"],
+      "careers": "https://jobs.utoronto.ca/",
+      "reader": "sitemap",
+      "maps": ["https://jobs.utoronto.ca/sitemap.xml"],
+      "path": "/job/"
+    },
+    {
+      "orgs": ["uu.se"],
+      "careers": "https://www.uu.se/en/about-uu/join-us/jobs-and-vacancies",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["vernalis.com"],
+      "careers": "https://www.vernalis.com/about-us/careers/",
+      "why": "no_list"
+    },
+    {
+      "orgs": ["vilyatx.com"],
+      "careers": "https://vilya.ai/careers",
+      "reader": "greenhouse",
+      "board": "vilya"
+    },
+    { "orgs": ["vivabiotech.com"], "careers": null, "why": "no_page" },
+    { "orgs": ["vividion.com"], "careers": "https://vividion.com/join-us/", "why": "no_list" },
+    {
+      "orgs": ["vrtx.com"],
+      "careers": "https://vrtx.wd501.myworkdayjobs.com/vertex_careers",
+      "reader": "workday",
+      "host": "vrtx.wd501.myworkdayjobs.com",
+      "sites": ["vertex_careers"]
+    },
+    { "orgs": ["web.mit.edu"], "careers": "https://hr.mit.edu/jobs", "why": "no_list" },
+    {
+      "orgs": ["wuxiapptec.com"],
+      "careers": "https://www.wuxiappteccareers.com/",
+      "reader": "sitemap",
+      "maps": ["https://www.wuxiappteccareers.com/sitemap.xml"],
+      "path": "/job/"
+    },
+    { "orgs": ["xtalpi.com"], "careers": "https://www.xtalpi.com/career/", "why": "no_list" }
+  ]
+}

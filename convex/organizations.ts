@@ -9,7 +9,14 @@ import { mutation, query } from "./_generated/server";
 import { allOrgs } from "./ingest";
 import { assertOwned, audit, requireMember } from "./lib/auth";
 import { fail } from "./lib/errors";
-import { latestAssessment, newOrgFields, orgSources, reassess, saveSources } from "./lib/evidence";
+import {
+  latestAssessment,
+  newOrgFields,
+  orgSources,
+  reassess,
+  saveSources,
+  teamPapers,
+} from "./lib/evidence";
 import { orgOpportunities } from "./lib/solutions";
 import { advanceStage, moveStage } from "./lib/stages";
 import { stage, text } from "./lib/validators";
@@ -37,7 +44,7 @@ export const get = query({
     await requireMember(ctx, workspaceId);
     const org = assertOwned(await ctx.db.get(organizationId), workspaceId);
     const sources = await orgSources(ctx, organizationId);
-    const urls = sources.map((s) => s.url);
+    const urls = [...sources.map((s) => s.url), ...(await teamPapers(ctx, organizationId))];
     const of = <
       T extends
         | "claims"

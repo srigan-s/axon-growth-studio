@@ -1,11 +1,16 @@
 import { v } from "convex/values";
-import { checkDraft, draftHash } from "../domain/outreach";
+import { aboutThisTry, readFeedback } from "../domain/feedback";
+import { checkDraft, draftHash, draftNextTeam } from "../domain/outreach";
+import { readScorecard } from "../domain/pilot";
+import { inSentence } from "../domain/taxonomy";
+import { axonFor, nextTeams, workName } from "../domain/teams";
 import { valueProblem } from "../domain/value";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { assertOwned, audit, requireMember } from "./lib/auth";
 import { fail } from "./lib/errors";
-import { orgSources } from "./lib/evidence";
+import { orgSources, teamPapers } from "./lib/evidence";
+import { cardsOf } from "./lib/pilots";
 import { latestProposal, writeDraft, writeProposal } from "./lib/solutions";
 import { advanceStage } from "./lib/stages";
 import { outreachKind, text, valueInputs } from "./lib/validators";
@@ -56,6 +61,69 @@ export const create = mutation({
   },
 });
 
+/** Writes to a second team, once the first one reached its target and wants to keep going. */
+export const createForTeam = mutation({
+  args: { ...orgArgs, first: v.number(), next: v.number() },
+  handler: async (
+    ctx,
+    { workspaceId, organizationId, first, next },
+  ): Promise<Id<"outreachDrafts">> => {
+    const { identity } = await requireMember(ctx, workspaceId, editors);
+    const org = assertOwned(await ctx.db.get(organizationId), workspaceId);
+    const card = await cardsOf(ctx, organizationId).first();
+    const answers = await ctx.db
+      .query("feedback")
+      .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
+      .order("desc")
+      .take(100);
+    const theirs = aboutThisTry(answers, card ?? undefined);
+    const { liked, mayShare } = readFeedback(theirs);
+    if (!card || !readScorecard(card).passed || !liked)
+      fail("CONFLICT", "Wait until the first team has reached its target and wants to keep going.");
+    const map = await ctx.db
+      .query("teamMaps")
+      .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
+      .unique();
+    const team = nextTeams(map?.found?.teams ?? [], first).find((t) => t.at === next)?.team;
+    const [work] = team?.work ?? [];
+    const capability = work && axonFor(work.key);
+    if (!team || !capability) fail("CONFLICT", "That team isn't on the list any more.");
+    const { target, right } = readScorecard(card);
+    const message = draftNextTeam({
+      orgName: org.name,
+      url: team.url,
+      area: inSentence(workName(work.key)),
+      task: capability.pilot.task,
+      told: mayShare
+        ? {
+            questions: card.questions.length,
+            target,
+            right,
+            quote: theirs.find((a) => a.use === "yes" && a.helped)?.helped ?? null,
+          }
+        : null,
+    });
+    const kind = "next_team" as const;
+    const id = await ctx.db.insert("outreachDrafts", {
+      workspaceId,
+      organizationId,
+      capabilityKey: capability.key,
+      kind,
+      recipient: null,
+      ...message,
+      claimRefs: [],
+      status: "draft",
+      origin: "rules",
+      contentHash: await draftHash({ kind, recipient: null, ...message }),
+      reviewNote: null,
+      createdBy: identity.tokenIdentifier,
+      updatedAt: Date.now(),
+    });
+    await audit(ctx, workspaceId, identity.tokenIdentifier, "outreach.drafted", id, kind);
+    return id;
+  },
+});
+
 /** Any edit returns the draft to the start of review, including one that was already approved. */
 export const edit = mutation({
   args: { ...draftArgs, subject: v.string(), body: v.string() },
@@ -79,10 +147,10 @@ const issuesOf = async (
   ctx: Parameters<typeof orgSources>[0],
   d: { organizationId: Id<"organizations">; subject: string; body: string },
 ) =>
-  checkDraft(
-    d,
-    (await orgSources(ctx, d.organizationId)).map((s) => s.url),
-  );
+  checkDraft(d, [
+    ...(await orgSources(ctx, d.organizationId)).map((s) => s.url),
+    ...(await teamPapers(ctx, d.organizationId)),
+  ]);
 
 export const submit = mutation({
   args: draftArgs,
@@ -144,7 +212,7 @@ export const decide = mutation({
       if (a.organizationId === d.organizationId && a.status === "awaiting_review")
         await ctx.db.patch(a._id, {
           status: "completed",
-          result: `A reviewer ${decision} the introduction.`,
+          result: `A reviewer ${decision} the message.`,
         });
     await audit(ctx, workspaceId, identity.tokenIdentifier, `outreach.${decision}`, draftId);
   },

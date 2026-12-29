@@ -11,13 +11,17 @@ export function toCsv(header: string[], rows: Cell[][]): string {
   return `${[header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
 }
 
-export function download(name: string, content: string, type = "text/csv") {
-  const url = URL.createObjectURL(new Blob([content], { type: `${type};charset=utf-8` }));
+export const download = (name: string, content: string, type = "text/csv") =>
+  saveBlob(name, new Blob([content], { type: `${type};charset=utf-8` }));
+
+export function saveBlob(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
-  URL.revokeObjectURL(url);
+  // Safari drops a large file if its address goes away while it is still being saved.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export const slug = (s: string) =>

@@ -1,7 +1,7 @@
 /**
  * What a matched capability could be worth to one team. Public sources never say how often a team runs a
  * workflow or how long it takes, so this is arithmetic on stated assumptions, not evidence. It never
- * changes a match or fit score, and it is never put in an outreach draft.
+ * changes a match or fit score, and it is never put in an outreach draft. The demo video shows it, labelled.
  */
 export interface ValueInputs {
   runsPerMonth: number;

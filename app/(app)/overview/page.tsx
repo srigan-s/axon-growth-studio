@@ -16,7 +16,9 @@ import type { CSSProperties } from "react";
 import { api } from "../../../convex/_generated/api";
 import { human } from "../../../domain/stages";
 import { MetricNote } from "../../_components/explain";
+import { AskedFor, askedTwice } from "../../_components/FieldNotes";
 import { HexMap } from "../../_components/HexMap";
+import { LatestJobs } from "../../_components/Jobs";
 import { Journey, PageHeader, Section } from "../../_components/kit";
 import { Fit, Loading, label, OrgLink, orgHref, useTask } from "../../_components/studio";
 import { EmptyState } from "../../_components/ui";
@@ -30,7 +32,9 @@ export default function OverviewPage() {
   const load = useMutation(api.ingest.loadSnapshot);
   const { busy, run, feedback } = useTask();
   const orgs = useQuery(api.organizations.list, { workspaceId });
+  const asks = useQuery(api.asks.list, { workspaceId });
   if (!d) return <Loading what="overview" />;
+  const twice = asks ? askedTwice(asks) : 0;
   const decisions = [
     {
       key: "drafts",
@@ -45,6 +49,13 @@ export default function OverviewPage() {
       count: d.duplicates as number | null,
       text: "possible duplicates to check",
       href: "/settings?tab=data",
+    },
+    {
+      key: "asks",
+      hue: "value",
+      count: twice,
+      text: `request${twice === 1 ? "" : "s"} from more than one organization`,
+      href: "#asks",
     },
     ...d.due.map((o) => ({
       key: o.id as string,
@@ -173,6 +184,8 @@ export default function OverviewPage() {
             </ol>
             <MetricNote of={["fit", "coverage"]} />
           </Section>
+          {asks ? <AskedFor asks={asks} /> : <Loading what="field notes" />}
+          {orgs ? <LatestJobs orgs={orgs} /> : null}
           <WarmLeads />
         </>
       )}
