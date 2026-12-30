@@ -24,8 +24,14 @@ FILES = {
     "kokoro-v1.0.onnx": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
     "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
 }
-# Names the voice gets wrong, as it hears them and as they should sound.
-SOUNDS = {"ɡɹˈɑːmæks": "ɡɹˈoʊmæks"}
+# Words the voice gets wrong, as it says them and as they should sound.
+SOUNDS = {
+    "ɡɹˈɑːmæks": "ɡɹˈoʊmæks",
+    "mˈɛnʃənz dʒˌiːpˌiːsˌiːˈɑːɹ,": "mˈɛnʃənz dʒˌiːpˌiːsˌiːˈɑːɹz,",
+    "ˈæpteɪmɚ": "ˈæptəmɚ",
+    "kˈɑːndʒuːɡˌeɪt": "kˈɑːndʒʊɡət",
+    "nuːklˈɪɪk": "nuːklˈiːɪk",
+}
 
 
 def model_file(name: str) -> str:

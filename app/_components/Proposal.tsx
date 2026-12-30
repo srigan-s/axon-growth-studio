@@ -6,6 +6,7 @@ import { Check, Copy, Download, FileText, Pencil, Printer, RefreshCw } from "luc
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { DISCLAIMER, proposalMarkdown } from "../../domain/architect";
+import { nothingToSend } from "../../domain/journey";
 import { download, slug } from "../_lib/csv";
 import { formatTimestamp } from "../_lib/format";
 import { Prose, useTask } from "./studio";
@@ -47,7 +48,7 @@ export function Proposal({ data }: { data: Data }) {
         >
           {data.opportunities.length
             ? "Build one from the evidence and opportunities already collected."
-            : "Run research first. A proposal needs at least one opportunity backed by evidence."}
+            : nothingToSend(data.org)}
         </EmptyState>
       </>
     );

@@ -1,5 +1,6 @@
 import { FILM_SECONDS, type Film } from "@/domain/film";
 import { H, W } from "./draw";
+import { loadPicture } from "./picture";
 import { drawFrame } from "./scenes";
 
 const FPS = 30;
@@ -51,6 +52,7 @@ export async function exportFilm(
     comment: "Independent demo, not a Mirror Physics product",
   });
   try {
+    if (film.demo) await loadPicture(film.demo.demo.image);
     await output.start();
     await track.add(sound);
     const frames = FILM_SECONDS * FPS;

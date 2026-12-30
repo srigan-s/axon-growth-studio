@@ -64,3 +64,11 @@ export function readJourney(f: JourneyFacts) {
   });
   return { steps, now: steps.find((s) => s.state === "now")?.key ?? null };
 }
+
+/** Why there is nothing to send, in the same words on every tab. */
+export const nothingToSend = (org: { disposition: string; researchStatus: string }) =>
+  org.disposition === "out_of_scope"
+    ? "This organization is marked out of scope, so there is nothing to send."
+    : org.researchStatus === "completed"
+      ? "Research found no work here that Axon covers, so there is nothing to send yet."
+      : "Run research first. Everything here is written from what it finds.";

@@ -13,9 +13,9 @@ import {
   latestAssessment,
   newOrgFields,
   orgSources,
+  otherPapers,
   reassess,
   saveSources,
-  teamPapers,
 } from "./lib/evidence";
 import { orgOpportunities } from "./lib/solutions";
 import { advanceStage, moveStage } from "./lib/stages";
@@ -44,7 +44,7 @@ export const get = query({
     await requireMember(ctx, workspaceId);
     const org = assertOwned(await ctx.db.get(organizationId), workspaceId);
     const sources = await orgSources(ctx, organizationId);
-    const urls = [...sources.map((s) => s.url), ...(await teamPapers(ctx, organizationId))];
+    const urls = [...sources.map((s) => s.url), ...(await otherPapers(ctx, organizationId))];
     const of = <
       T extends
         | "claims"

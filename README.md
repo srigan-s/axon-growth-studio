@@ -21,7 +21,8 @@ Inside an organization, a bar at the top shows where that customer is and the on
 - **Fit.** Six scores computed in code. Fit is shown next to evidence coverage, and missing evidence is shown as unknown, never as zero.
 - **Evidence.** Every finding with its quote, source link and checks.
 - **Axon match.** Published work matched to capabilities Mirror Physics documents publicly, with what was observed, the hypothesis and the unknowns kept apart. Each match shows how its score adds up, and an estimate of hours and dollars a month that starts from labelled example numbers you replace with the team's own.
-- **Outreach.** A two-minute video made for that organization: what its public sources say, the same work with Axon, and what that could save in hours and dollars. Download it and send it with the short message below it, which a person has to approve first. Contacts come only from a named public page or paper.
+  - **Demo to show them.** At the top of this tab: the public Axon demo on Mirror Physics' site that fits what their papers and other public sources name, such as a GPCR one for a team that publishes on GPCRs, with the sentence that picked it. **Check their papers** reads five years of them. Every match and new message links to a fitting demo too, and the video shows it.
+- **Outreach.** A two-minute video made for that organization: what its public sources say, the same work with Axon, the public Axon demo that fits its papers, and what that could save in hours and dollars. Download it and send it with the short message below it, which a person has to approve first. Contacts come only from a named public page or paper.
 - **Pilot.** Opens when they say yes. It has the four things a pilot needs before it starts, a scorecard that shows whether it worked, and an 18-section proposal you can edit, export or print.
   - **Their feedback.** Make a private page for the people who tried Axon. They mark each answer and say whether they would keep using it, with no account.
   - **Other teams.** Once they want to keep it, this shows their other teams, how Axon fits each one, who could introduce you, and drafts the first message.
@@ -55,7 +56,7 @@ To start again with an empty workspace, stop the app, delete `.convex/` and `.en
 |---|---|
 | A language model that also reads papers (rules always run) | `npx convex env set ANTHROPIC_API_KEY <key>` |
 | Real warm-lead checks (without it, that list shows labelled sample data) | `npx convex env set SIXTYFOUR_API_KEY <key>` |
-| A higher OpenAlex request allowance | `npx convex env set OPENALEX_API_KEY <key>` |
+| A higher OpenAlex request allowance (without it, about 200 organizations a day can be researched live) | `npx convex env set OPENALEX_API_KEY <key>` |
 | Real sign-in for a hosted copy | Clerk keys and a Convex deployment; see [.env.example](.env.example) |
 
 The model is off unless you pick it for a run, and is limited by the spend and run caps in Settings (by default $5 and 10 runs).
@@ -93,4 +94,4 @@ After changing what the video says, run `bun run voice` to record the new senten
 
 This started from an existing Next.js and Convex app written by another developer. Its authorization, audit, spend ledger and approval patterns are kept. The repository has no license file, so no reuse rights are granted.
 
-In the demo video, the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) and the music is by [Sascha Ende](https://ende.app) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened). [Mediabunny](https://mediabunny.dev) (MPL 2.0) writes the video file.
+In the demo video, the voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) and the music is by [Sascha Ende](https://ende.app) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened). The picture of an Axon demo is Mirror Physics' own and is credited on screen. [Mediabunny](https://mediabunny.dev) (MPL 2.0) writes the video file.

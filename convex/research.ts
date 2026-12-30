@@ -16,6 +16,7 @@ import {
 } from "./_generated/server";
 import { admitModelRun } from "./budget";
 import { assertOwned, audit, requireMember } from "./lib/auth";
+import { demoRow, startDemoCheck } from "./lib/demos";
 import { fail } from "./lib/errors";
 import {
   orgSources,
@@ -29,6 +30,9 @@ import { writeDraft, writeOpportunities, writeProposal } from "./lib/solutions";
 import { advanceStage } from "./lib/stages";
 import { agentName, extractedClaim, rawContact, rawSource, text } from "./lib/validators";
 import { workflow } from "./researchWorkflow";
+
+/** Live research reads its papers for a fitting demo again after this long. */
+const DEMOS_FRESH_MS = 7 * 24 * 60 * 60_000;
 
 const AGENTS = [
   "organization",
@@ -124,6 +128,11 @@ export const start = mutation({
     await ctx.db.patch(organizationId, { researchStatus: "running" });
     await advanceStage(ctx, org, "research_pending", actor);
     await launch(ctx, runId);
+    if (fresh && org.openalexId) {
+      const read = await demoRow(ctx, organizationId);
+      if (!read?.running && (read?.readAt ?? 0) < Date.now() - DEMOS_FRESH_MS)
+        await startDemoCheck(ctx, org);
+    }
     await audit(ctx, workspaceId, actor, "research.started", organizationId, mode);
     return runId;
   },

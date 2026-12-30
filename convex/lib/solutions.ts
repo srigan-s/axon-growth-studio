@@ -4,11 +4,13 @@ import {
   type Opportunity,
   type SourceInfo,
 } from "../../domain/architect";
+import { demoLine } from "../../domain/examples";
 import { draftHash, draftOutreach, type OutreachKind } from "../../domain/outreach";
 import type { Profile } from "../../domain/profile";
 import { combine, DEFAULT_WEIGHTS } from "../../domain/scoring";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { demoMatches } from "./demos";
 import { loadCapabilities, orgSources, profileOf } from "./evidence";
 
 const sourceInfo = async (
@@ -140,6 +142,7 @@ export async function writeDraft(
     contactName: opts.recipient,
     opportunity: strip(chosen),
     sources: await sourceInfo(ctx, org._id),
+    demo: demoLine(chosen.capabilityKey, await demoMatches(ctx, org._id)),
   });
   const row = {
     workspaceId: org.workspaceId,

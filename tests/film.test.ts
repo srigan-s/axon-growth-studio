@@ -3,6 +3,14 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CAPABILITIES } from "../domain/capabilities";
 import {
+  DEMOS,
+  type Demo,
+  demoToSend,
+  matchDemos,
+  type PublicSource,
+  readSource,
+} from "../domain/examples";
+import {
   allLines,
   buildFilm,
   captionAt,
@@ -10,6 +18,7 @@ import {
   cue,
   FILM_SECONDS,
   type FilmSource,
+  filmMatches,
   hasClip,
   pickQuotes,
   plain,
@@ -27,15 +36,48 @@ const source = (key: string, over: Partial<FilmSource> = {}): FilmSource => ({
   publishedAt: "2026-01-01",
   ...over,
 });
-const film = (capabilityKey: string, value?: typeof OWN) =>
+const film = (
+  capabilityKey: string,
+  value?: typeof OWN,
+  demo: ReturnType<typeof demoToSend> = null,
+  sources: FilmSource[] = [],
+) =>
   buildFilm({
     company: "Example Bio",
     opportunity: { capabilityKey, score: 70, observed: [], value },
-    sources: [],
+    sources,
+    demo,
   });
-const every = Object.keys(SCRIPTS).flatMap((k) => [film(k), film(k, OWN)]);
+const spoken = (f: ReturnType<typeof film>, key: string) =>
+  f.scenes.find((s) => s.key === key)?.lines.map((l) => l.text) ?? [];
+
+/** A demo picked because two invented papers name its subject. */
+const matched = (demo: Demo) => {
+  const names = demo.subject;
+  const proof = { title: "Paper", url: "https://example.org", date: null, quote: "Quote.", names };
+  const rest = { fit: "subject", count: 2, working: 0, papers: true, work: null } as const;
+  return { demo, match: { key: demo.key, ...rest, proof, also: null } };
+};
+const every = Object.keys(SCRIPTS).flatMap((k) =>
+  [undefined, OWN].flatMap((own) => [
+    film(k, own),
+    ...DEMOS.flatMap((demo) => [film(k, own, { demo, match: null }), film(k, own, matched(demo))]),
+  ]),
+);
 
 describe("demo video", () => {
+  it("is never made for a competitor, or from a match someone dismissed", () => {
+    const [first = "", second = ""] = Object.keys(SCRIPTS);
+    const kept = { capabilityKey: second, review: "hypothesis" };
+    const all = [
+      { capabilityKey: first, review: "dismissed" },
+      kept,
+      { capabilityKey: "no_script", review: "accepted" },
+    ];
+    expect(filmMatches("prospect", all)).toEqual([kept]);
+    expect(filmMatches("potential_competitor", all)).toEqual([]);
+  });
+
   it("covers every workflow Axon can be pitched for, and refuses the rest", () => {
     const pitchable = CAPABILITIES.filter((c) => c.verificationStatus !== "not_documented");
     expect(Object.keys(SCRIPTS).sort()).toEqual(pitchable.map((c) => c.key).sort());
@@ -149,6 +191,75 @@ describe("demo video", () => {
     expect(at).toBeGreaterThan(pilot.lines[3]?.start ?? 0);
     expect(at).toBeLessThan(pilot.lines[3]?.end ?? 0);
     expect(cue(pilot, "not in the script")).toBe(pilot.start);
+  });
+});
+
+describe("the public demo in the video", () => {
+  const paper = (n: number, content: string, more: Partial<PublicSource> = {}) => ({
+    title: `Fixture paper ${n}`,
+    url: `https://example.org/${n}`,
+    date: `2026-01-1${n}`,
+    paper: true,
+    content,
+    ...more,
+  });
+  const made = (key: string, papers: PublicSource[], sources: FilmSource[] = []) =>
+    film(key, undefined, demoToSend(key, matchDemos(papers.map(readSource))), sources);
+
+  it("is the one picked from their papers, with the sentence that names it", () => {
+    const f = made("docking", [
+      paper(1, "We measured signalling at a GPCR in living cells."),
+      paper(2, "Molecular docking against a G protein-coupled receptor. A second sentence."),
+    ]);
+    const q = f.demo?.quote;
+    expect(f.demo?.demo).toMatchObject({ subject: "gpcr" });
+    expect(f.demo?.why).toBe("2 of your papers mention GPCRs. One of those also mentions docking.");
+    expect(q).toMatchObject({ source: "Fixture paper 2", url: "https://example.org/2" });
+    expect(q?.text.slice(q.from, q.to)).toBe("G protein-coupled receptor");
+    expect(spoken(f, "demo")[0]).toContain("Your public work mentions GPCRs");
+  });
+
+  it("changes with what the company publishes, and keeps the word in view in a long sentence", () => {
+    const long = `${"Many samples were measured again, and ".repeat(6)}the structure prediction of a monoclonal antibody with AlphaFold agreed.`;
+    const f = made("structure_prediction", [paper(1, long), paper(2, long)]);
+    const q = f.demo?.quote;
+    expect(f.demo?.demo).toMatchObject({ subject: "antibody" });
+    expect(spoken(f, "demo")[0]).toContain("Your public work mentions antibodies");
+    expect(q?.text.length).toBeLessThan(160);
+    expect(q?.text.slice(q.from, q.to)).toBe("monoclonal antibody");
+  });
+
+  it("says where the sentence is from when it isn't a paper", () => {
+    const url = "https://example.org/about";
+    const f = made(
+      "docking",
+      [paper(1, "Our platform runs molecular docking on a GPCR.", { url, paper: false })],
+      [source("about", { url, sourceType: "website" })],
+    );
+    expect(f.demo?.why).toBe("One of your public sources mentions both GPCRs and docking.");
+    expect(f.demo?.quote?.sourceType).toBe("website");
+  });
+
+  it("is called a general example when their papers name nothing it covers", () => {
+    const f = made("docking", [paper(1, "A survey of soil samples from three farms.")]);
+    expect(f.demo).toMatchObject({ why: null, quote: null });
+    expect(spoken(f, "demo")[0]).toBe("Here's a public demo of Axon doing this kind of work.");
+  });
+
+  it("is left out when none shows their work, and the video is still whole", () => {
+    const f = made("retrosynthesis", []);
+    expect(f.demo).toBeNull();
+    expect(f.scenes.map((s) => s.key)).toEqual([
+      "open",
+      "evidence",
+      "today",
+      "axon",
+      "proof",
+      "time",
+      "money",
+      "pilot",
+      "end",
+    ]);
   });
 });
 

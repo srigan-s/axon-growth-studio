@@ -1,5 +1,13 @@
 import { CAPABILITIES } from "./capabilities";
-import { narrate, SCENES, SCRIPTS, type SceneKey, type WorkflowScript } from "./film-script";
+import { DEMOS, type Demo, type demoToSend, termOf, why } from "./examples";
+import {
+  demoLines,
+  narrate,
+  SCENES,
+  SCRIPTS,
+  type SceneKey,
+  type WorkflowScript,
+} from "./film-script";
 import voice from "./film-voice.json";
 import { WORKFLOWS } from "./taxonomy";
 import { decode, yours } from "./text";
@@ -17,6 +25,7 @@ const WEIGHT: Record<SceneKey, number> = {
   evidence: 1.5,
   today: 0.8,
   axon: 1,
+  demo: 1,
   proof: 1,
   time: 1,
   money: 1,
@@ -46,6 +55,12 @@ export interface Quote {
   date: string | null;
   url: string;
 }
+/** A public Axon demo. A general example has no reason and no quote. */
+export interface FilmDemo {
+  demo: Demo;
+  why: string | null;
+  quote: Quote | null;
+}
 export interface Film {
   company: string;
   key: string;
@@ -54,6 +69,8 @@ export interface Film {
   score: number;
   sourceCount: number;
   quotes: Quote[];
+  /** Null when no public demo shows this work. The video then has no scene for it. */
+  demo: FilmDemo | null;
   script: WorkflowScript;
   value: ValueInputs;
   own: boolean;
@@ -97,6 +114,9 @@ export function allLines(): string[] {
           narrate(c.key, own, c.verificationStatus !== "documented"),
         ))
           for (const line of scene) lines.add(line);
+  for (const demo of DEMOS)
+    for (const matched of [false, true])
+      for (const line of demoLines(demo, matched)) lines.add(line);
   return [...lines];
 }
 
@@ -115,20 +135,19 @@ const loose = (s: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-const WINDOW = 190;
-/** At most `WINDOW` characters around the matched phrase, cut between words and marked with an ellipsis. */
-function excerptAround(text: string, at: number, length: number) {
-  if (text.length <= WINDOW) return { text, from: at, to: at + length };
-  let a = Math.max(0, Math.min(at - (WINDOW - length) / 2, text.length - WINDOW));
-  let b = Math.min(text.length, a + WINDOW);
+/** At most `room` characters around the matched phrase, cut between words and marked with an ellipsis. */
+function excerptAround(text: string, at: number, length: number, room = 190) {
+  if (text.length <= room) return { text, from: at, to: at + length };
+  let a = Math.max(0, Math.min(at - (room - length) / 2, text.length - room));
+  let b = Math.min(text.length, a + room);
   // Start at a sentence when one begins close enough to keep the phrase in view.
   const sentence = text.lastIndexOf(". ", at);
-  if (sentence >= 0 && at + length - sentence < WINDOW) {
+  if (sentence >= 0 && at + length - sentence < room) {
     a = sentence + 2;
-    b = Math.min(text.length, a + WINDOW);
-  } else if (at + length < WINDOW) {
+    b = Math.min(text.length, a + room);
+  } else if (at + length < room) {
     a = 0;
-    b = WINDOW;
+    b = room;
   }
   if (a > 0 && !/\s/.test(text[Math.floor(a) - 1] ?? " ")) a = text.indexOf(" ", a) + 1;
   a = Math.floor(a);
@@ -190,8 +209,32 @@ export function pickQuotes(
     .map((q) => q.quote);
 }
 
+/** The demo, and the sentence in the team's own sources that it was picked for. */
+function filmDemo(
+  { demo, match }: NonNullable<ReturnType<typeof demoToSend>>,
+  sources: FilmSource[],
+): FilmDemo {
+  if (!match) return { demo, why: null, quote: null };
+  const { title, url, date, names } = match.proof;
+  const text = plain(match.proof.quote);
+  const hit = termOf(names)?.exec(text);
+  return {
+    demo,
+    why: why(match, "your"),
+    quote: {
+      ...excerptAround(text, hit?.index ?? 0, hit?.[0].length ?? 0, 150),
+      source: plain(title),
+      // Anything that isn't stored was read by the paper check.
+      sourceType: sources.find((s) => s.url === url)?.sourceType ?? "publication",
+      date,
+      url,
+    },
+  };
+}
+
 /** Lays the sentences out over exactly two minutes, sharing spare seconds between pauses and scene endings. */
 function schedule(words: Record<SceneKey, string[]>): Scene[] {
+  const keys = SCENES.filter((k) => k === "end" || words[k].length);
   const need = (k: SceneKey) =>
     k === "end"
       ? CREDITS
@@ -199,10 +242,10 @@ function schedule(words: Record<SceneKey, string[]>): Scene[] {
         TAIL +
         words[k].reduce((n, t) => n + seconds(t), 0) +
         GAP * Math.max(0, words[k].length - 1);
-  const spare = Math.max(0, FILM_SECONDS - SCENES.reduce((n, k) => n + need(k), 0));
-  const weights = SCENES.reduce((n, k) => n + WEIGHT[k], 0);
+  const spare = Math.max(0, FILM_SECONDS - keys.reduce((n, k) => n + need(k), 0));
+  const weights = keys.reduce((n, k) => n + WEIGHT[k], 0);
   let t = 0;
-  return SCENES.map((key, i) => {
+  return keys.map((key, i) => {
     const start = t;
     const extra = (spare * WEIGHT[key]) / weights;
     const gaps = Math.max(1, words[key].length - 1);
@@ -213,7 +256,7 @@ function schedule(words: Record<SceneKey, string[]>): Scene[] {
       at = line.end + gap;
       return line;
     });
-    t = i === SCENES.length - 1 ? FILM_SECONDS : start + need(key) + extra;
+    t = i === keys.length - 1 ? FILM_SECONDS : start + need(key) + extra;
     return { key, start, end: t, lines };
   });
 }
@@ -251,10 +294,20 @@ function captionsFor(line: Line) {
   return out;
 }
 
+/** The matches a video can be made about. A possible competitor gets none, so nobody sends them our case by mistake. */
+export const filmMatches = <T extends { capabilityKey: string; review: string }>(
+  disposition: string,
+  opportunities: readonly T[],
+): T[] =>
+  disposition === "potential_competitor"
+    ? []
+    : opportunities.filter((o) => o.review !== "dismissed" && o.capabilityKey in SCRIPTS);
+
 export function buildFilm(input: {
   company: string;
   opportunity: FilmOpportunity;
   sources: FilmSource[];
+  demo?: ReturnType<typeof demoToSend>;
 }): Film {
   const { company, opportunity: o, sources } = input;
   const entry = CAPABILITIES.find((c) => c.key === o.capabilityKey);
@@ -265,7 +318,9 @@ export function buildFilm(input: {
   const own = !!o.value && estimateValue(o.value).hoursHigh > 0;
   const value = own && o.value ? o.value : exampleInputs(entry.key);
   const confirm = entry.verificationStatus !== "documented";
-  const scenes = schedule(narrate(entry.key, own, confirm));
+  const demo = input.demo ? filmDemo(input.demo, sources) : null;
+  const said = demo ? demoLines(demo.demo, !!demo.why) : [];
+  const scenes = schedule(narrate(entry.key, own, confirm, said));
   return {
     company,
     key: entry.key,
@@ -273,6 +328,7 @@ export function buildFilm(input: {
     score: o.score,
     sourceCount: sources.length,
     quotes: pickQuotes(o.observed, sources, entry.workflowKeys),
+    demo,
     script,
     value,
     own,

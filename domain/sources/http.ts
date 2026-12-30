@@ -37,9 +37,10 @@ const MIN_INTERVAL_MS: Record<string, number> = {
 };
 /** Every Workday customer has its own host name, but they all share one limit. */
 const pacedAs = (host: string) => (WORKDAY_HOST.test(host) ? "myworkdayjobs.com" : host);
-const MAX_ATTEMPTS = 3;
+/** `maxPauseMs` is the longest a busy server can ask us to wait. Past that, as when a daily limit is used up, it fails at once. */
+const REGISTRY = { attempts: 3, timeoutMs: 20_000, maxPauseMs: 30_000 };
 /** Company websites are optional evidence, so a slow one gets less patience than a registry. */
-const WEBSITE = { attempts: 2, timeoutMs: 8_000 };
+const WEBSITE = { attempts: 2, timeoutMs: 8_000, maxPauseMs: 5_000 };
 
 /** Rate-limited client with bounded backoff on transient failures. Permanent failures are not retried. */
 export function createHttp(
@@ -61,10 +62,11 @@ export function createHttp(
     accept: string,
     { body, website = false }: { body?: unknown; website?: boolean } = {},
   ) {
+    const patience = website ? WEBSITE : REGISTRY;
     const limits: FetchLimits = {
       allowedHosts: hosts,
       maxBytes: 6_000_000,
-      timeoutMs: options.timeoutMs ?? (website ? WEBSITE.timeoutMs : 20_000),
+      timeoutMs: options.timeoutMs ?? patience.timeoutMs,
       maxRedirects: 3,
     };
     const host = pacedAs(new URL(url).hostname);
@@ -80,13 +82,11 @@ export function createHttp(
         });
         return new TextDecoder().decode(bytes);
       } catch (error) {
-        if (
-          !(error instanceof TransientFetchError) ||
-          attempt >= (website ? WEBSITE.attempts : MAX_ATTEMPTS)
-        )
-          throw error;
+        if (!(error instanceof TransientFetchError) || attempt >= patience.attempts) throw error;
+        const asked = error.retryAfterMs ?? 0;
+        if (asked > patience.maxPauseMs) throw error;
         stats.retries++;
-        await sleep(500 * 2 ** (attempt - 1));
+        await sleep(Math.max(asked, 500 * 2 ** (attempt - 1)));
       }
     }
   }

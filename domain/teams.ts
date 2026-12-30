@@ -48,6 +48,7 @@ const SHORT: Record<string, string> = {
   structure_prediction: "Structure prediction",
   structural_biology: "Protein structures",
   generative_design: "Molecule design",
+  quantum_chemistry: "Quantum chemistry",
   literature_mining: "Literature search",
   workflow_automation: "Workflow automation",
 };

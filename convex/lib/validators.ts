@@ -241,6 +241,19 @@ export const teamMap = v.object({
   ),
 });
 
+/** What each paper says, kept so a demo can be matched to it. The paper's own text isn't stored. */
+export const demoPapers = v.object({
+  since: v.string(),
+  papers: v.array(
+    v.object({
+      title: v.string(),
+      url: v.string(),
+      date: text,
+      marks: v.array(v.object({ key: v.string(), quote: v.string() })),
+    }),
+  ),
+});
+
 export const readyItem = v.union(
   v.literal("data"),
   v.literal("access"),

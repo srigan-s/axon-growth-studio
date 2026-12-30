@@ -4,7 +4,9 @@ import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../convex/_generated/api";
 import { CAPABILITIES } from "../../domain/capabilities";
+import type { DemoMatch } from "../../domain/examples";
 import { estimateValue, exampleInputs, hoursText } from "../../domain/value";
+import { DemoLink } from "./Demos";
 import { MatchNumbers, type MatchParts } from "./MatchNumbers";
 import { External, StatusBadge, useTask } from "./studio";
 import { Badge } from "./ui";
@@ -21,11 +23,13 @@ export function Opportunity({
   o,
   first,
   parts,
+  demos,
   sourceUrl,
 }: {
   o: Opp;
   first: boolean;
   parts: MatchParts | null;
+  demos: DemoMatch[] | undefined;
   sourceUrl: (key: string) => { url: string; title: string } | null;
 }) {
   const { workspaceId } = useWorkspace();
@@ -87,6 +91,7 @@ export function Opportunity({
                 {DOC_LABEL[o.documentation] ?? o.documentation}
               </Badge>
               {cap ? <External href={cap.documentationUrl}>Capability source</External> : null}
+              <DemoLink capabilityKey={o.capabilityKey} matches={demos} />
             </p>
             <p className="muted small">{o.plausibility}</p>
           </section>

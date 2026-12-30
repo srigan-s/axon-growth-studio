@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import {
   Captions,
@@ -14,13 +15,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { api } from "../../convex/_generated/api";
+import { api } from "../../convex/_generated/api";
+import { DEMOS_READ, demoToSend } from "../../domain/examples";
 import {
   buildFilm,
   captionAt,
   FILM_SECONDS,
   type Film,
   type FilmOpportunity,
+  filmMatches,
 } from "../../domain/film";
 import { SCRIPTS, type SceneKey } from "../../domain/film-script";
 import { PRICING, PUBLISHED } from "../../domain/published";
@@ -29,11 +32,13 @@ import { formatDate } from "../_lib/format";
 import { hexagon } from "../_lib/hex";
 import { forgetWidths, H, loadFont, W } from "./film/draw";
 import { CannotExport, exportFilm } from "./film/export";
+import { loadPicture } from "./film/picture";
 import { drawFrame, FULL_TITLE } from "./film/scenes";
 import { type Clock, createClock, mixSound } from "./film/sound";
 import { Section } from "./kit";
-import { External, orgHref, Select } from "./studio";
+import { External, Loading, orgHref, Select } from "./studio";
 import { Notice, Spinner } from "./ui";
+import { useWorkspace } from "./Workspace";
 
 type Data = FunctionReturnType<typeof api.organizations.get>;
 
@@ -41,6 +46,7 @@ const CHAPTERS: readonly (readonly [SceneKey, string])[] = [
   ["evidence", "What they said"],
   ["today", "The work today"],
   ["axon", "The work with Axon"],
+  ["demo", "A real Axon demo"],
   ["proof", "Published results"],
   ["time", "Time"],
   ["money", "Money"],
@@ -51,14 +57,16 @@ const stamp = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60))
 
 /** The two-minute video for this company, built from its own sources. It has nothing to show without a match. */
 export function FilmPlayer({ data }: { data: Data }) {
+  const { workspaceId } = useWorkspace();
+  const demos = useQuery(api.demos.get, { workspaceId, organizationId: data.org._id });
   const [picked, setPicked] = useState("");
-  const matches = data.opportunities.filter(
-    (o) => o.review !== "dismissed" && o.capabilityKey in SCRIPTS,
-  );
+  const matches = filmMatches(data.org.disposition, data.opportunities);
   const match = matches.find((o) => o.capabilityKey === picked) ?? matches[0];
+  // The demo can change once their papers are read, and that would restart a video that is playing.
+  const reading = Boolean(demos?.check?.running);
   // The page gets new objects whenever anything changes. Only a real change may restart the video.
   const inputs =
-    match && data.org.disposition !== "potential_competitor"
+    match && demos && !reading
       ? JSON.stringify({
           company: data.org.name,
           opportunity: {
@@ -74,10 +82,11 @@ export function FilmPlayer({ data }: { data: Data }) {
             sourceType,
             publishedAt,
           })),
+          demo: demoToSend(match.capabilityKey, demos.matches),
         })
       : null;
   const film = useMemo(() => (inputs ? buildFilm(JSON.parse(inputs)) : null), [inputs]);
-  if (!film) return null;
+  if (!match) return null;
   return (
     <div className="film-card no-print">
       <Section
@@ -87,7 +96,7 @@ export function FilmPlayer({ data }: { data: Data }) {
           matches.length > 1 ? (
             <Select
               name="Workflow"
-              value={film.key}
+              value={match.capabilityKey}
               onChange={setPicked}
               options={matches.map((o) => {
                 const spoken = SCRIPTS[o.capabilityKey]?.spoken ?? o.title;
@@ -100,7 +109,15 @@ export function FilmPlayer({ data }: { data: Data }) {
           ) : null
         }
       >
-        <Player key={inputs} film={film} organizationId={data.org._id} />
+        {film ? (
+          <Player key={inputs} film={film} organizationId={data.org._id} />
+        ) : reading ? (
+          <p className="loading" role="status">
+            <Spinner /> Reading their papers to pick the demo that fits.
+          </p>
+        ) : (
+          <Loading what="video" />
+        )}
       </Section>
     </div>
   );
@@ -151,10 +168,11 @@ function Player({ film, organizationId }: { film: Film; organizationId: string }
       show(at.current);
     };
     loadFont().then(draw, draw);
+    if (film.demo) void loadPicture(film.demo.demo.image).then(draw);
     return () => {
       current = false;
     };
-  }, [show]);
+  }, [film, show]);
 
   useEffect(() => {
     if (state !== "playing") return;
@@ -257,7 +275,10 @@ function Player({ film, organizationId }: { film: Film; organizationId: string }
                     {state === "idle" ? <path d="M33 26 55 40 33 54Z" /> : null}
                   </svg>
                   {state === "loading" ? <Spinner /> : null}
-                  <span>{state === "loading" ? "Loading sound" : "Play, 2 minutes"}</span>
+                  {/* White words, so only on the dark title. */}
+                  {scene === "open" ? (
+                    <span>{state === "loading" ? "Loading sound" : "Play, 2 minutes"}</span>
+                  ) : null}
                 </span>
               ) : null}
             </button>
@@ -341,7 +362,8 @@ function Player({ film, organizationId }: { film: Film; organizationId: string }
         </div>
         <ol className="film-chapters" aria-label="Parts of the video">
           {CHAPTERS.map(([key, name]) => {
-            const start = film.scenes.find((s) => s.key === key)?.start ?? 0;
+            const start = film.scenes.find((s) => s.key === key)?.start;
+            if (start === undefined) return null;
             const now = key === scene;
             const seen = order.indexOf(scene) > order.indexOf(key);
             return (
@@ -459,6 +481,8 @@ function SaveFilm({
 /** Everything that is said, and where each quote and result comes from. */
 function Words({ film }: { film: Film }) {
   const results = [...new Set([film.script.proof, "agent_benchmark", "pay_for_use"] as const)];
+  const shown = film.demo;
+  const quotes = [...film.quotes, ...(shown?.quote ? [shown.quote] : [])];
   return (
     <details className="more">
       <summary>Words and sources</summary>
@@ -472,8 +496,9 @@ function Words({ film }: { film: Film }) {
         <div>
           <h3>Sources</h3>
           <ul className="plain-list">
-            {film.quotes.map((q) => (
-              <li key={`${q.url}${q.text}`}>
+            {quotes.map((q, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: two parts can quote the same sentence.
+              <li key={i}>
                 “{q.text}”
                 <span className="sub">
                   <External href={q.url}>{q.source}</External>
@@ -481,6 +506,15 @@ function Words({ film }: { film: Film }) {
                 </span>
               </li>
             ))}
+            {shown ? (
+              <li>
+                {shown.demo.shows}
+                <span className="sub">
+                  <External href={shown.demo.url}>{shown.demo.title}</External>, a public Axon demo.
+                  Checked {formatDate(DEMOS_READ)}.
+                </span>
+              </li>
+            ) : null}
             {results.map((key) => (
               <li key={key}>
                 “{PUBLISHED[key].quote}”

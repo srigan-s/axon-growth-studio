@@ -19,6 +19,8 @@
 - Open jobs can be seen for 87 of the 190 organizations. The rest have no careers page, or one that can't be read automatically.
 - Jobs are matched by title, so one with an unusual title is missed. Very large boards are searched by topic or read in part, and the app says when a list may be incomplete.
 - Teams are worked out from who publishes together, so they are a good guess, not an org chart. Teams that don't publish are missed, people may have moved, and only the newest 200 papers are read. [How well it works](DATA_SOURCES.md#other-teams).
+- Demos are picked by the words in titles, abstracts and grants, so a paper that uses another name for the same thing is missed, and a passing mention can count. Read the sentence before sending the link or the video.
+- Mirror Physics can change or remove a demo at any time. The links were last opened on 2026-12-30, and nothing checks them automatically. A video you already downloaded keeps the old picture. Retrosynthesis and free energy have no public demo yet.
 - Estimated hours and dollars start from example numbers, not evidence. They mean something only after a team gives its own, and the share of time Axon removes needs a pilot to measure. The demo video shows the same estimate with the same label.
 - The demo video quotes public sources word for word, but many are papers with an author at the organization. That doesn't prove the work is done in-house. Check the quotes before sharing it.
 - The Axon results in the video are Mirror Physics' own published tests, each with its limit on screen. None compares Axon with work done by hand.
@@ -29,7 +31,7 @@
 
 ## Technical
 
-- OpenAlex limits daily requests without a key. When they run out, live research continues with a warning. A key needs an email registration.
+- OpenAlex limits daily requests without a key. That is enough to research about 200 organizations live (measured: about 5 of 1,000 daily credits each). When they run out, live research continues with a warning, and the demo is picked from the evidence already stored. A key needs an email registration.
 - Websites that redirect to another domain, block automated readers or need JavaScript can't be read.
 - Hostnames are checked before fetching, but not the address they resolve to, so a public name pointed at a private address isn't caught (DNS rebinding). Run a hosted copy where it can't reach internal services.
 - Nothing slows down repeated requests to a feedback page. Its token can't be guessed, and one link takes at most 20 answers. Put a rate limit in front of a hosted copy.

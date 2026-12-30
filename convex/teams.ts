@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { createHttp } from "../domain/sources/http";
-import { getTeamPapers } from "../domain/sources/openalex";
+import { getTeamPapers, whyUnread } from "../domain/sources/openalex";
 import { mapTeams } from "../domain/teams";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -82,11 +82,7 @@ export const read = internalAction({
       const found = { ...mapTeams(papers), papers: papers.length, total, since };
       await ctx.runMutation(internal.teams.finish, { id, startedAt, found });
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
-      const error = /\b429\b/.test(message)
-        ? "OpenAlex's free daily limit has run out. Try again tomorrow."
-        : message.slice(0, 240);
-      await ctx.runMutation(internal.teams.finish, { id, startedAt, error });
+      await ctx.runMutation(internal.teams.finish, { id, startedAt, error: whyUnread(e) });
     }
   },
 });

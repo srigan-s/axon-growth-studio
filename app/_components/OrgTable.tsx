@@ -40,6 +40,17 @@ const SORTS = [
   { value: "jobs", label: "Most computational jobs" },
 ];
 
+const wordsOf = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+/** Whether every word typed starts a word of the organization's own name. */
+const isNamed = (name: string, q: string) => {
+  const own = wordsOf(name);
+  return wordsOf(q).every((w) => own.some((x) => x.startsWith(w)));
+};
+
 /** Blank counts mean unknown. The board column says why. */
 const jobColumns = (b?: Board) =>
   b?.status === "read"
@@ -157,7 +168,9 @@ export function OrgTable({
         .toLowerCase();
     const n = (x: number | null) => x ?? -1;
     const by: Record<string, (a: OrgRow, b: OrgRow) => number> = {
-      "": (a, b) => n(b.rankingScore) - n(a.rankingScore),
+      "": (a, b) =>
+        Number(isNamed(b.name, q)) - Number(isNamed(a.name, q)) ||
+        n(b.rankingScore) - n(a.rankingScore),
       fit: (a, b) => n(b.observedFit) - n(a.observedFit),
       coverage: (a, b) => b.coverage - a.coverage,
       works: (a, b) => n(b.topicWorks) - n(a.topicWorks),

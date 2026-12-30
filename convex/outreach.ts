@@ -9,7 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { assertOwned, audit, requireMember } from "./lib/auth";
 import { fail } from "./lib/errors";
-import { orgSources, teamPapers } from "./lib/evidence";
+import { orgSources, otherPapers } from "./lib/evidence";
 import { cardsOf } from "./lib/pilots";
 import { latestProposal, writeDraft, writeProposal } from "./lib/solutions";
 import { advanceStage } from "./lib/stages";
@@ -149,7 +149,7 @@ const issuesOf = async (
 ) =>
   checkDraft(d, [
     ...(await orgSources(ctx, d.organizationId)).map((s) => s.url),
-    ...(await teamPapers(ctx, d.organizationId)),
+    ...(await otherPapers(ctx, d.organizationId)),
   ]);
 
 export const submit = mutation({

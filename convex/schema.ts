@@ -4,6 +4,7 @@ import {
   agentName,
   answerFields,
   capabilityFields,
+  demoPapers,
   dimensionResult,
   extractedClaim,
   match,
@@ -377,6 +378,16 @@ export default defineSchema({
     readAt: num,
     error: text,
     found: v.union(teamMap, v.null()),
+  }).index("by_org", ["organizationId"]),
+
+  /** Papers read to find a public Axon demo that fits. `found` is kept the same way. */
+  demoChecks: defineTable({
+    ...forOrg,
+    running: v.boolean(),
+    startedAt: v.number(),
+    readAt: num,
+    error: text,
+    found: v.union(demoPapers, v.null()),
   }).index("by_org", ["organizationId"]),
 
   /** What a pilot can't begin without. A row means it is in place, and says who or what. */

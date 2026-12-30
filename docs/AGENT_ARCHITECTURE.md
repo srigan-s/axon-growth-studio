@@ -22,7 +22,7 @@ Each records its status, times, tool calls, warnings, result and cost. The app s
 
 | What happens | Result |
 |---|---|
-| A registry is busy or times out | Up to 3 attempts with growing waits, then a warning. The run continues with stored records |
+| A registry is busy or times out | Up to 3 attempts, waiting as long as it asks if that is 30 seconds or less, then a warning. The run continues with stored records |
 | A website blocks, redirects to another domain or is slow | At most 2 attempts of 8 seconds each, then a warning |
 | A step crashes | The workflow retries it, up to 4 attempts |
 | The server restarts | The workflow resumes. Finished agents are skipped |

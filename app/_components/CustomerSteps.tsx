@@ -6,7 +6,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { aboutThisTry, readFeedback } from "../../domain/feedback";
-import { JOURNEY, readJourney, type StepState } from "../../domain/journey";
+import { filmMatches } from "../../domain/film";
+import { JOURNEY, nothingToSend, readJourney, type StepState } from "../../domain/journey";
 import { readScorecard } from "../../domain/pilot";
 import type { Stage } from "../../domain/stages";
 import { hexagon } from "../_lib/hex";
@@ -46,6 +47,7 @@ export function CustomerSteps({
     passed: Boolean(card?.tries && readScorecard(card).passed),
     liked: readFeedback(answers).liked,
   });
+  const film = filmMatches(org.disposition, opportunities).length > 0;
   const canEdit = roles.includes("admin") || roles.includes("analyst");
   const record = (stage: Stage, text: string, note: string, primary = false) =>
     canEdit ? (
@@ -69,16 +71,24 @@ export function CustomerSteps({
       org.researchStatus === "running"
         ? ["Reading their public pages now.", go("Watch it", "history")]
         : ["Run research to read their public pages and check every claim against its source."],
-    plan: ["Research found no work here that Axon covers, so there is nothing to send yet."],
-    video: [
-      "Send them their video with a short message.",
-      <>
-        {go("Open the video", "outreach#film")}
-        {record("contacted", "I sent it", "Sent the video")}
-      </>,
-    ],
+    plan: [nothingToSend(org)],
+    video: film
+      ? [
+          "Send them their video with a short message.",
+          <>
+            {go("Open the video", "outreach#film")}
+            {go("See the demo that fits", "match#demo")}
+            {record("contacted", "I sent it", "Sent the video")}
+          </>,
+        ]
+      : [
+          org.disposition === "potential_competitor"
+            ? "They may compete with Axon, so there is no video for them."
+            : "There is no video, because no match is left to show them.",
+          record("contacted", "I wrote to them", "Wrote to them"),
+        ],
     yes: [
-      "They have the video. What did they say?",
+      film ? "They have the video. What did they say?" : "You wrote to them. What did they say?",
       <>
         {record("pilot_discussion", "They said yes", "They said yes to a pilot", true)}
         {record("lost", "They said no", "They said no to a pilot")}

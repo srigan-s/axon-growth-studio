@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Answer, aboutThisTry, readFeedback } from "../domain/feedback";
-import { type JourneyFacts, readJourney } from "../domain/journey";
+import { type JourneyFacts, nothingToSend, readJourney } from "../domain/journey";
 import {
   howItWent,
   isAsked,
@@ -122,6 +122,14 @@ describe("where a customer is", () => {
       "next",
       "next",
     ]);
+  });
+
+  it("gives the real reason when there is nothing to send", () => {
+    const why = (disposition: string, researchStatus: string) =>
+      nothingToSend({ disposition, researchStatus });
+    expect(why("prospect", "none")).toContain("Run research first");
+    expect(why("prospect", "completed")).toContain("found no work");
+    expect(why("out_of_scope", "completed")).toContain("out of scope");
   });
 
   it("has no next step after a no", () => {

@@ -5,7 +5,7 @@ import { rankContacts } from "../domain/contacts";
 import type { SourceDoc } from "../domain/extraction";
 import { checkDraft } from "../domain/outreach";
 import { createHttp } from "../domain/sources/http";
-import { parseWorks } from "../domain/sources/openalex";
+import { getDemoPapers, parseWorks, whyUnread } from "../domain/sources/openalex";
 import { getEuropePmc, getNihGrants, getTrials } from "../domain/sources/registries";
 import type { RawContact } from "../domain/sources/types";
 import { getWebsite, parseLeadership, publicHosts } from "../domain/sources/website";
@@ -50,6 +50,25 @@ describe("registry adapters", () => {
       ["W2", "contributing", "A fixture", "Molecular docking"],
     ]);
     expect(r.contacts.map((c) => c.name)).toEqual(["Author I1"]);
+  });
+
+  it("lists every paper of a small organization, and a large one's by topic", async () => {
+    const read = async (count: number) => {
+      const { seen, http } = client((url) => {
+        const page = new URL(url).searchParams.get("page");
+        const topic = /topics\.id:(T\d+)/.exec(url)?.[1] ?? "any";
+        return json({
+          meta: { count },
+          results: [{ id: `https://openalex.org/${topic}-${page}`, title: "Fixture" }],
+        });
+      });
+      const papers = await getDemoPapers(http, "I1", { from: "2021-01-01", to: "2026-01-01" });
+      expect(seen).toHaveLength(papers.length);
+      return papers.map((p) => p.url.split("/").pop());
+    };
+    expect(await read(200)).toEqual(["any-1"]);
+    expect(await read(201)).toEqual(["any-1", "any-2"]);
+    expect(await read(1001)).toEqual(["any-1", "T11178-1", "T10211-1"]);
   });
 
   it("drops grants and trials that belong to a similarly named organization", async () => {
@@ -152,6 +171,41 @@ describe("website adapter", () => {
     const { http } = client(() => Promise.reject(new Error("timeout")));
     await expect(getWebsite(http, "fixture-bio.com")).rejects.toThrow();
     expect(http.stats.calls).toBe(4);
+  });
+  it("waits as long as a busy source asks, and gives up at once when that is too long", async () => {
+    const pauses: number[] = [];
+    let time = 0;
+    const busyFor = (seconds: string | null, busy = Number.POSITIVE_INFINITY) => {
+      let calls = 0;
+      pauses.length = 0;
+      return createHttp({
+        fetchImpl: (async () =>
+          ++calls > busy
+            ? json({ results: [] })
+            : new Response("", {
+                status: 429,
+                headers: seconds ? { "retry-after": seconds } : {},
+              })) as unknown as typeof fetch,
+        sleep: async (ms) => {
+          pauses.push(ms);
+        },
+        // Far enough apart that the usual pause between two requests never shows up here.
+        now: () => (time += 1e6),
+      });
+    };
+    const dates = { from: "2021-01-01", to: "2026-01-01" };
+    await expect(getDemoPapers(busyFor("13", 1), "I1", dates)).resolves.toEqual([]);
+    expect(pauses).toEqual([13_000]);
+    const failed = async (http: ReturnType<typeof busyFor>) => {
+      const error = await getDemoPapers(http, "I1", dates).catch((e: unknown) => e);
+      return [http.stats.calls, whyUnread(error)];
+    };
+    expect(await failed(busyFor("13"))).toEqual([3, expect.stringContaining("busy right now")]);
+    expect(await failed(busyFor("33779"))).toEqual([1, expect.stringContaining("daily limit")]);
+    expect(await failed(busyFor(null))).toEqual([3, expect.stringContaining("daily limit")]);
+    // A website is optional, so it gets a shorter wait than a registry.
+    await expect(getWebsite(busyFor("13"), "fixture-bio.com")).rejects.toThrow("429");
+    expect(pauses).toEqual([]);
   });
   it("stops waiting even when the runtime ignores the abort signal", async () => {
     const http = createHttp({

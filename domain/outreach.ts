@@ -1,4 +1,5 @@
 import type { Opportunity, SourceInfo } from "./architect";
+import { DEMO_LINKS } from "./examples";
 import { sha256Hex } from "./hash";
 import type { OUTREACH_KINDS } from "./stages";
 import { inSentence } from "./taxonomy";
@@ -21,6 +22,8 @@ export function draftOutreach(input: {
   contactName: string | null;
   opportunity: Opportunity;
   sources: SourceInfo[];
+  /** One line that links to a public Axon session. */
+  demo?: string | null;
 }): Draft {
   const { opportunity: o, orgName } = input;
   const first = o.observed[0];
@@ -87,6 +90,13 @@ export function draftOutreach(input: {
     },
   };
   const d = body[input.kind];
+  if (input.demo)
+    d.text.splice(
+      // The questions stay right under the line that introduces them.
+      input.kind === "discovery_meeting" ? 3 : 2,
+      0,
+      input.demo,
+    );
   return {
     subject: d.subject,
     body: [hello, ...d.text, SIGN_OFF].join("\n\n"),
@@ -154,7 +164,10 @@ export function checkDraft(
     add("assumption", "States an internal problem as fact");
   if (/\b(?:on behalf of|I work at|we at|I'm with|I am with) Mirror Physics\b/i.test(text))
     add("impersonation", "Speaks as Mirror Physics staff");
-  const urls = text.match(/https?:\/\/[^\s)<>”"]+/g) ?? [];
+  // A demo shows what Axon does. It is no evidence about the organization, so it can't be the only link.
+  const urls = (text.match(/https?:\/\/[^\s)<>”"]+/g) ?? []).filter(
+    (u) => !DEMO_LINKS.has(u.replace(/[.,;:]+$/, "")),
+  );
   const known = new Set(allowedUrls);
   if (urls.some((u) => !known.has(u) && !known.has(u.replace(/[.,;:]+$/, ""))))
     add("citation", "Links to a source that is not in the evidence");

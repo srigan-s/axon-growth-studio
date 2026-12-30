@@ -1,3 +1,4 @@
+import { type Demo, SUBJECTS } from "./examples";
 import type { PublishedKey } from "./published";
 import { estimateValue, exampleInputs } from "./value";
 
@@ -378,6 +379,7 @@ export const SCENES = [
   "evidence",
   "today",
   "axon",
+  "demo",
   "proof",
   "time",
   "money",
@@ -386,8 +388,24 @@ export const SCENES = [
 ] as const;
 export type SceneKey = (typeof SCENES)[number];
 
-/** What is said in each scene. `own` means the team has entered its own numbers, which are shown but not read out. */
-export function narrate(key: string, own: boolean, confirm: boolean): Record<SceneKey, string[]> {
+/** What is said about a public Axon demo. `matched` means the team's own sources name its subject. */
+export const demoLines = ({ subject, shows }: Demo, matched: boolean): string[] => [
+  matched
+    ? `Your public work mentions ${SUBJECTS[subject].name}, so here's a real Axon demo on them.`
+    : "Here's a public demo of Axon doing this kind of work.",
+  `It ${shows.charAt(0).toLowerCase()}${shows.slice(1)}`,
+];
+
+/**
+ * What is said in each scene. `own` means the team has entered its own numbers, which are shown but not
+ * read out. Without `demo`, the video has no demo scene.
+ */
+export function narrate(
+  key: string,
+  own: boolean,
+  confirm: boolean,
+  demo: string[] = [],
+): Record<SceneKey, string[]> {
   const s = SCRIPTS[key];
   if (!s) throw new Error(`No video script for ${key}`);
   const v = exampleInputs(key);
@@ -410,6 +428,7 @@ export function narrate(key: string, own: boolean, confirm: boolean): Record<Sce
         : []),
       "Your scientist still checks the result, and can stop, change or rerun anything.",
     ],
+    demo,
     proof: [
       PROOF_LINES[s.proof] ?? "",
       s.proof === "agent_benchmark"

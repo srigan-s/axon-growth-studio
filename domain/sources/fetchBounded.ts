@@ -15,6 +15,13 @@ export const USER_AGENT =
 
 export class TransientFetchError extends Error {
   readonly transient = true;
+  constructor(
+    message: string,
+    /** How long the server asked us to wait before trying again, when it said. */
+    readonly retryAfterMs: number | null = null,
+  ) {
+    super(message);
+  }
 }
 
 export class PermanentFetchError extends Error {
@@ -46,6 +53,12 @@ function checkUrl(raw: string, allowedHosts: readonly string[]): URL {
     );
   }
   return url;
+}
+
+/** Only a number of seconds is read. A server that sends a date gets our usual pause. */
+function retryAfterMs(response: Response): number | null {
+  const seconds = Number(response.headers.get("retry-after") || Number.NaN);
+  return seconds >= 0 ? seconds * 1000 : null;
 }
 
 async function readCapped(response: Response, maxBytes: number): Promise<Uint8Array> {
@@ -129,7 +142,10 @@ export async function fetchBounded(
         continue;
       }
       if (response.status === 429 || response.status >= 500) {
-        throw new TransientFetchError(`Upstream status ${response.status}.`);
+        throw new TransientFetchError(
+          `Upstream status ${response.status}.`,
+          retryAfterMs(response),
+        );
       }
       if (!(request.okStatuses ?? [200]).includes(response.status)) {
         throw new PermanentFetchError(

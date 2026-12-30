@@ -726,6 +726,9 @@
   background: var(--elevated);
   border-radius: var(--radius);
 }
+.row + .customer {
+  margin-top: var(--s4);
+}
 .customer-steps {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -850,6 +853,112 @@
   }
   .customer-next strong {
     display: inline;
+  }
+}
+
+/* ---------- Demo to show them ---------- */
+.demo-picture {
+  display: block;
+  overflow: hidden;
+  background: #f1f1f1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.demo-picture img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  object-position: 50% 90%;
+}
+.demo-best {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4) var(--s5);
+  align-items: start;
+}
+.demo-best:has(.demo-picture) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.demo-best > h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.demo-best p {
+  max-width: 68ch;
+  margin: 0 0 var(--s3);
+}
+.demo-open {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  text-decoration: none;
+}
+.demo-open .demo-picture {
+  width: 100%;
+}
+.demo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+.demo-best .evidence {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-best mark {
+  padding: 1px 3px;
+  color: inherit;
+  font-weight: 600;
+  background: #ffe3a6;
+  border-radius: 4px;
+}
+.demo-also {
+  margin: var(--s5) 0 var(--s3);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+}
+.demo-more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sec > p.demo-note {
+  margin: var(--s5) 0 0;
+}
+.demo-more > li {
+  position: relative;
+}
+/* The title's link covers the whole card, so the picture opens the demo too. */
+.demo-more h4 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.demo-more .demo-picture {
+  margin-bottom: var(--s3);
+}
+.demo-more :is(h4, p) {
+  margin: 0 0 4px;
+}
+@media (max-width: 760px) {
+  .demo-best:has(.demo-picture),
+  .demo-more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo-more > li:has(.demo-picture) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--s3);
+    align-items: start;
+  }
+  .demo-more .demo-picture {
+    margin: 0;
   }
 }
 
@@ -2054,6 +2163,18 @@ html:has(.told-page) .intro {
   }
   .team-next > li {
     animation: rise 320ms var(--ease-out) calc(var(--i) * 60ms) backwards;
+  }
+  .demo-best {
+    animation: rise 320ms var(--ease-out);
+  }
+  .demo-more > li {
+    animation: rise 320ms var(--ease-out) calc(var(--i) * 60ms) backwards;
+  }
+  .demo-picture img {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  :is(.demo-open, .demo-more > li):hover img {
+    transform: scale(1.04);
   }
 
   .ready [data-on] > .ready-mark,

@@ -1,3 +1,4 @@
+import { isPaper, SUBJECTS } from "@/domain/examples";
 import { captionAt, cue, type Film, type Quote, type Scene } from "@/domain/film";
 import type { SceneKey } from "@/domain/film-script";
 import { PUBLISHED } from "@/domain/published";
@@ -31,6 +32,7 @@ import {
   W,
   wrap,
 } from "./draw";
+import { pictureOf } from "./picture";
 
 type Draw = (ctx: Ctx, film: Film, scene: Scene, t: number) => void;
 const RIGHT = W - M;
@@ -155,30 +157,46 @@ function fitBox(ctx: Ctx, s: string, sizes: number[], width: number, height: num
 }
 const KIND: Record<string, string> = {
   website: "Your website",
-  publication: "Paper",
   grant: "Grant",
   trial: "Clinical trial",
 };
 function quoteCard(
   ctx: Ctx,
   q: Quote,
-  o: { x: number; y: number; w: number; h: number; sizes: number[]; sweep: number },
+  o: { x: number; y: number; w: number; h: number; sizes: number[]; sweep: number; lead?: string },
 ) {
   box(ctx, o.x, o.y, o.w, o.h, { fill: INK.white, stroke: INK.border });
   const pad = 40;
-  const w = pill(ctx, KIND[q.sourceType] ?? "Public source", o.x + pad, o.y + 54, {
-    size: 25,
-    weight: 600,
-    color: INK.blue,
-    fill: INK.pale,
-  });
-  text(ctx, q.date ? formatDate(q.date) : "No date given", o.x + pad + w + 20, o.y + 63, {
+  let y = o.y;
+  if (o.lead) {
+    const { size, lines } = fit(ctx, o.lead, {
+      sizes: [40, 37, 34, 31, 28],
+      width: o.w - pad * 2,
+      max: 2,
+      weight: 600,
+    });
+    paragraph(ctx, lines, o.x + pad, y + 36 + size, { size, weight: 600, leading: 1.25 });
+    y += 26 + lines.length * size * 1.25;
+  }
+  const w = pill(
+    ctx,
+    isPaper(q) ? "Paper" : (KIND[q.sourceType] ?? "Public source"),
+    o.x + pad,
+    y + 54,
+    {
+      size: 25,
+      weight: 600,
+      color: INK.blue,
+      fill: INK.pale,
+    },
+  );
+  text(ctx, q.date ? formatDate(q.date) : "No date given", o.x + pad + w + 20, y + 63, {
     size: 25,
     color: INK.muted,
   });
-  const { size, lines } = fitBox(ctx, q.text, o.sizes, o.w - pad * 2, o.h - 160);
+  const { size, lines } = fitBox(ctx, q.text, o.sizes, o.w - pad * 2, o.y + o.h - y - 160);
   const step = size * LEADING;
-  const first = o.y + 96 + size;
+  const first = y + 96 + size;
   const parts = lines.flatMap((l, i) => {
     const a = Math.max(q.from, l.at);
     const b = Math.min(q.to, l.at + l.text.length);
@@ -191,7 +209,9 @@ function quoteCard(
     box(ctx, x - 3, first + p.i * step - size * 0.86, shown, size * 1.16, { r: 8, fill: YELLOW });
   }
   paragraph(ctx, lines, o.x + pad, first, { size, leading: LEADING });
-  text(ctx, clip(ctx, q.source, o.w - pad * 2, 24), o.x + pad, o.y + o.h - 30, {
+  const isTitle = q.source.includes(q.text.replace(/^… | …$/g, ""));
+  const source = isTitle ? "From its title" : q.source;
+  text(ctx, clip(ctx, source, o.w - pad * 2, 24), o.x + pad, o.y + o.h - 30, {
     size: 24,
     color: INK.muted,
   });
@@ -497,6 +517,107 @@ const axon: Draw = (ctx, film, scene, t) => {
         fill: INK.amberPale,
       }),
     );
+};
+
+/** A demo Mirror Physics shares, next to the sentence of theirs that it was picked for. */
+const demo: Draw = (ctx, film, scene, t) => {
+  if (!film.demo) return;
+  const { demo: d, why, quote } = film.demo;
+  const { name } = SUBJECTS[d.subject];
+  heading(
+    ctx,
+    scene,
+    t,
+    `A real Axon demo${why ? ` on ${name}` : ""}`,
+    "Mirror Physics' own, public",
+    true,
+  );
+  const [top, tall] = [226, 600];
+  const picture = pictureOf(d.image);
+  const wide = picture ? (tall * picture.width) / picture.height : 0;
+  if (picture)
+    enter(ctx, t, scene.start + 0.3, () => {
+      const zoom = mix(1.06, 1, ramp(t, scene.start + 0.3, 5));
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(M, top, wide, tall, 28);
+      ctx.clip();
+      ctx.imageSmoothingQuality = "high";
+      const [w, h] = [wide * zoom, tall * zoom];
+      ctx.drawImage(picture, M - (w - wide) / 2, top - (h - tall) / 2, w, h);
+      ctx.restore();
+      box(ctx, M, top, wide, tall, { stroke: INK.border });
+    });
+  enter(ctx, t, scene.start + 0.5, () => {
+    const page = d.page.replace(/^https:\/\/www\.|\/$/g, "");
+    text(ctx, page, M, top + tall + 42, { size: 30, weight: 600 });
+    text(ctx, "Open it there to see every step", M, top + tall + 80, {
+      size: 26,
+      color: INK.muted,
+    });
+  });
+
+  const x = M + (picture ? wide + 28 : 0);
+  const w = RIGHT - x;
+  const bottom = top + tall + (picture ? 84 : 0);
+  const title = fit(ctx, d.title, { sizes: [42, 38, 34], width: w - 80, max: 2, weight: 600 });
+  const under = 40 + title.lines.length * title.size * 1.2;
+  const h = under + (d.tools.length ? 100 : 36);
+  const card = { x, y: top, w, h: bottom - top - h - 28 };
+  enter(ctx, t, scene.start + 0.5, () => {
+    if (quote && why) {
+      quoteCard(ctx, quote, {
+        ...card,
+        sizes: BIG,
+        sweep: clamp((t - cue(scene, name)) / 0.9),
+        lead: why.replace(/(\S+) of those/, "$1\u00a0of\u00a0those"),
+      });
+      return;
+    }
+    box(ctx, x, top, w, card.h, { fill: INK.white, stroke: INK.border });
+    pill(ctx, "General example", x + 40, top + 54, {
+      size: 25,
+      weight: 600,
+      color: INK.blue,
+      fill: INK.pale,
+    });
+    const { size, lines } = fitBox(ctx, d.shows, [52, 48, 44, 40, 36], w - 80, card.h - 170);
+    paragraph(ctx, lines, x + 40, top + 100 + size, { size, leading: LEADING });
+    text(ctx, "It isn't about your own targets", x + 40, top + card.h - 30, {
+      size: 24,
+      color: INK.muted,
+    });
+  });
+  const begin = lineAt(scene, 1);
+  enter(ctx, t, begin - 0.2, () => {
+    const y = bottom - h;
+    box(ctx, x, y, w, h, { fill: INK.navy });
+    paragraph(ctx, title.lines, x + 40, y + 30 + title.size, {
+      size: title.size,
+      weight: 600,
+      color: INK.white,
+      leading: 1.2,
+    });
+    if (!d.tools.length) return;
+    const label = "Tools it ran";
+    const row = (size: number) =>
+      d.tools.reduce((n, s) => n + measure(ctx, s, size, 600) + 48, measure(ctx, label, size) + 20);
+    const size = [28, 26, 24].find((n) => row(n) <= w - 80) ?? 22;
+    const middle = y + under + 48;
+    text(ctx, label, x + 40, middle + size * 0.35, { size, color: INK.ice });
+    let left = x + 60 + measure(ctx, label, size);
+    for (const [i, tool] of d.tools.entries())
+      group(ctx, { alpha: ramp(t, begin + 0.8 + i * 0.4, 0.3) }, () => {
+        left +=
+          pill(ctx, tool, left, middle, {
+            size,
+            weight: 600,
+            pad: 18,
+            color: INK.navy,
+            fill: INK.ice,
+          }) + 12;
+      });
+  });
 };
 
 type Visual = (
@@ -1097,8 +1218,10 @@ const end: Draw = (ctx, film, scene, t) => {
     text(ctx, "Not made or approved by Mirror Physics", M, 400, { size: 46, color: INK.ice });
   });
   const credits = [
-    `Quotes: public sources about ${film.company}, word for word`,
-    "Axon results: Mirror Physics' own published tests",
+    "Quotes: word for word from public sources",
+    film.demo
+      ? "Axon demo and results: Mirror Physics' own, published"
+      : "Axon results: Mirror Physics' own published tests",
     film.own
       ? "Hours and dollars: entered by your team"
       : "Hours and dollars: example numbers, not results",
@@ -1132,6 +1255,7 @@ const DRAW: Record<SceneKey, Draw> = {
   evidence,
   today,
   axon,
+  demo,
   proof,
   time,
   money,

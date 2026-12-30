@@ -45,7 +45,7 @@ The hexagon is the shared shape. Each one stands for real data, never decoration
 | Score cells | Pilot tab, Pilot scorecard | One cell per question. Green with a tick is right, amber with a cross is wrong, white is still to ask. The bar below marks the target and the first try. The customer sees the same cells on their own page |
 | Voices | Pilot tab, Their feedback | One cell per person who answered. Green with a tick would keep using it |
 | Request cells | Overview, What customers ask for | The number of organizations that asked. Green once there are two |
-| Demo video | Outreach tab | One cell per public source, then one cell per hands-on hour. Dark green hours are given back, light green only at best |
+| Demo video | Outreach tab | One cell per public source, then one cell per hands-on hour. Dark green hours are given back, light green only at best. In between, Mirror Physics' picture of a demo sits beside the sentence that picked it |
 | Agent strip | Research | Seven agents in order, with the status of each |
 
 Every visual has the same facts in text nearby: the table, the score list or the agent list. Map cells are links, reached with one Tab stop and the arrow keys.
@@ -77,7 +77,7 @@ Every visual has the same facts in text nearby: the table, the score list or the
 | `app/_components/Teams.tsx` | Their other teams, how Axon fits each one and who could introduce you |
 | `app/_components/Ready.tsx`, `Scorecard.tsx`, `ResultPage.tsx` | What a pilot needs before it starts, whether it worked, and the page to show the next team |
 | `app/_components/FieldNotes.tsx` | What one organization asked for, and the list of every request on Overview |
-| `app/_components/FilmPlayer.tsx`, `film/` | The demo video: player and download, then the drawing, sound and file writing |
+| `app/_components/FilmPlayer.tsx`, `film/` | The demo video: player and download, then the drawing, the demo's picture, sound and file writing |
 | `app/_components/ui.tsx` | `Badge`, `Notice`, `EmptyState`, `Spinner` |
 | `app/_components/studio.tsx` | `Fit`, `StatusBadge`, `OrgLink`, `External`, `Select`, `Segments`, and the `useTask` and `useUrlState` hooks |
 
@@ -90,4 +90,4 @@ Every visual has the same facts in text nearby: the table, the score list or the
 
 ## What is not copied
 
-The style is matched; Mirror Physics' logo, wordmark, illustrations, page copy and private font file are not used. The hexagon artwork is drawn by `app/_components/HexField.tsx`. Keep the "Not a Mirror Physics product" notices visible on the landing, sign-in and studio pages, because the resemblance makes them more important.
+The style is matched; Mirror Physics' logo, wordmark, illustrations, page copy and private font file are not used. The one exception is the picture of each public demo, on the Axon match tab and in the demo video. It loads from Mirror Physics' site and is shown with where it came from. The only copy is the one inside a video someone downloads. If it can't load, the text stands alone. The hexagon artwork is drawn by `app/_components/HexField.tsx`. Keep the "Not a Mirror Physics product" notices visible on the landing, sign-in and studio pages, because the resemblance makes them more important.

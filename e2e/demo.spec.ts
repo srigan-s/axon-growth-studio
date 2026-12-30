@@ -29,7 +29,18 @@ const watch = (p: Page) => {
 };
 
 test.beforeAll(async ({ browser }) => {
-  page = watch(await (await browser.newContext()).newPage());
+  const context = await browser.newContext();
+  // The demo pictures live on Mirror Physics' site, so a plain green one stands in for them here.
+  const green =
+    "iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAIAAADJUWIXAAAAEElEQVR42mNgmBaFgkjkAwBRVhLBnxGeIwAAAABJRU5ErkJggg==";
+  await context.route("https://www.mirrorphysics.com/**", (r) =>
+    r.fulfill({
+      contentType: "image/png",
+      headers: { "access-control-allow-origin": "*" },
+      body: Buffer.from(green, "base64"),
+    }),
+  );
+  page = watch(await context.newPage());
 });
 
 test.afterAll(async () => {
@@ -69,6 +80,9 @@ test("searches, filters, pages and exports the directory", async () => {
   expect(rows.length).toBe(30);
   await page.goto("/organizations?q=relay");
   await expect(main().getByRole("link", { name: "Relay Therapeutics", exact: true })).toBeVisible();
+  // Both words also describe other companies' research, and those rank higher.
+  await page.goto("/organizations?q=structure+therapeutics");
+  await expect(main().locator(".org-tbl .org-link").first()).toHaveText("Structure Therapeutics");
 });
 
 test("shows hiring as unknown until the job boards are read", async () => {
@@ -173,6 +187,26 @@ test("shows an opportunity with evidence, hypothesis and unknowns, then records 
   ).toBeVisible();
 });
 
+test("shows the public Axon demo that fits their papers and links to it in the message", async () => {
+  const session = /^https:\/\/axon\.mirrorphysics\.com\/share\/\w+$/;
+  await tab("match");
+  const demo = main().locator("#demo");
+  await expect(demo.getByRole("link", { name: /^Open the demo/ })).toHaveAttribute("href", session);
+  await expect(demo.getByText(/^Why this one:.* of their .* mentions? /)).toBeVisible();
+  await expect(demo.locator("mark").first()).toBeVisible();
+  // Not pressed: it would read real papers.
+  await expect(demo.getByRole("button", { name: "Check their papers" })).toBeEnabled();
+  const tool = main().locator(".opp").first();
+  await expect(tool.getByRole("link", { name: /^See Axon do this/ })).toHaveAttribute(
+    "href",
+    session,
+  );
+  await tab("outreach");
+  await expect(main().locator("article.draft").first()).toContainText(
+    /public example of Axon .*: https:\/\/axon\.mirrorphysics\.com\/share\/\w+/,
+  );
+});
+
 test("estimates value from example numbers until a person enters real ones", async () => {
   await tab("match");
   const card = main().locator(".opp").first();
@@ -234,17 +268,32 @@ test("edits and exports the pilot proposal", async () => {
   expect(md).toMatch(/https:\/\//);
 });
 
-test("plays the demo video with this team's numbers and starts a download", async () => {
+test("plays the video with their demo and this team's numbers, and starts a download", async () => {
   await tab("outreach");
   const film = main().locator("#film");
   await film.getByRole("button", { name: "Play", exact: true }).click();
   await expect(film.getByRole("button", { name: "Pause" })).toBeVisible();
+  const demo = film.getByRole("button", { name: /^A real Axon demo/ });
+  await demo.click();
+  await expect(demo).toHaveAttribute("aria-current", "true");
+  const inPicture = () =>
+    film
+      .locator("canvas")
+      .evaluate((c: HTMLCanvasElement) =>
+        c.getContext("2d")?.getImageData(400, 520, 1, 1).data.slice(0, 3).join(),
+      );
+  await expect.poll(inPicture).toBe("0,150,90");
   await film.getByRole("button", { name: /^Money/ }).click();
   await expect(film.getByRole("slider")).toHaveAttribute("aria-valuetext", /^1:\d\d of 2:00$/);
   await film.getByRole("button", { name: "Pause" }).click();
   await expect(film.getByText("numbers entered for this team")).toBeVisible();
   await film.getByText("Words and sources").click();
   await expect(film.getByText("These are your team's own numbers.")).toBeVisible();
+  await expect(
+    film.getByText(/Your public work mentions .* a real Axon demo on them/),
+  ).toBeVisible();
+  const link = await film.locator('a[href*="axon.mirrorphysics.com/share/"]').getAttribute("href");
+  await expect(main().locator("article.draft").first()).toContainText(link ?? "no demo");
   // Making the whole file takes longer than this test should, so it stops once it has started.
   await film.getByRole("button", { name: "Download video" }).click();
   await expect(film.getByRole("progressbar", { name: "Making the video" })).toBeVisible();

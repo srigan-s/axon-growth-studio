@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_READ, type TeamPaper } from "../teams";
+import { TransientFetchError } from "./fetchBounded";
 import type { HttpClient } from "./http";
 import type { AdapterResult, RawContact, RawSource } from "./types";
 
@@ -11,6 +12,16 @@ export const DISCOVERY_TOPIC = TOPICS[0];
 const shortId = (id: string) => id.replace("https://openalex.org/", "");
 const withKey = (url: string, key?: string) =>
   key ? `${url}&api_key=${encodeURIComponent(key)}` : url;
+
+/** It answers 429 both when it is busy and when the day's free reads are used up. Only the wait it asks for tells them apart. */
+export function whyUnread(e: unknown): string {
+  const message = e instanceof Error ? e.message : String(e);
+  if (!/\b429\b/.test(message)) return message.slice(0, 240);
+  const wait = e instanceof TransientFetchError ? e.retryAfterMs : null;
+  return wait !== null && wait < 10 * 60_000
+    ? "OpenAlex is busy right now. Try again in a minute."
+    : "OpenAlex's free daily limit has run out. Try again tomorrow.";
+}
 
 const Institution = z.object({
   id: z.string(),
@@ -259,4 +270,51 @@ export async function getTeamPapers(
     if (total <= page * TEAM_PAGE) break;
   }
   return { papers: [...papers.values()], total };
+}
+
+/**
+ * Receptor signaling gets its own list, so the others can't crowd GPCRs out. The rest are the topics
+ * above, then antibodies, peptide synthesis, RNA interference, aptamers, nucleic acid chemistry and
+ * machine learning on proteins.
+ */
+const DEMO_TOPICS = [
+  "T11178",
+  [...TOPICS, "T11016", "T10911", "T10725", "T10207", "T10432", "T12254"].join("|"),
+];
+const DEMO_PAGE = 200;
+/** Up to this many papers all are read. Beyond it, only the newest of each list above. */
+const DEMO_READ_ALL = 5 * DEMO_PAGE;
+
+export type DemoPaper = { title: string; url: string; date: string | null; content: string };
+
+/**
+ * Papers from an organization and its labs, to pick demos from. They are listed and not searched for:
+ * without a key, a search costs ten times as much of the daily limit and is often turned away.
+ */
+export async function getDemoPapers(
+  http: HttpClient,
+  institutionId: string,
+  dates: { from: string; to: string },
+  apiKey?: string,
+): Promise<DemoPaper[]> {
+  const papers = new Map<string, DemoPaper>();
+  const list = async (page: number, topics?: string) => {
+    const url = `${BASE}/works?filter=authorships.institutions.lineage:${institutionId}${topics ? `,topics.id:${topics}` : ""},from_publication_date:${dates.from},to_publication_date:${dates.to}&sort=publication_date:desc&per-page=${DEMO_PAGE}&page=${page}&select=id,doi,title,publication_date,abstract_inverted_index`;
+    const reply = Page.parse(await http.json(withKey(url, apiKey)));
+    for (const item of reply.results) {
+      const w = Work.safeParse(item).data;
+      if (!w?.title) continue;
+      papers.set(w.id, {
+        title: plain(w.title),
+        url: w.doi ?? w.id,
+        date: w.publication_date ?? null,
+        content: plain(abstractFromIndex(w.abstract_inverted_index)),
+      });
+    }
+    return reply.meta?.count ?? reply.results.length;
+  };
+  const total = await list(1);
+  if (total > DEMO_READ_ALL) for (const topics of DEMO_TOPICS) await list(1, topics);
+  else for (let page = 2; page <= Math.ceil(total / DEMO_PAGE); page++) await list(page);
+  return [...papers.values()];
 }

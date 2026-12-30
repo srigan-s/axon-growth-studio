@@ -11,11 +11,12 @@ import type { Id } from "../../../../convex/_generated/dataModel";
 import { CAPABILITIES } from "../../../../domain/capabilities";
 import { RUBRICS } from "../../../../domain/explain";
 import { aboutThisTry, readFeedback } from "../../../../domain/feedback";
-import { saidYes } from "../../../../domain/journey";
+import { nothingToSend, saidYes } from "../../../../domain/journey";
 import { readScorecard } from "../../../../domain/pilot";
 import { DEFAULT_WEIGHTS, DIMENSION_LABELS, type Dimension } from "../../../../domain/scoring";
 import { human, OUTREACH_KINDS } from "../../../../domain/stages";
 import { CustomerSteps } from "../../../_components/CustomerSteps";
+import { DemoInMessage, Demos } from "../../../_components/Demos";
 import { DraftCard } from "../../../_components/DraftCard";
 import { MetricNote, RubricRules } from "../../../_components/explain";
 import { Feedback } from "../../../_components/Feedback";
@@ -391,7 +392,9 @@ function FitTab({ d }: { d: Data }) {
 }
 
 function MatchTab({ d }: { d: Data }) {
+  const { workspaceId } = useWorkspace();
   const [all, setAll] = useState(false);
+  const demos = useQuery(api.demos.get, { workspaceId, organizationId: d.org._id });
   const claims = new Map(d.claims.map((c) => [c.ref, c]));
   const work = new Map<string, Claim[]>();
   for (const c of d.claims)
@@ -399,12 +402,16 @@ function MatchTab({ d }: { d: Data }) {
       work.set(c.claimKey, [...(work.get(c.claimKey) ?? []), c]);
   if (!work.size && !d.assessment?.matches.length)
     return (
-      <EmptyState title="No workflows found">
-        No public source describes a computational workflow for this organization.
-      </EmptyState>
+      <>
+        <Demos organizationId={d.org._id} />
+        <EmptyState title="No workflows found">
+          No public source describes a computational workflow for this organization.
+        </EmptyState>
+      </>
     );
   return (
     <>
+      <Demos organizationId={d.org._id} />
       <Section id="opps" title="Where Axon might help" tone="bare">
         <MetricNote of={["match", "value"]} />
         {d.opportunities.length ? (
@@ -418,6 +425,7 @@ function MatchTab({ d }: { d: Data }) {
                   d.assessment?.matches.find((m) => m.capabilityKey === x.capabilityKey)
                     ?.components ?? null
                 }
+                demos={demos?.matches}
                 sourceUrl={(k) => d.sources.find((s) => s.key === k) ?? null}
               />
             ))}
@@ -510,10 +518,14 @@ function MatchTab({ d }: { d: Data }) {
 function Contacts({ d }: { d: Data }) {
   const [all, setAll] = useState(false);
   if (!d.contacts.length)
-    return (
+    return d.org.researchStatus === "completed" ? (
       <EmptyState title="No contacts found">
         Public sources did not name a relevant person with a clear role here. No names or email
         addresses are guessed.
+      </EmptyState>
+    ) : (
+      <EmptyState title="No contacts yet">
+        Run research first. It lists people that public sources name in a relevant role.
       </EmptyState>
     );
   return (
@@ -572,6 +584,7 @@ function OutreachTab({ d }: { d: Data }) {
   const [kind, setKind] = useState<(typeof OUTREACH_KINDS)[number]>("pilot_invitation");
   const [to, setTo] = useState("");
   const [cap, setCap] = useState("");
+  const about = cap || d.opportunities.find((o) => o.review !== "dismissed")?.capabilityKey;
   return (
     <>
       <FilmPlayer data={d} />
@@ -627,11 +640,10 @@ function OutreachTab({ d }: { d: Data }) {
             <button type="submit" className="btn btn-primary" disabled={busy !== null}>
               {busy ? "Writing…" : "Write draft"}
             </button>
+            {about ? <DemoInMessage organizationId={d.org._id} capabilityKey={about} /> : null}
           </form>
         ) : (
-          <EmptyState title="Nothing to write about yet">
-            A draft must cite an observed workflow. Run research first.
-          </EmptyState>
+          <EmptyState title="Nothing to write about yet">{nothingToSend(d.org)}</EmptyState>
         )}
         <div className="stack">
           {d.drafts.map((x, i) => (
