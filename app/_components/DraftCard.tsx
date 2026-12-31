@@ -6,6 +6,7 @@ import { Check, Copy, Download } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { RESEARCH_MODEL_NAME } from "../../domain/budget";
 import { human } from "../../domain/stages";
 import { download, slug } from "../_lib/csv";
 import { formatTimestamp } from "../_lib/format";
@@ -113,6 +114,12 @@ export function DraftCard({
             <div className="letter-body">{d.body}</div>
           </div>
         )}
+        {d.origin === "model" && !form ? (
+          <p className="muted small">
+            Written by {RESEARCH_MODEL_NAME} from their own work, and checked by code. You decide if
+            it goes out.
+          </p>
+        ) : null}
         {issues?.length && !ready ? (
           <Notice tone="warning" title="Fix before review">
             <ul>

@@ -9,7 +9,8 @@ export type OutreachKind = (typeof OUTREACH_KINDS)[number];
 export type Draft = { subject: string; body: string; claimRefs: string[] };
 
 const SIGN_OFF = "Best regards,\n[Your name]\n[Your role]";
-const AXON =
+/** The one sentence that says what Axon is. A model may never put it in other words. */
+export const AXON =
   "Axon, from Mirror Physics, is an agent environment for preclinical discovery that runs scientific tools and keeps an auditable record of each step.";
 
 /**

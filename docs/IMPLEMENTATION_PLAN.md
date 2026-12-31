@@ -21,5 +21,5 @@ What was measured and what is still untested: [EVALUATION.md](EVALUATION.md) and
 Decisions
 
 - **Convex instead of PostgreSQL and pgvector.** The brief says to keep the existing stack unless it is a limitation. The directory is a few hundred rows, so relational scale and vector search are not needed. Similarity is TF-IDF and is labelled as lexical.
-- **Claude instead of OpenAI.** The Anthropic client and spend ledger already existed. Every agent also has a rules-only path, so no key is needed to use the app.
-- **Scores are computed in code, never by a model.** A model may propose claims; the verifier decides whether they count.
+- **Claude first, OpenAI later.** The Anthropic client and spend ledger already existed. On 2026-12-31 the seven research agents moved to OpenAI. Claude stays as the paid choice for picking demos. Every agent also has a rules-only path, so no key is needed to use the app.
+- **Scores are computed in code, never by a model.** A model may propose claims and wording; code decides whether they count.

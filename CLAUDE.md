@@ -7,7 +7,7 @@ Read README.md and docs/ARCHITECTURE.md first. This is an independent demonstrat
 - Never invent organizations, papers, grants, contacts, results or product capabilities.
 - `domain/capabilities.ts` holds what Mirror Physics publishes, with a URL. Label anything else as inferred or not documented.
 - Show unknown as unknown, never as zero. Keep fact, inference and hypothesis apart. A published limitation is not evidence of an internal problem.
-- Scores, matches and approvals are deterministic code. A model may only propose claims, and the verifier decides whether they count.
+- Scores, capability matches and approvals are deterministic code. A model may only propose: claims, a description, questions, wording and which demo to show. The verifier decides whether a claim counts, and code checks every other answer before it is saved (quotes are in the source, no new number or link, the fixed sentences are still there). If a check fails, what the rules wrote stays.
 
 ## Engineering
 

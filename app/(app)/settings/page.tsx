@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { ROLES } from "../../../domain/authz";
+import { RESEARCH_MODEL_NAME } from "../../../domain/budget";
 import { CATALOG_VERSION } from "../../../domain/capabilities";
 import { human } from "../../../domain/stages";
 import { Evaluation } from "../../_components/Evaluation";
@@ -270,9 +271,11 @@ function Budget() {
         <Notice
           compact
           title={
-            s.modelAvailable
-              ? "AI reading is available."
-              : "No AI key is set. Research uses rules only and costs nothing."
+            !s.modelAvailable
+              ? "No OpenAI key is set. Research uses rules only and costs nothing."
+              : s.aiLimit
+                ? `${s.aiLimit}. Research uses rules only until you raise it.`
+                : `The seven research agents use ${RESEARCH_MODEL_NAME}. A run costs a few cents.`
           }
         />
       </Section>

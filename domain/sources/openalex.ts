@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_READ, type TeamPaper } from "../teams";
+import { plain } from "../text";
 import { TransientFetchError } from "./fetchBounded";
 import type { HttpClient } from "./http";
 import type { AdapterResult, RawContact, RawSource } from "./types";
@@ -32,6 +33,7 @@ const Institution = z.object({
   type: z.string().nullish(),
   homepage_url: z.string().nullish(),
   works_count: z.number().nullish(),
+  topics: z.array(z.object({ display_name: z.string(), count: z.number() })).nullish(),
   geo: z
     .object({
       city: z.string().nullish(),
@@ -70,6 +72,8 @@ export type InstitutionRecord = {
   country: string | null;
   countryCode: string | null;
   worksCount: number | null;
+  /** What its works are most often about. Only filled when a single record is looked up. */
+  topics: { name: string; works: number }[];
 };
 
 const FIELDS =
@@ -93,6 +97,7 @@ function toRecord(raw: unknown): InstitutionRecord | null {
     country: r.geo?.country ?? null,
     countryCode: r.geo?.country_code ?? null,
     worksCount: r.works_count ?? null,
+    topics: (r.topics ?? []).map((t) => ({ name: t.display_name, works: t.count })),
   };
 }
 // One malformed record must not discard the page.
@@ -139,7 +144,7 @@ export async function getInstitutions(
 ): Promise<InstitutionRecord[]> {
   const out: InstitutionRecord[] = [];
   for (let i = 0; i < ids.length; i += 50) {
-    const url = `${BASE}/institutions?filter=openalex:${ids.slice(i, i + 50).join("|")}&per-page=50&select=${FIELDS}`;
+    const url = `${BASE}/institutions?filter=openalex:${ids.slice(i, i + 50).join("|")}&per-page=50&select=${FIELDS},topics`;
     out.push(...toRecords(Page.parse(await http.json(withKey(url, apiKey))).results));
   }
   return out;
@@ -151,12 +156,6 @@ export function abstractFromIndex(index: Record<string, number[]> | null | undef
   for (const [word, positions] of Object.entries(index)) for (const p of positions) words[p] = word;
   return words.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 }
-
-const plain = (s: string) =>
-  s
-    .replace(/<[^>]+>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
 
 export function parseWorks(raw: unknown[], institutionId: string): AdapterResult {
   const sources: RawSource[] = [];

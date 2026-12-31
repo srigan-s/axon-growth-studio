@@ -8,10 +8,11 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
+import { modelName } from "../../../../domain/budget";
 import { CAPABILITIES } from "../../../../domain/capabilities";
 import { RUBRICS } from "../../../../domain/explain";
 import { aboutThisTry, readFeedback } from "../../../../domain/feedback";
-import { nothingToSend, saidYes } from "../../../../domain/journey";
+import { nothingToSend } from "../../../../domain/journey";
 import { readScorecard } from "../../../../domain/pilot";
 import { DEFAULT_WEIGHTS, DIMENSION_LABELS, type Dimension } from "../../../../domain/scoring";
 import { human, OUTREACH_KINDS } from "../../../../domain/stages";
@@ -26,6 +27,7 @@ import { HexScore } from "../../../_components/HexScore";
 import { JobsFact, OpenJobs } from "../../../_components/Jobs";
 import { Meter, PageHeader, ScoreRing, Section } from "../../../_components/kit";
 import { Opportunity } from "../../../_components/Opportunity";
+import { Plan } from "../../../_components/Plan";
 import { Proposal } from "../../../_components/Proposal";
 import { Ready } from "../../../_components/Ready";
 import { RunView } from "../../../_components/RunView";
@@ -83,7 +85,7 @@ function useStartResearch(d: Data) {
     begin: () =>
       task.run(
         "research",
-        () => start({ workspaceId, organizationId: d.org._id, fresh: true, mode: "rules" }),
+        () => start({ workspaceId, organizationId: d.org._id, fresh: true }),
         "Research started",
       ),
   };
@@ -241,6 +243,14 @@ function FitTab({ d }: { d: Data }) {
   return (
     <div className="grid-main">
       <div>
+        {o.about ? (
+          <Section id="who" title="Who they are">
+            <p>{o.about.text}</p>
+            <p className="muted small written-by">
+              Written by {modelName(o.about.model)} from public records.
+            </p>
+          </Section>
+        ) : null}
         {a ? (
           <>
             <Section id="dims" title="How well it fits">
@@ -260,6 +270,15 @@ function FitTab({ d }: { d: Data }) {
                       : ""}{" "}
                     A dashed wedge is unknown, not zero.
                   </p>
+                  {a.note ? (
+                    <div className="fit-note">
+                      <h3>In plain words</h3>
+                      <p>{a.note.text}</p>
+                      <p className="muted small written-by">
+                        Written by {modelName(a.note.model)}. The scores themselves are fixed math.
+                      </p>
+                    </div>
+                  ) : null}
                   <MetricNote of={["fit", "coverage"]} />
                 </div>
               </div>
@@ -672,16 +691,18 @@ function PilotTab({ d }: { d: Data }) {
   const organizationId = d.org._id;
   const pilot = useQuery(api.pilots.get, { workspaceId, organizationId });
   const said = useQuery(api.feedback.forOrg, { workspaceId, organizationId });
+  const plan = useQuery(api.plans.forOrg, { workspaceId, organizationId });
   const card = pilot?.cards[0];
   const heard = readFeedback(aboutThisTry(said?.answers ?? [], card));
   const passed = Boolean(card?.tries && readScorecard(card).passed);
   return (
     <>
-      <div className="no-print">
-        {!pilot || !said ? (
+      <div className="pilot-cards no-print">
+        {!pilot || !said || !plan ? (
           <Loading what="pilot" />
-        ) : saidYes(d.org.stage, Boolean(pilot.ready.length || card)) ? (
+        ) : plan.mayStart ? (
           <>
+            <Plan organizationId={organizationId} plan={plan} />
             <Ready organizationId={organizationId} ready={pilot.ready} />
             <Scorecard
               organizationId={organizationId}
@@ -694,9 +715,10 @@ function PilotTab({ d }: { d: Data }) {
           </>
         ) : (
           <Notice title="The pilot starts when they say yes">
-            Send them their video first, then write down their answer at the top of this page.{" "}
-            <Link className="link" href={orgHref(organizationId, "outreach#film")}>
-              Open the video
+            Send them their page first. When they press yes there, this opens by itself. You can
+            also write down their answer at the top.{" "}
+            <Link className="link" href={orgHref(organizationId, "outreach#page")}>
+              Open their page
             </Link>
           </Notice>
         )}
@@ -785,8 +807,12 @@ function HistoryTab({ d }: { d: Data }) {
                   </span>
                   {e.note ? <p>{e.note}</p> : null}
                   <span className="sub">
-                    {e.actor.startsWith("system") ? "Research workflow" : "Person"},{" "}
-                    {formatTimestamp(e.at)}
+                    {e.actor.startsWith("system")
+                      ? "Research workflow"
+                      : e.actor.startsWith("customer")
+                        ? "The customer"
+                        : "Person"}
+                    , {formatTimestamp(e.at)}
                   </span>
                 </li>
               ))}

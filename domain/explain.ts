@@ -165,36 +165,42 @@ export const AGENTS = [
     job: "Confirms who they are",
     reads: "The OpenAlex registry and their official website",
     produces: "A confirmed name, location and website text",
+    ai: "says who they are in plain words, and reads their website for work the word search missed",
   },
   {
     key: "scientific",
     job: "Finds the science they publish",
     reads: "OpenAlex and Europe PMC papers",
     produces: "Papers that show their workflows, tools and molecule types",
+    ai: "reads up to 12 of their papers for work the word search missed",
   },
   {
     key: "commercial",
     job: "Finds funding and activity",
     reads: "NIH RePORTER grants and ClinicalTrials.gov",
     produces: "Active grants, trials and named investigators",
+    ai: "reads their grants and trials for work the word search missed",
   },
   {
     key: "verification",
     job: "Checks every claim",
     reads: "Everything the first three stored",
     produces: "Claims kept or rejected with a reason, and ranked contacts",
+    ai: "takes a second look at every claim the AI proposed",
   },
   {
     key: "fit",
     job: "Scores the organization",
     reads: "Only claims that passed the checks",
     produces: "The six fit scores, fit and coverage",
+    ai: "puts the score into plain words. The score itself is fixed math",
   },
   {
     key: "architect",
     job: "Works out where Axon could help",
     reads: "Checked claims and Axon's public capabilities",
     produces: "Capability matches and a pilot proposal",
+    ai: "writes up to three questions about their own published work",
   },
   {
     key: "outreach",
@@ -202,5 +208,6 @@ export const AGENTS = [
     reads: "The strongest match and its sources",
     produces:
       "A draft for a person to approve, if this is a prospect with fit of 25 or more. It never sends",
+    ai: "writes the message around their own work. A person must approve it",
   },
 ] as const;

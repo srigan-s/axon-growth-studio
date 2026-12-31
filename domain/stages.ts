@@ -15,7 +15,7 @@ export const STAGES = [
   "archived",
 ] as const;
 export type Stage = (typeof STAGES)[number];
-/** These describe events in the real world, so only a person can set them. */
+/** These describe events in the real world, so only a person sets them: one of us, or the customer on their own page. */
 export const HUMAN_ONLY_STAGES: readonly string[] = [
   "qualified",
   "contacted",

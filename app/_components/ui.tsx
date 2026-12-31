@@ -1,5 +1,6 @@
-import { AlertTriangle, Info } from "lucide-react";
+import { AlertTriangle, ExternalLink, Info } from "lucide-react";
 import type { ReactNode } from "react";
+import { safeHttpUrl } from "../_lib/format";
 
 export type Tone = "neutral" | "success" | "warning" | "error" | "accent";
 
@@ -93,5 +94,17 @@ export function EmptyState({
       {children ? <p>{children}</p> : null}
       {action ? <div className="empty-action">{action}</div> : null}
     </div>
+  );
+}
+
+export function External({ href, children }: { href: string; children: ReactNode }) {
+  const url = safeHttpUrl(href);
+  if (!url) return <span>{children}</span>;
+  return (
+    <a className="ext" href={url} target="_blank" rel="noreferrer noopener">
+      {children}
+      <ExternalLink size={12} aria-hidden />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   );
 }

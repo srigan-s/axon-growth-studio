@@ -230,6 +230,30 @@
   max-width: 52ch;
   margin: 0;
 }
+.fit-note {
+  margin-top: var(--s4);
+}
+.fit-note h3 {
+  margin: 0 0 4px;
+}
+.sec > p.written-by,
+.fit-note > .written-by {
+  margin: 6px 0 0;
+}
+.agent-ai {
+  margin-bottom: var(--s2);
+}
+.agent-model {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  color: var(--accent-strong);
+  font-size: var(--text-meta);
+  font-weight: 450;
+  background: var(--blue-soft);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
 .hexscore {
   display: block;
   width: 100%;
@@ -962,6 +986,54 @@
   }
 }
 
+/* What the AI agent does to pick one, live and afterwards. */
+.demo-looking {
+  margin: 0 0 var(--s5);
+  padding: var(--s4);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.demo-looking > p {
+  margin: 0;
+}
+.demo-trail,
+.demo-trail ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-trail > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s2);
+  margin-top: var(--s3);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+.demo-trail > li > svg {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.demo-trail p {
+  margin: 0;
+}
+.demo-trail ul li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+.demo-trail ul svg {
+  margin-top: 4px;
+}
+.demo-trail .yes svg {
+  color: var(--success);
+}
+.demo-trail .no {
+  color: var(--muted);
+}
+
 /* ---------- Other teams ---------- */
 .team-map {
   display: grid;
@@ -1125,8 +1197,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.ready[data-three] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--s4) 0;
+}
 @media (max-width: 560px) {
-  .ready {
+  .ready,
+  .ready[data-three] {
     grid-template-columns: minmax(0, 1fr);
   }
   .ready > li {
@@ -1627,6 +1704,53 @@
 .said-link .btn svg {
   margin-right: 6px;
 }
+/* With a code beside it, for a phone in the room. */
+.private {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s4) var(--s5);
+  padding: var(--s4) var(--s5);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+.private:not(:has(.private-code)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.private + p.muted {
+  margin: var(--s4) 0 0;
+}
+.private .said-link {
+  padding: 0;
+  background: none;
+}
+.private-code {
+  display: grid;
+  gap: var(--s2);
+  width: 176px;
+  margin: 0;
+}
+/* Holds the place while the app looks up its Wi-Fi address. */
+.private-code::before {
+  content: "";
+  aspect-ratio: 1;
+}
+.private-code[data-ready]::before {
+  content: none;
+}
+.private-code svg {
+  display: block;
+  background: #fff;
+  border-radius: var(--radius-sm);
+}
+.private-code path {
+  fill: #0b1220;
+  shape-rendering: crispEdges;
+}
+.private-code figcaption {
+  font-size: var(--text-meta);
+  line-height: 1.4;
+}
 .said-start {
   justify-content: space-between;
 }
@@ -1681,13 +1805,33 @@
   margin: var(--s3) 0 0;
   overflow-wrap: anywhere;
 }
-.said .btn {
+.said li > p:first-child {
+  margin-top: 0;
+}
+.said p .btn {
   margin-left: 4px;
 }
+.said form {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  margin-top: var(--s3);
+}
+.said form .field {
+  width: 100%;
+  margin: 0;
+}
+.said textarea {
+  background: var(--surface);
+}
 @media (max-width: 720px) {
+  .private,
   .said-link,
   .said-sum {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .private-code {
+    display: none;
   }
   .said-sum p + p {
     grid-column: 1;
@@ -1799,14 +1943,14 @@ html:has(.told-page) .intro {
 .told h2 {
   margin: 0;
 }
-.told svg {
+.told > svg {
   width: 72px;
   height: 78px;
 }
-.told polygon {
+.told > svg polygon {
   fill: var(--success);
 }
-.told path {
+.told > svg path {
   fill: none;
   stroke: #fff;
   stroke-width: 4;
@@ -1819,6 +1963,594 @@ html:has(.told-page) .intro {
   }
   .told-use {
     gap: var(--s2);
+  }
+}
+
+/* ---------- The page we send a company ---------- */
+.told-page :is(input, textarea) {
+  /* An iPhone zooms the page in when someone types in anything smaller. */
+  font-size: 16px;
+}
+.for-page {
+  width: min(100%, 780px);
+}
+.for-page .ext {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.for-main,
+.for-main > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+}
+.for-main > header {
+  gap: var(--s2);
+}
+.for-main > header h1 {
+  margin: 0;
+}
+.for-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  font-weight: 600;
+  background: var(--amber-soft);
+  border-radius: var(--radius-sm);
+}
+.for-film .film {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+}
+.for-film .film-chapters {
+  flex-flow: row wrap;
+}
+.for-film .film-chapters button {
+  width: auto;
+  white-space: nowrap;
+}
+.for-film .film-chapters .num {
+  display: none;
+}
+.for-film > .sub {
+  margin: var(--s3) 0 0;
+}
+.for-turn {
+  display: none;
+}
+.for-demo {
+  display: grid;
+  gap: var(--s4) var(--s5);
+  align-items: start;
+}
+.for-demo:has(.demo-picture) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.for-demo > div {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+.for-demo h3 {
+  margin: 0;
+}
+.told-page .for-free {
+  margin-bottom: var(--s4);
+}
+.for-ask [data-yes] {
+  color: var(--action-ink);
+  background: var(--action);
+  border-color: var(--action);
+}
+.for-ask [data-yes]:hover {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+.for-ask button:disabled {
+  opacity: 0.6;
+}
+.told h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.told:focus {
+  outline: none;
+}
+.told[data-answer="later"],
+.told[data-answer="no"] {
+  background: var(--elevated);
+}
+.for-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s2);
+  width: min(100%, 480px);
+  text-align: left;
+}
+.for-note .field {
+  margin: 0;
+}
+.for-note .field > span {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.for-note :is(input, .btn) {
+  min-height: 48px;
+}
+.for-note .sub {
+  grid-column: 1 / -1;
+}
+.for-later,
+.for-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+}
+.for-later .btn,
+.for-more .btn {
+  min-height: 44px;
+}
+.for-page .sec > :is(.said-link, .notice) {
+  margin-top: var(--s4);
+}
+
+/* ---------- Their questions ---------- */
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  scroll-margin-top: var(--s3);
+}
+.talk:focus {
+  outline: none;
+}
+.talk h2 {
+  margin: 0 0 calc(-1 * var(--s2));
+}
+.talk-log {
+  position: relative;
+}
+/* Still there while empty, so a screen reader notices the first answer. */
+.talk-log:empty {
+  margin-top: calc(-1 * var(--s4));
+}
+.talk-log > ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talk-log li {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  scroll-margin-top: var(--s4);
+}
+.talk-q,
+.talk-a {
+  max-width: 92%;
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+  background: var(--elevated);
+  border-radius: 20px 20px 20px 4px;
+}
+.talk-q {
+  justify-self: end;
+  color: var(--action-ink);
+  background: var(--action);
+  border-radius: 20px 20px 4px;
+}
+.talk-a {
+  display: grid;
+  gap: var(--s2);
+}
+.talk-person {
+  background: var(--accent-soft);
+}
+.talk-from {
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+.talk-wait {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--text-meta);
+}
+.talk-next {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+.talk-next:empty {
+  display: none;
+}
+.talk-next h3 {
+  margin: 0 0 calc(-1 * var(--s1));
+  color: var(--muted);
+  font-size: var(--text-meta);
+  font-weight: 500;
+}
+.talk-next ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talk-next li button {
+  min-height: 44px;
+  padding: var(--s2) var(--s4);
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  border-radius: 22px;
+  cursor: pointer;
+}
+.talk-next li button:hover {
+  background: var(--accent-soft);
+}
+.talk-next .link {
+  min-height: 28px;
+}
+.talk-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: var(--s2);
+}
+.talk-form input {
+  min-height: 48px;
+  padding: 0 18px;
+  color: var(--text);
+  font-family: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+.talk-form button {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  color: var(--action-ink);
+  background: var(--action);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.talk-form button:disabled {
+  opacity: 0.6;
+}
+.talk .sub {
+  margin: 0;
+}
+.talk-open {
+  position: fixed;
+  right: max(var(--s4), env(safe-area-inset-right));
+  bottom: calc(var(--s4) + env(safe-area-inset-bottom));
+  z-index: 5;
+  min-height: 52px;
+  padding: 0 20px;
+  font-size: 16px;
+  box-shadow: 0 6px 20px rgb(16 33 63 / 28%);
+}
+@media (min-width: 1080px) {
+  .for-page {
+    grid-template-columns: minmax(0, 720px) 380px;
+    justify-content: center;
+    width: min(100%, 1200px);
+  }
+  .for-page > :not(.for-main, .talk) {
+    grid-column: 1 / -1;
+  }
+  .talk {
+    position: sticky;
+    top: var(--s5);
+    align-self: start;
+    max-height: calc(100dvh - 2 * var(--s5));
+  }
+  .talk-log {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .talk-open {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .for-demo:has(.demo-picture) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .for-demo .demo-picture img {
+    aspect-ratio: 16 / 10;
+  }
+  .for-demo .btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .for-ask {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .for-ask [data-yes] {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .for-film .film-picture,
+  .for-film .film-chapters {
+    margin-inline: calc(-1 * var(--s4));
+  }
+  .for-film :is(canvas, .film-surface) {
+    border-radius: 0;
+  }
+  .for-film .film-chapters {
+    flex-wrap: nowrap;
+    padding-inline: var(--s2);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .for-turn {
+    display: block;
+  }
+}
+/* A phone held sideways: the whole picture fits the screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .for-film .film-box {
+    width: min(100%, calc(100dvh * 16 / 9));
+    margin-inline: auto;
+  }
+  .talk-open {
+    display: none;
+  }
+}
+
+/* ---------- Their plan ---------- */
+.plan {
+  display: grid;
+  gap: var(--s5);
+  margin: 0 0 var(--s4);
+  padding: 0;
+  list-style: none;
+}
+.plan > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--s4);
+}
+.plan > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 44px;
+  bottom: calc(-1 * var(--s5));
+  left: 19px;
+  width: 2px;
+  background: var(--border);
+}
+.plan > li[data-state="done"]::before {
+  background: var(--success);
+}
+.plan-mark {
+  width: 40px;
+  height: 44px;
+}
+.plan-mark polygon {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.plan-mark text {
+  fill: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.plan-mark path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan [data-state="now"] .plan-mark polygon {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.plan [data-state="now"] .plan-mark text {
+  fill: #fff;
+}
+.plan [data-state="done"] .plan-mark polygon {
+  fill: var(--success);
+  stroke: var(--success);
+}
+.plan h3 {
+  margin: 0;
+  font-size: var(--text-section);
+}
+.plan p {
+  margin: 0;
+}
+.plan ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  margin: var(--s1) 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+  list-style: none;
+}
+.plan-here {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s2) 0;
+  padding: var(--s3) var(--s4);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+.plan-days {
+  width: 100%;
+}
+.plan-days polygon {
+  fill: var(--surface);
+  stroke: var(--accent-line);
+  stroke-width: 1.2;
+}
+.plan-days [data-on] {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+/* On our side: what they need for the next step. */
+.plan-both {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--s5);
+}
+.plan-next {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5) var(--s5);
+  background: var(--elevated);
+  border-radius: var(--radius);
+}
+.plan-next h3,
+.plan-next p {
+  margin: 0;
+}
+.plan-next > ul {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-next li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--s3);
+}
+.plan-next li > svg {
+  width: 32px;
+  height: 35px;
+}
+.plan-next li polygon {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.plan-next li text {
+  fill: var(--text);
+  font-size: 19px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.plan-next li path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan-next [data-met="true"] polygon {
+  fill: var(--success);
+  stroke: var(--success);
+}
+.plan-next [data-met="true"] path {
+  stroke: #fff;
+}
+.plan-next li .row {
+  flex-wrap: nowrap;
+  margin-top: var(--s2);
+}
+.plan-next li .field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.plan-start {
+  align-items: end;
+}
+.plan-start .field {
+  margin: 0;
+}
+
+/* Everyone who said yes, under the step they are on. */
+.board,
+.board ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--s4);
+}
+.board > li {
+  padding: var(--s4);
+  background: var(--elevated);
+  border-radius: var(--radius);
+}
+.board h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--s3);
+  font-size: var(--text-component);
+}
+.board h3 .num {
+  color: var(--muted);
+}
+.board > li > ul {
+  display: grid;
+  gap: var(--s3);
+}
+.board > li > ul > li {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.board p {
+  margin: 0;
+}
+.board ul ul li {
+  padding-left: 1.1em;
+  text-indent: -1.1em;
+}
+.board ul ul li::before {
+  content: "⬡ ";
+  color: var(--accent);
+}
+@media (max-width: 1100px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .plan-both,
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board [data-empty] {
+    display: none;
   }
 }
 
@@ -1919,7 +2651,8 @@ html:has(.told-page) .intro {
 
 /* ---------- Motion ---------- */
 /* ---------- Demo video on Pilot ---------- */
-.film-card {
+.film-card,
+.pilot-cards {
   margin-bottom: var(--s5);
 }
 .film {

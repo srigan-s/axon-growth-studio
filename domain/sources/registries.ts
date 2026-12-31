@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeName } from "../entity";
+import { plain } from "../text";
 import type { HttpClient } from "./http";
 import type { AdapterResult, RawContact, RawSource } from "./types";
 
@@ -59,7 +60,7 @@ export async function getEuropePmc(http: HttpClient, orgName: string): Promise<A
     );
     if (!affiliated.some(Boolean)) continue;
     const lead = affiliated[0] || affiliated.at(-1);
-    const title = r.title.replace(/<[^>]+>/g, "").trim();
+    const title = plain(r.title);
     const url = r.doi
       ? `https://doi.org/${r.doi}`
       : `https://europepmc.org/article/${r.source}/${r.id}`;
@@ -68,13 +69,7 @@ export async function getEuropePmc(http: HttpClient, orgName: string): Promise<A
       provider: "europepmc",
       sourceType: "publication",
       title,
-      content: clip(
-        (r.abstractText ?? "")
-          .replace(/<[^>]+>/g, " ")
-          .replace(/\s+/g, " ")
-          .trim(),
-        6000,
-      ),
+      content: clip(plain(r.abstractText ?? "", " "), 6000),
       url,
       publishedAt: r.firstPublicationDate ?? null,
       attribution: lead ? "lead" : "contributing",

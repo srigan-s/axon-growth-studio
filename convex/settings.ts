@@ -1,9 +1,10 @@
 import { v } from "convex/values";
 import { CAPABILITIES } from "../domain/capabilities";
 import { mutation, query } from "./_generated/server";
-import { budgetRow, readBudget } from "./budget";
+import { aiLimit, budgetRow, readBudget } from "./budget";
 import { assertOwned, audit, requireMember } from "./lib/auth";
 import { fail } from "./lib/errors";
+import { hasResearchKey } from "./lib/models";
 
 export const get = query({
   args: { workspaceId: v.id("workspaces") },
@@ -11,9 +12,11 @@ export const get = query({
     await requireMember(ctx, workspaceId);
     const { limitMicros, spentMicros, reservedMicros, realRunsStarted, realRunsLimit } =
       await readBudget(ctx, workspaceId);
+    const budget = { limitMicros, spentMicros, reservedMicros, realRunsStarted, realRunsLimit };
     return {
-      budget: { limitMicros, spentMicros, reservedMicros, realRunsStarted, realRunsLimit },
-      modelAvailable: Boolean(process.env.ANTHROPIC_API_KEY),
+      budget,
+      modelAvailable: hasResearchKey(),
+      aiLimit: hasResearchKey() ? aiLimit(budget) : null,
       openAlexKey: Boolean(process.env.OPENALEX_API_KEY),
     };
   },

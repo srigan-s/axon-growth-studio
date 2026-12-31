@@ -23,6 +23,13 @@ export const decode = (s: string) =>
     return ENTITIES[code.toLowerCase()] ?? whole;
   });
 
+/** Text without its markup. Some records store their tags escaped, as &lt;sup&gt;. */
+export const plain = (s: string, gap = "") =>
+  decode(s)
+    .replace(/<\/?[a-z][^>]*>/gi, gap)
+    .replace(/\s+/g, " ")
+    .trim();
+
 /** "a", "a and b", "a, b and c". */
 export const listed = (xs: readonly (string | number)[]) =>
   xs.length < 2 ? String(xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
@@ -35,4 +42,5 @@ export const yours = (s: string) =>
     .replace(/\bby the customer\b/g, "by you")
     .replace(/\bcustomer-written\b/g, "of your")
     .replace(/\banalyse\b/g, "analyze")
-    .replace(/\banalogues\b/g, "analogs");
+    .replace(/\banalogues\b/g, "analogs")
+    .replace(/\bspecialised\b/g, "specialized");

@@ -2,7 +2,7 @@
 
 import { useAction, useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { Copy, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -11,8 +11,9 @@ import { tryName } from "../../domain/pilot";
 import { formatDay } from "../_lib/format";
 import { hexagon } from "../_lib/hex";
 import { Section } from "./kit";
+import { PrivateLink } from "./PrivateLink";
 import { useTask } from "./studio";
-import { Badge, Notice } from "./ui";
+import { Badge } from "./ui";
 import { useWorkspace } from "./Workspace";
 
 type Said = FunctionReturnType<typeof api.feedback.forOrg>;
@@ -108,8 +109,6 @@ export function Feedback({
   const answers = aboutThisTry(said.answers, card);
   const earlier = said.answers.filter((a) => !answers.includes(a));
   const { yes, total, liked, mayShare } = readFeedback(answers);
-  const url = link ? `${window.location.origin}/feedback/${link.token}` : "";
-  const onlyHere = link !== null && /^(localhost$|127\.)/.test(window.location.hostname);
   const onNote = canEdit
     ? (ask: string) =>
         void run("note", () => note({ workspaceId, organizationId, ask }), "Added to field notes")
@@ -128,46 +127,37 @@ export function Feedback({
               run("off", () => turnOff({ workspaceId, id: link.id }), "The page is closed")
             }
           >
-            Close their page
+            Close their feedback page
           </button>
         ) : null
       }
     >
       {feedback}
       {link ? (
-        <div className="said-link">
-          <label className="field">
-            <span>Their private page</span>
-            <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
-          </label>
-          <div className="row">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => run("copy", () => navigator.clipboard.writeText(url), "Link copied")}
+        <PrivateLink
+          label="Their feedback page"
+          path={`/feedback/${link.token}`}
+          ours={
+            <a
+              className="btn"
+              href={`/feedback/${link.token}`}
+              target="_blank"
+              rel="noreferrer noopener"
             >
-              <Copy size={15} aria-hidden /> Copy link
-            </button>
-            <a className="btn" href={url} target="_blank" rel="noreferrer">
               <ExternalLink size={15} aria-hidden /> Open it
             </a>
-          </div>
-          <p className="sub">
-            They mark the answers there and say what they think, without an account. Anyone with the
-            link can open it, so send it only to them. It closes {formatDay(link.closesAt)}.
-          </p>
-          {onlyHere ? (
-            <Notice compact tone="warning" title="This link works only on this computer">
-              Put the app online before you send it.
-            </Notice>
-          ) : null}
-        </div>
+          }
+          scan="Scan it to open their feedback page on a phone."
+        >
+          They mark the answers there and say what they think, without an account. Anyone with the
+          link can open it, so send it only to them. It closes {formatDay(link.closesAt)}.
+        </PrivateLink>
       ) : (
         <div className="row said-start">
           <p>
             {card?.tries
-              ? "Give them a private page. They mark the answers there and say what they think, without an account."
-              : "Once the first try starts, give them a private page to mark the answers and say what they think."}
+              ? "Give them a private feedback page. They mark the answers there and say what they think, without an account."
+              : "Once the first try starts, give them a private feedback page to mark the answers and say what they think."}
           </p>
           {canEdit ? (
             <button
@@ -176,7 +166,7 @@ export function Feedback({
               disabled={busy !== null || !card?.tries}
               onClick={() => run("open", () => open({ workspaceId, organizationId }))}
             >
-              {busy === "open" ? "Making it…" : "Make their page"}
+              {busy === "open" ? "Making it…" : "Make their feedback page"}
             </button>
           ) : null}
         </div>

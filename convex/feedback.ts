@@ -1,20 +1,19 @@
 import { v } from "convex/values";
 import { MAX_ANSWERS, OPEN_DAYS, readAnswer } from "../domain/feedback";
 import { readScorecard } from "../domain/pilot";
+import { DAY_MS } from "../domain/plans";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { action, internalMutation, mutation, type QueryCtx, query } from "./_generated/server";
 import { assertOwned, audit, requireMember } from "./lib/auth";
 import { fail } from "./lib/errors";
+import { CUSTOMER, newToken } from "./lib/links";
 import { cardsOf, markQuestion } from "./lib/pilots";
 import { answerFields, miss } from "./lib/validators";
 
 const editors = ["admin", "analyst"] as const;
 const orgArgs = { workspaceId: v.id("workspaces"), organizationId: v.id("organizations") };
 const pageArgs = { token: v.string(), card: v.id("scorecards"), tries: v.number() };
-/** Who the audit log names for anything done on the private page. */
-const CUSTOMER = "customer:link";
-const DAY_MS = 86_400_000;
 const SHOWN = 100;
 
 /** Only the newest link can be open. */
@@ -47,11 +46,7 @@ export const forOrg = query({
 export const open = action({
   args: orgArgs,
   handler: async (ctx, args): Promise<null> => {
-    const bytes = crypto.getRandomValues(new Uint8Array(24));
-    const token = btoa(String.fromCharCode(...bytes))
-      .replaceAll("+", "-")
-      .replaceAll("/", "_");
-    return ctx.runMutation(internal.feedback.create, { ...args, token });
+    return ctx.runMutation(internal.feedback.create, { ...args, token: newToken() });
   },
 });
 

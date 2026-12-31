@@ -16,9 +16,10 @@ import {
 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { api } from "../../convex/_generated/api";
+import { modelName, RESEARCH_MODEL } from "../../domain/budget";
 import { AGENTS } from "../../domain/explain";
 import { human } from "../../domain/stages";
-import { formatTimestamp } from "../_lib/format";
+import { formatTimestamp, formatUsd } from "../_lib/format";
 import { StatusBadge, useTask } from "./studio";
 import { Notice } from "./ui";
 import { useWorkspace } from "./Workspace";
@@ -54,6 +55,8 @@ export function RunView({ run }: { run: RunData }) {
     change("Fit", run.fitBefore, run.fitAfter),
     change("Coverage", run.coverageBefore, run.coverageAfter, "%"),
   ].filter(Boolean);
+  const ai = run.mode === "model";
+  const model = modelName(run.agents.find((a) => a.model)?.model ?? RESEARCH_MODEL);
   return (
     <div className="run-view">
       {feedback}
@@ -63,7 +66,9 @@ export function RunView({ run }: { run: RunData }) {
           {done} of {run.agents.length} agents finished
         </span>
         <span className="muted">
-          {run.mode === "model" ? "Claude with source checks" : "Rules only, no AI model"}
+          {ai
+            ? `${model}, checked by code · ${formatUsd(run.costMicros)}`
+            : "Rules only, no AI model"}
         </span>
         {run.status === "running" ? (
           <button
@@ -113,7 +118,7 @@ export function RunView({ run }: { run: RunData }) {
         </Notice>
       ) : null}
       {run.warnings.length ? (
-        <Notice tone="warning" title="Some sources were unavailable">
+        <Notice tone="warning" title="Some parts were unavailable">
           <ul>
             {run.warnings.map((w) => (
               <li key={w}>{w}</li>
@@ -122,56 +127,71 @@ export function RunView({ run }: { run: RunData }) {
         </Notice>
       ) : null}
       <ol className="agents">
-        {run.agents.map((a, i) => (
-          <li key={a._id} data-status={a.status}>
-            <details open={a.status === "running" || a.status === "failed"}>
-              <summary>
-                <span className="agent-name" data-hue={a.agent}>
-                  {i + 1}. {human(a.agent)}
-                </span>
-                <StatusBadge status={a.status} />
-                <span className="agent-result">
-                  <strong>{AGENTS.find((x) => x.key === a.agent)?.job}</strong>
-                  {a.error || a.result ? <span className="sub">{a.error ?? a.result}</span> : null}
-                </span>
-              </summary>
-              <div className="agent-body">
-                {a.steps.length ? (
-                  <ol className="steps">
-                    {a.steps.map((s) => (
-                      <li key={`${s.at}-${s.text}`}>
-                        <time className="num" dateTime={new Date(s.at).toISOString()}>
-                          {new Date(s.at).toLocaleTimeString()}
-                        </time>
-                        <span>{s.text}</span>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="muted">No steps recorded yet.</p>
-                )}
-                <dl className="counts inline">
-                  <div>
-                    <dt>Tool calls</dt>
-                    <dd className="num">{a.toolCalls}</dd>
-                  </div>
-                  <div>
-                    <dt>Sources</dt>
-                    <dd className="num">{a.sources}</dd>
-                  </div>
-                  <div>
-                    <dt>Claims kept</dt>
-                    <dd className="num">{a.claimsExtracted}</dd>
-                  </div>
-                  <div>
-                    <dt>Claims rejected</dt>
-                    <dd className="num">{a.claimsRejected}</dd>
-                  </div>
-                </dl>
-              </div>
-            </details>
-          </li>
-        ))}
+        {run.agents.map((a, i) => {
+          const about = AGENTS.find((x) => x.key === a.agent);
+          return (
+            <li key={a._id} data-status={a.status}>
+              <details open={a.status === "running" || a.status === "failed"}>
+                <summary>
+                  <span className="agent-name" data-hue={a.agent}>
+                    {i + 1}. {human(a.agent)}
+                  </span>
+                  <StatusBadge status={a.status} />
+                  <span className="agent-result">
+                    <strong>
+                      {about?.job}
+                      {a.model ? <span className="agent-model">{modelName(a.model)}</span> : null}
+                    </strong>
+                    {a.error || a.result ? (
+                      <span className="sub">{a.error ?? a.result}</span>
+                    ) : null}
+                  </span>
+                </summary>
+                <div className="agent-body">
+                  {a.model && about ? <p className="agent-ai">With AI: {about.ai}.</p> : null}
+                  {a.steps.length ? (
+                    <ol className="steps">
+                      {a.steps.map((s) => (
+                        <li key={`${s.at}-${s.text}`}>
+                          <time className="num" dateTime={new Date(s.at).toISOString()}>
+                            {new Date(s.at).toLocaleTimeString()}
+                          </time>
+                          <span>{s.text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="muted">No steps recorded yet.</p>
+                  )}
+                  <dl className="counts inline">
+                    <div>
+                      <dt>Tool calls</dt>
+                      <dd className="num">{a.toolCalls}</dd>
+                    </div>
+                    <div>
+                      <dt>Sources</dt>
+                      <dd className="num">{a.sources}</dd>
+                    </div>
+                    <div>
+                      <dt>Claims kept</dt>
+                      <dd className="num">{a.claimsExtracted}</dd>
+                    </div>
+                    <div>
+                      <dt>Claims rejected</dt>
+                      <dd className="num">{a.claimsRejected}</dd>
+                    </div>
+                    {ai ? (
+                      <div>
+                        <dt>AI cost</dt>
+                        <dd className="num">{formatUsd(a.costMicros)}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                </div>
+              </details>
+            </li>
+          );
+        })}
       </ol>
       <p className="muted small">Started {formatTimestamp(run.startedAt)}</p>
     </div>

@@ -6,6 +6,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { phoneServer } from "../scripts/phone.mjs";
 
 const root = process.cwd();
 const dir = mkdtempSync(join(tmpdir(), "axon-e2e-"));
@@ -17,7 +18,8 @@ for (const p of ["convex", "domain", "data", "scripts", "package.json", "convex.
 symlinkSync(join(root, "node_modules"), join(dir, "node_modules"), "junction");
 
 // Cloud settings and provider keys must not reach the test backend.
-const { CONVEX_DEPLOY_KEY, CONVEX_DEPLOYMENT, ANTHROPIC_API_KEY, SIXTYFOUR_API_KEY, ...clean } = process.env;
+const { CONVEX_DEPLOY_KEY, CONVEX_DEPLOYMENT, OPENAI_API_KEY, ANTHROPIC_API_KEY, SIXTYFOUR_API_KEY, ...clean } =
+  process.env;
 const env = { ...clean, CONVEX_AGENT_MODE: "anonymous" };
 const setup = spawnSync("node", ["scripts/setup.mjs"], { cwd: dir, env, stdio: "inherit" });
 const children = [];
@@ -57,8 +59,13 @@ else {
     children.push(c);
   };
   start("convex/bin/main.js", ["dev", "--typecheck", "disable"], { cwd: dir, env });
-  start("next/dist/bin/next", ["dev", "-p", process.env.PORT ?? "3137"], {
+  const app = process.env.PORT ?? "3137";
+  start("next/dist/bin/next", ["dev", "-H", "127.0.0.1", "-p", app], {
     cwd: root,
     env: { ...clean, ...local, E2E: "1" },
   });
+  if (process.env.PHONE_PORT)
+    phoneServer({ app: Number(app), backend: local.NEXT_PUBLIC_CONVEX_URL }).listen(
+      Number(process.env.PHONE_PORT),
+    );
 }

@@ -1,24 +1,16 @@
 "use client";
 
-import {
-  Ban,
-  CheckCircle2,
-  CircleAlert,
-  CircleDashed,
-  ExternalLink,
-  Eye,
-  Loader,
-  Star,
-} from "lucide-react";
+import { Ban, CheckCircle2, CircleAlert, CircleDashed, Eye, Loader, Star } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Fragment, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { human } from "../../domain/stages";
 import { LABELS, ORG_TYPES } from "../../domain/taxonomy";
-import { safeHttpUrl } from "../_lib/format";
 import { Toast } from "./kit";
-import { Badge, Notice, Spinner, type Tone } from "./ui";
+import { Badge, External, Notice, Spinner, type Tone } from "./ui";
 import { errorMessage } from "./Workspace";
+
+export { External };
 
 export const label = (k: string): string => LABELS[k] ?? ORG_TYPES[k] ?? human(k);
 
@@ -161,18 +153,6 @@ export function StarButton({
     >
       <Star size={17} aria-hidden />
     </button>
-  );
-}
-
-export function External({ href, children }: { href: string; children: ReactNode }) {
-  const url = safeHttpUrl(href);
-  if (!url) return <span>{children}</span>;
-  return (
-    <a className="ext" href={url} target="_blank" rel="noreferrer noopener">
-      {children}
-      <ExternalLink size={12} aria-hidden />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
   );
 }
 

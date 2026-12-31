@@ -1,5 +1,5 @@
 import { CAPABILITIES } from "./capabilities";
-import { DEMOS, type Demo, type demoToSend, termOf, why } from "./examples";
+import { DEMOS, type Demo, type demoToSend, spot, why } from "./examples";
 import {
   demoLines,
   narrate,
@@ -66,7 +66,6 @@ export interface Film {
   key: string;
   /** Mirror Physics lists the tools but does not describe the workflow, so wording stays conditional. */
   confirm: boolean;
-  score: number;
   sourceCount: number;
   quotes: Quote[];
   /** Null when no public demo shows this work. The video then has no scene for it. */
@@ -89,7 +88,6 @@ export interface FilmSource {
 }
 export interface FilmOpportunity {
   capabilityKey: string;
-  score: number;
   observed: { excerpt: string; sourceKey: string }[];
   value?: ValueInputs | undefined;
 }
@@ -215,14 +213,14 @@ function filmDemo(
   sources: FilmSource[],
 ): FilmDemo {
   if (!match) return { demo, why: null, quote: null };
-  const { title, url, date, names } = match.proof;
+  const { title, url, date, names, words } = match.proof;
   const text = plain(match.proof.quote);
-  const hit = termOf(names)?.exec(text);
+  const hit = spot({ names, ...(words ? { words: plain(words) } : {}) }, text);
   return {
     demo,
     why: why(match, "your"),
     quote: {
-      ...excerptAround(text, hit?.index ?? 0, hit?.[0].length ?? 0, 150),
+      ...excerptAround(text, hit?.at ?? 0, hit?.length ?? 0, 150),
       source: plain(title),
       // Anything that isn't stored was read by the paper check.
       sourceType: sources.find((s) => s.url === url)?.sourceType ?? "publication",
@@ -307,6 +305,8 @@ export function buildFilm(input: {
   company: string;
   opportunity: FilmOpportunity;
   sources: FilmSource[];
+  /** How many sources were read, when only the quoted ones are passed in. */
+  sourceCount?: number;
   demo?: ReturnType<typeof demoToSend>;
 }): Film {
   const { company, opportunity: o, sources } = input;
@@ -325,8 +325,7 @@ export function buildFilm(input: {
     company,
     key: entry.key,
     confirm,
-    score: o.score,
-    sourceCount: sources.length,
+    sourceCount: input.sourceCount ?? sources.length,
     quotes: pickQuotes(o.observed, sources, entry.workflowKeys),
     demo,
     script,

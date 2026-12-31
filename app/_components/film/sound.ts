@@ -92,7 +92,11 @@ export interface Clock {
  * voice. Without sound it is the computer's. Make it inside a click, or browsers keep it silent.
  */
 export function createClock(): Clock {
+  // On an iPhone, sound must start inside the tap, and the silent switch would mute anything but "playback".
+  const phone = (navigator as { audioSession?: { type: string } }).audioSession;
+  if (phone) phone.type = "playback";
   const ctx = new AudioContext({ sampleRate: RATE });
+  void ctx.resume();
   const volume = new GainNode(ctx);
   volume.connect(ctx.destination);
   let source: AudioBufferSourceNode | null = null;

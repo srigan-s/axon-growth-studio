@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: {
     command: "node e2e/server.mjs",
     url: "http://localhost:3137/health",
-    env: { PORT: "3137" },
+    env: { PORT: "3137", PHONE_PORT: "3138" },
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
     gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },

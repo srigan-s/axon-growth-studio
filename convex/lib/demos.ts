@@ -1,12 +1,21 @@
-import { type DemoMatch, isPaper, matchDemos, readSource } from "../../domain/examples";
-import { internal } from "../_generated/api";
+import { Workpool } from "@convex-dev/workpool";
+import { matchesOf } from "../../domain/demoAgent";
+import {
+  type DemoMatch,
+  isPaper,
+  matchDemos,
+  type PublicSource,
+  readSource,
+} from "../../domain/examples";
+import { components, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { fail } from "./errors";
 import { orgSources } from "./evidence";
+import { demoModel } from "./models";
 
-/** A check that hasn't finished by now is closed as failed, so it can't block the next one. */
-const EXPIRY_MS = 5 * 60_000;
+/** Two at a time, because a model on this computer can't keep up with more. The others wait in line. */
+const readers = new Workpool(components.readers, { maxParallelism: 2, logLevel: "WARN" });
 
 export const demoRow = (ctx: QueryCtx, organizationId: Id<"organizations">) =>
   ctx.db
@@ -14,24 +23,40 @@ export const demoRow = (ctx: QueryCtx, organizationId: Id<"organizations">) =>
     .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
     .unique();
 
-/** From the stored sources and from the papers read for this. It never changes a claim or a score. */
+export const demoTrail = (ctx: QueryCtx, organizationId: Id<"organizations">) =>
+  ctx.db
+    .query("demoTrails")
+    .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
+    .unique();
+
+/** Trials are left out: many name a kind of drug only to exclude patients who already had it. */
+export async function storedSources(
+  ctx: QueryCtx,
+  organizationId: Id<"organizations">,
+): Promise<PublicSource[]> {
+  return (await orgSources(ctx, organizationId))
+    .filter((s) => s.sourceType !== "trial")
+    .map((s) => ({
+      title: s.title,
+      url: s.url,
+      date: s.publishedAt,
+      paper: isPaper(s),
+      content: s.content,
+    }));
+}
+
+/**
+ * What the agent picked, or before it has looked, a match on the words in the stored sources and in the
+ * papers read for this. It never changes a claim or a score.
+ */
 export async function demoMatches(
   ctx: QueryCtx,
   organizationId: Id<"organizations">,
 ): Promise<DemoMatch[]> {
   const row = await demoRow(ctx, organizationId);
-  // Trials are left out: many name a kind of drug only to exclude patients who already had it.
-  const stored = (await orgSources(ctx, organizationId)).filter((s) => s.sourceType !== "trial");
+  if (row?.agent) return matchesOf(row.agent.picks);
   return matchDemos([
-    ...stored.map((s) =>
-      readSource({
-        title: s.title,
-        url: s.url,
-        date: s.publishedAt,
-        paper: isPaper(s),
-        content: s.content,
-      }),
-    ),
+    ...(await storedSources(ctx, organizationId)).map(readSource),
     ...(row?.found?.papers ?? []).map((p) => ({
       ...p,
       paper: isPaper({ sourceType: "publication", url: p.url }),
@@ -39,9 +64,11 @@ export async function demoMatches(
   ]);
 }
 
-export async function startDemoCheck(ctx: MutationCtx, org: Doc<"organizations">) {
+export async function startDemoCheck(ctx: MutationCtx, org: Doc<"organizations">, paid: boolean) {
   const { _id: organizationId, workspaceId, openalexId } = org;
-  if (!openalexId) fail("CONFLICT", "There is no paper record for this organization.");
+  // A model can also look through the stored sources. A match on words has already read those.
+  if (!openalexId && !demoModel(paid))
+    fail("CONFLICT", "There is no paper record for this organization.");
   const old = await demoRow(ctx, organizationId);
   if (old?.running) fail("CONFLICT", "Its papers are already being read.");
   const startedAt = Date.now();
@@ -56,10 +83,10 @@ export async function startDemoCheck(ctx: MutationCtx, org: Doc<"organizations">
       ...started,
     }));
   if (old) await ctx.db.patch(id, started);
-  await ctx.scheduler.runAfter(0, internal.demos.read, { id, startedAt, openalexId });
-  await ctx.scheduler.runAfter(EXPIRY_MS, internal.demos.finish, {
-    id,
-    startedAt,
-    error: "Reading its papers took too long and was stopped.",
-  });
+  await readers.enqueueAction(
+    ctx,
+    internal.demoAgent.read,
+    { id, startedAt, openalexId, paid },
+    { onComplete: internal.demos.closed, context: { id, startedAt } },
+  );
 }

@@ -1,6 +1,13 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
-import { type Download, expect, type Page, test } from "@playwright/test";
+import {
+  type Browser,
+  type BrowserContext,
+  type Download,
+  expect,
+  type Page,
+  test,
+} from "@playwright/test";
 
 /**
  * The documented demo, in order, in one empty workspace. Later steps use what earlier ones made,
@@ -11,7 +18,8 @@ test.describe.configure({ mode: "serial" });
 let page: Page;
 let org = "";
 let orgUrl = "";
-let theirUrl = "";
+let pageUrl = "";
+let feedbackUrl = "";
 const problems: string[] = [];
 
 const text = async (d: Download) => readFile((await d.path()) as string, "utf8");
@@ -28,9 +36,8 @@ const watch = (p: Page) => {
   return p;
 };
 
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  // The demo pictures live on Mirror Physics' site, so a plain green one stands in for them here.
+/** The demo pictures live on Mirror Physics' site, so a plain green one stands in for them here. */
+async function pictures(context: BrowserContext) {
   const green =
     "iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAIAAADJUWIXAAAAEElEQVR42mNgmBaFgkjkAwBRVhLBnxGeIwAAAABJRU5ErkJggg==";
   await context.route("https://www.mirrorphysics.com/**", (r) =>
@@ -40,7 +47,20 @@ test.beforeAll(async ({ browser }) => {
       body: Buffer.from(green, "base64"),
     }),
   );
-  page = watch(await context.newPage());
+  return context;
+}
+
+/** Opens a customer's page on a phone, over the Wi-Fi when this computer has one. */
+async function onPhone(browser: Browser, path: string) {
+  const { url } = await (await page.request.get("/api/phone")).json();
+  const phone = { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" } as const;
+  const theirs = watch(await (await pictures(await browser.newContext(phone))).newPage());
+  await theirs.goto(new URL(path, url ?? page.url()).href);
+  return theirs;
+}
+
+test.beforeAll(async ({ browser }) => {
+  page = watch(await (await pictures(await browser.newContext())).newPage());
 });
 
 test.afterAll(async () => {
@@ -323,17 +343,69 @@ test("approval covers exact wording, and an edit reopens review", async () => {
   await expect(draft.getByText("Exported", { exact: true })).toBeVisible();
 });
 
-test("runs the pilot only after they have the video and say yes", async () => {
+test("gives them a page on their phone, where they ask questions and say yes", async ({
+  browser,
+}) => {
   const step = (name: string) => main().getByRole("link", { name });
   await tab("pilot");
   await expect(main().getByText("The pilot starts when they say yes")).toBeVisible();
   await expect(main().locator("#ready")).toHaveCount(0);
   await expect(step("Send the video (now)")).toBeVisible();
-  await button("I sent it").click();
+  await expect(button("I sent it")).toBeVisible();
+  await main().getByRole("link", { name: "Make their page" }).click();
+  const ours = main().locator("#page");
+  await ours.getByRole("button", { name: "Make their page" }).click();
+  await expect(ours.getByText(/This link works/)).toBeVisible();
+  await expect(ours.getByText("Not opened yet")).toBeVisible();
+  pageUrl = (await ours.getByRole("link", { name: "See it first" }).getAttribute("href")) ?? "";
+
+  const customer = await onPhone(browser, pageUrl.replace("?preview", ""));
+  const press = (name: string) => customer.getByRole("button", { name, exact: true }).click();
+  const ask = async (question: string) => {
+    await customer.getByRole("textbox", { name: "Your question" }).fill(question);
+    await press("Send");
+  };
+  await expect(customer.getByRole("heading", { level: 1 })).toHaveText(`Axon for ${org}`);
+  await expect(customer.getByRole("link", { name: /^Open the demo/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/axon\.mirrorphysics\.com\/share\//,
+  );
+  // Our side follows without a reload.
   await expect(step("They say yes (now)")).toBeVisible();
-  await button("They said yes").click();
+
+  await ask("Is it free to try?");
+  await expect(
+    customer.getByText("The first one to two weeks are free.", { exact: false }),
+  ).toBeVisible();
+  await ask("Will you come to our office in March?");
+  await expect(customer.getByText("Waiting for a person")).toBeVisible();
+  await ours.getByLabel("Your answer").fill("Example: yes, in the second week.");
+  await ours.getByRole("button", { name: "Answer on their page" }).click();
+  await expect(customer.getByText("Example: yes, in the second week.")).toBeVisible();
+  expect((await new AxeBuilder({ page: customer }).analyze()).violations).toEqual([]);
+
+  await press("Yes, let's try it");
+  await expect(customer.getByText("Great, let's try it")).toBeVisible();
+  await customer.context().close();
   await expect(step("Pilot (now)")).toBeVisible();
+  await expect(ours.getByRole("heading", { name: "Yes, let's try it" })).toBeVisible();
+  await tab("pilot");
   await expect(main().locator("#ready")).toBeVisible();
+});
+
+test("shows the plan they are on, and what they need to move up", async () => {
+  await tab("pilot");
+  const plan = main().locator("#plan");
+  await plan.getByRole("button", { name: "Start Explore" }).click();
+  await expect(plan.getByText("They are here, day 1 of 14")).toBeVisible();
+  await expect(plan.getByText("0 of 4.", { exact: false })).toBeVisible();
+  await plan.getByLabel("Price for Evaluate").fill("Example: agreed by email");
+  await plan.getByRole("button", { name: "Save" }).click();
+  await expect(plan.getByText("1 of 4.", { exact: false })).toBeVisible();
+  await page.goto("/overview");
+  const customers = main().locator("#customers");
+  await expect(customers.getByRole("link", { name: org })).toBeVisible();
+  await expect(customers.getByText("Axon passed their questions")).toBeVisible();
 });
 
 test("ticks off what a pilot needs before it starts", async () => {
@@ -381,14 +453,12 @@ test("takes their marks and their feedback on a page that needs no account", asy
 }) => {
   await tab("pilot");
   const said = main().locator("#feedback");
-  await said.getByRole("button", { name: "Make their page" }).click();
-  theirUrl = await said.getByLabel("Their private page").inputValue();
-  await expect(said.getByText("This link works only on this computer")).toBeVisible();
+  await said.getByRole("button", { name: "Make their feedback page" }).click();
+  await expect(said.getByText(/This link works/)).toBeVisible();
+  feedbackUrl = (await said.getByRole("link", { name: "Open it" }).getAttribute("href")) ?? "";
 
-  const phone = { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" } as const;
-  const customer = watch(await (await browser.newContext(phone)).newPage());
+  const customer = await onPhone(browser, feedbackUrl);
   const press = (name: string) => customer.getByRole("button", { name, exact: true }).click();
-  await customer.goto(theirUrl);
   await expect(customer.getByRole("heading", { level: 1 })).toHaveText(`Axon pilot at ${org}`);
   await expect(customer.getByText("Example question 4?")).toBeVisible();
   expect((await new AxeBuilder({ page: customer }).analyze()).violations).toEqual([]);
@@ -405,6 +475,8 @@ test("takes their marks and their feedback on a page that needs no account", asy
   await customer.context().close();
 
   await expect(said.getByText("1 of 1 would keep using it")).toBeVisible();
+  // Passing and wanting to keep it tick themselves off. Their security team is still to come.
+  await expect(main().locator("#plan").getByText("3 of 4.", { exact: false })).toBeVisible();
   await expect(said.getByText("keep the result out of it")).toBeVisible();
   await said.getByRole("button", { name: "Add to field notes" }).click();
   await expect(page.getByText("Added to field notes", { exact: true })).toBeVisible();
@@ -491,7 +563,8 @@ test("every page passes axe and fits a phone", async () => {
     "/organizations?view=hiring",
     ...["data", "budget", "accuracy", "log", "members"].map((t) => `/settings?tab=${t}`),
     ...tabs.map((t) => `${orgUrl}?tab=${t}`),
-    theirUrl,
+    pageUrl,
+    feedbackUrl,
   ];
   const failures: string[] = [];
   for (const url of urls) {

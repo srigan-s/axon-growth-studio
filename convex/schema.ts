@@ -4,7 +4,10 @@ import {
   agentName,
   answerFields,
   capabilityFields,
+  demoAgent,
   demoPapers,
+  demoSearch,
+  demoStep,
   dimensionResult,
   extractedClaim,
   match,
@@ -13,6 +16,8 @@ import {
   opportunityFields,
   orgIdentity,
   outreachKind,
+  pageAnswer,
+  planStep,
   question,
   rawContact,
   rawSource,
@@ -25,6 +30,7 @@ import {
   valueInputs,
   warmthPerson,
   warmthSignal,
+  written,
 } from "./lib/validators";
 
 const owned = { workspaceId: v.id("workspaces") };
@@ -75,6 +81,8 @@ export default defineSchema({
     rankingScore: num,
     matchCount: v.number(),
     sourceCount: v.number(),
+    /** Who they are in plain words, written by a model from public records. */
+    about: v.optional(written),
     // Working state
     shortlisted: v.boolean(),
     stage,
@@ -119,6 +127,8 @@ export default defineSchema({
     rankingScore: num,
     at: v.number(),
     checkedAt: v.number(),
+    /** What the score means, in plain words. It is written after the score and never changes it. */
+    note: v.optional(written),
   }).index("by_org_version", ["organizationId", "version"]),
 
   strategies: defineTable({
@@ -228,6 +238,8 @@ export default defineSchema({
     // Hand-over data for later agents in the same run.
     contacts: v.array(rawContact),
     claims: v.array(extractedClaim),
+    /** The model's answer, unchecked, and the evidence it was given. */
+    ai: v.optional(v.object({ about: v.string(), text })),
   })
     .index("by_run", ["runId", "order"])
     .index("by_workspace", ["workspaceId"]),
@@ -238,6 +250,10 @@ export default defineSchema({
     review: v.union(v.literal("hypothesis"), v.literal("accepted"), v.literal("dismissed")),
     /** Absent until a person replaces the example numbers. */
     value: v.optional(valueInputs),
+    /** The first of `validate`, when a model wrote them from this evidence. */
+    written: v.optional(
+      v.object({ about: v.string(), model: v.string(), questions: v.array(v.string()) }),
+    ),
     updatedAt: v.number(),
   })
     .index("by_org", ["organizationId"])
@@ -281,6 +297,8 @@ export default defineSchema({
       v.literal("exported"),
     ),
     origin: v.union(v.literal("rules"), v.literal("model"), v.literal("edited")),
+    /** The rules' version of a message that a model rewrote. */
+    basis: v.optional(text),
     contentHash: v.string(),
     reviewNote: text,
     createdBy: v.string(),
@@ -380,7 +398,10 @@ export default defineSchema({
     found: v.union(teamMap, v.null()),
   }).index("by_org", ["organizationId"]),
 
-  /** Papers read to find a public Axon demo that fits. `found` is kept the same way. */
+  /**
+   * Papers read to find a public Axon demo that fits. `found` is what they say, for a match on words, and
+   * `agent` is what an AI agent picked. Both keep the last good answer.
+   */
   demoChecks: defineTable({
     ...forOrg,
     running: v.boolean(),
@@ -388,7 +409,12 @@ export default defineSchema({
     readAt: num,
     error: text,
     found: v.union(demoPapers, v.null()),
+    agent: v.optional(demoAgent),
   }).index("by_org", ["organizationId"]),
+  /** What the agent has done so far. Kept apart while it works, because each step is a write. */
+  demoTrails: defineTable({ ...forOrg, ...demoSearch, steps: v.array(demoStep) }).index("by_org", [
+    "organizationId",
+  ]),
 
   /** What a pilot can't begin without. A row means it is in place, and says who or what. */
   readiness: defineTable({
@@ -436,6 +462,76 @@ export default defineSchema({
   })
     .index("by_org", ["organizationId"])
     .index("by_link", ["linkId"]),
+
+  /** The page a company opens from its message: its video, its demo, three buttons and the helper. */
+  companyPages: defineTable({
+    ...forOrg,
+    token: v.string(),
+    /** The match its video is about. */
+    capabilityKey: v.string(),
+    open: v.boolean(),
+    closesAt: v.number(),
+    actor: v.string(),
+    at: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_org", ["organizationId"]),
+
+  /** One browser that opened a page, and what it answered. */
+  pageVisits: defineTable({
+    ...forOrg,
+    pageId: v.id("companyPages"),
+    /** A random value their browser keeps. We don't know who it is. */
+    who: v.string(),
+    firstAt: v.number(),
+    lastAt: v.number(),
+    answer: v.union(pageAnswer, v.null()),
+    /** The day they said to ask again, as YYYY-MM-DD. */
+    again: text,
+    note: text,
+    answeredAt: num,
+    sharedAt: num,
+  })
+    .index("by_page", ["pageId", "who"])
+    .index("by_org", ["organizationId"]),
+
+  /** What was asked on a page and what the helper said, kept as it was said. */
+  pageQuestions: defineTable({
+    ...forOrg,
+    pageId: v.id("companyPages"),
+    who: v.string(),
+    text: v.string(),
+    keys: v.array(v.string()),
+    said: v.array(
+      v.object({
+        text: v.string(),
+        from: v.union(v.object({ label: v.string(), url: v.string() }), v.null()),
+      }),
+    ),
+    next: v.array(v.string()),
+    /** "waiting" means a person has to answer. */
+    status: v.union(v.literal("answered"), v.literal("waiting")),
+    reply: text,
+    repliedAt: num,
+    at: v.number(),
+  })
+    .index("by_page", ["pageId", "who"])
+    .index("by_org", ["organizationId"])
+    .index("by_workspace_status", ["workspaceId", "status"]),
+
+  /** When a customer began each step on Mirror's pricing page, and the price we were quoted for it. */
+  planSteps: defineTable({
+    ...forOrg,
+    step: planStep,
+    /** Null while only its price is known. */
+    startedAt: num,
+    price: text,
+    actor: v.string(),
+    /** When the start was recorded, which can be later than the day it began. */
+    at: v.number(),
+  })
+    .index("by_org", ["organizationId", "step"])
+    .index("by_workspace", ["workspaceId"]),
 
   /** Field notes: one thing one customer asked for. */
   asks: defineTable({

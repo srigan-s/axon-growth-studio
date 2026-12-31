@@ -2,7 +2,7 @@
 
 | Source | Used for | Access |
 |---|---|---|
-| [OpenAlex](https://openalex.org) | Organization identity, ROR ID, location, publications, topic counts, who publishes together and what their papers name | Free. Without a key, limited by a daily allowance per IP address |
+| [OpenAlex](https://openalex.org) | Organization identity, ROR ID, location, publications, most common topics, topic counts, who publishes together and what their papers name | Free. Without a key, limited by a daily allowance per IP address |
 | [Europe PMC](https://europepmc.org) | Papers whose authors name the organization as their affiliation | Free |
 | [NIH RePORTER](https://reporter.nih.gov) | Grants | Free. The app sends at most one request a second |
 | [ClinicalTrials.gov](https://clinicaltrials.gov) | Trials sponsored by the organization | Free |
@@ -11,9 +11,14 @@
 | [Sixtyfour](https://docs.sixtyfour.ai) | Warm leads: hiring, funding, new leaders, tool spending and relevant people | Paid, optional. 1 credit an organization. Without a key, labelled sample data |
 | [mirrorphysics.com](https://mirrorphysics.com) | The Axon capability catalog | Read by hand on 2026-12-25. Each entry has a URL |
 | Mirror Physics' [use case examples](https://www.mirrorphysics.com/use-case-examples) and home page | The public Axon demos suggested to each organization and shown in its video | Each one opened and read by hand on 2026-12-30. The pictures load from that site. The only copy is the one inside a video someone downloads |
+| Mirror Physics' home, company, [security](https://www.mirrorphysics.com/security), integrations, [pricing](https://www.mirrorphysics.com/pricing) and use case pages | The helper's answers and the three plan steps on a customer's page | Read by hand on 2026-12-30. Each answer links to its page, and the steps are in `domain/plans.ts` |
 | [Mirror Physics' blog](https://mirrorphysics.substack.com) and pricing page | Published Axon test results quoted in the demo video | Read by hand on 2026-12-28. Each quote has its post, date and limit in `domain/published.ts` |
 
 Everything except Sixtyfour is free, and Sixtyfour is used only if you set a key.
+
+## What goes to OpenAI
+
+Nothing, unless `OPENAI_API_KEY` is set. Then a research run sends public text only: up to 12 papers, grants or trials for each agent that reads, website pages, the registry record, the score with its reasons and the draft message. It asks OpenAI not to store the answers. Contacts, notes and what customers type are never sent.
 
 ## Warm leads
 
@@ -27,18 +32,28 @@ Warmth is stored apart from sources, claims and contacts. It never reaches scori
 
 `domain/examples.ts` lists 20 Axon sessions that Mirror Physics shares publicly, with what each one is about, the work it shows and the tools it ran. Two others on its site are left out: one no longer opens, and one covers another topic than its title.
 
-A demo is picked by fixed rules from the words in an organization's papers and grants:
+**Check their papers** gets an organization's papers from the last five years in OpenAlex: all of them if there are up to 1,000, otherwise the newest 200 plus the newest 200 on each of two lists of topics. Live research does the same if the last check is over a week old. Data sets count too, because OpenAlex lists them as publications.
+
+**With an AI model**, [an agent](AGENT_ARCHITECTURE.md#the-agent-that-picks-a-demo) searches those papers and the sources stored here, apart from trials, and opens up to 24 of them. For each demo it picks, the title, link, date and exact words of the paper are kept. So are its searches and the papers it opened, to show how it got there.
+
+**Without one**, or until it has looked, a demo is picked by fixed rules from the words in papers and grants:
 
 - A demo on GPCRs comes first if even one source names them. Next is the kind of drug that most of their sources name: antibodies, peptides, nucleic acid drugs or small molecules.
 - One paper that names an antibody, peptide or nucleic acid drug isn't enough, unless it also names the work the demo shows. Small molecules alone are never enough, because nearly everyone works on them.
 - A demo that shows their work on something else is called a general example.
 - Trials don't count. Many name a kind of drug only to exclude patients who already had it. Headings and menu items don't count either, and the same words on several pages count once.
 - The sentence shown comes from a source with the subject in its title if there is one, because a mention in the text can be a passing one.
-- OpenAlex lists data sets as publications. They count, but the app calls them public sources, not papers.
+- Of the papers it checks, only those that name GPCRs or design work, such as docking or property prediction, count. One that only names a kind of drug is usually about patients.
 
-**Check their papers** reads an organization's papers from the last five years in OpenAlex: all of them if there are up to 1,000, otherwise the newest 200 plus the newest 200 on each of two lists of topics. Only papers that name GPCRs or design work, such as docking or property prediction, count: one that only names a kind of drug is usually about patients. Live research does the same if the last check is over a week old. Only the title, link, date and matching sentence of each paper are kept. Suggestions are stored apart from claims and never change a fit score.
+With only the stored sources, the rules give 188 of the 190 organizations a suggestion.
 
-With only the stored sources, 188 of the 190 organizations get a suggestion.
+Either way, suggestions are stored apart from claims and never change a fit score.
+
+## What customers leave behind
+
+A customer's page keeps when it was opened, the answer, the questions and a random value that tells one browser from another. It asks for no name or email address and stores no network address. Someone can still type a name into a question, so treat what people write there as private.
+
+All of it stays apart from sources and claims, and never changes a fit score.
 
 ## Open jobs
 

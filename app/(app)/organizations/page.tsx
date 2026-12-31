@@ -127,12 +127,7 @@ export default function OrganizationsPage() {
                     "research",
                     async () => {
                       for (const o of todo)
-                        await start({
-                          workspaceId,
-                          organizationId: o._id,
-                          fresh: true,
-                          mode: "rules",
-                        });
+                        await start({ workspaceId, organizationId: o._id, fresh: true });
                     },
                     `Research started for ${todo.length}`,
                   )

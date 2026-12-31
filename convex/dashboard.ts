@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { allOrgs } from "./ingest";
 import { requireMember } from "./lib/auth";
+import { CUSTOMER } from "./lib/links";
 
 export const overview = query({
   args: { workspaceId: v.id("workspaces") },
@@ -38,6 +39,12 @@ export const overview = query({
         q.eq("workspaceId", workspaceId).eq("status", "open"),
       )
       .take(100);
+    const waiting = await ctx.db
+      .query("pageQuestions")
+      .withIndex("by_workspace_status", (q) =>
+        q.eq("workspaceId", workspaceId).eq("status", "waiting"),
+      )
+      .take(100);
     const today = new Date().toISOString().slice(0, 10);
     const brief = (o: (typeof orgs)[number]) => ({
       id: o._id,
@@ -71,6 +78,12 @@ export const overview = query({
         .slice(0, 8)
         .map(brief),
       duplicates: duplicates.length,
+      /** Organizations with a question that only a person can answer, longest wait first. */
+      waiting: [...new Set(waiting.map((q) => q.organizationId))].flatMap((id) => {
+        const org = orgs.find((o) => o._id === id);
+        const n = waiting.filter((q) => q.organizationId === id).length;
+        return org ? [{ id, name: org.name, questions: n }] : [];
+      }),
       due: orgs
         .filter((o) => o.followUpDate && o.followUpDate <= today)
         .sort((a, b) => (a.followUpDate ?? "").localeCompare(b.followUpDate ?? ""))
@@ -100,9 +113,11 @@ export const activity = query({
       target: orgs.get(e.resource) ?? null,
       actor: e.actor.startsWith("system:")
         ? "System"
-        : e.actor === identity.tokenIdentifier
-          ? "You"
-          : "Team member",
+        : e.actor === CUSTOMER
+          ? "The customer"
+          : e.actor === identity.tokenIdentifier
+            ? "You"
+            : "Team member",
     }));
   },
 });

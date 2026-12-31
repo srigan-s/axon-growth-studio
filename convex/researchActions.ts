@@ -1,5 +1,7 @@
 import { v } from "convex/values";
-import { dedupeSources, sourceKey } from "../domain/profile";
+import { companyFacts, parseAbout, parseAiClaims, readableByAi, readingAsk } from "../domain/ai";
+import { RESEARCH_MODEL_NAME } from "../domain/budget";
+import { dedupeSources } from "../domain/profile";
 import { createHttp } from "../domain/sources/http";
 import { countTopicWorks, getInstitutions, getWorks } from "../domain/sources/openalex";
 import { getEuropePmc, getNihGrants, getTrials } from "../domain/sources/registries";
@@ -8,6 +10,7 @@ import { getWebsite } from "../domain/sources/website";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { WORKS_FROM } from "./lib/evidence";
+import { askModel } from "./lib/openai";
 
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 240);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -24,7 +27,7 @@ export const gather = internalAction({
   handler: async (ctx, { runId, agent }): Promise<null> => {
     const job = await ctx.runMutation(internal.research.beginAgent, { runId, agent });
     if (!job) return null;
-    const { agentRunId, org, fresh, mode, extracted } = job;
+    const { agentRunId, org, fresh, mode, asked } = job;
     const log = (text: string) => ctx.runMutation(internal.research.log, { agentRunId, text });
     try {
       const http = createHttp();
@@ -37,6 +40,7 @@ export const gather = internalAction({
         city?: string | null;
         country?: string | null;
       } = {};
+      let topics: { name: string; works: number }[] = [];
       const read = async (label: string, run: () => Promise<AdapterResult>) => {
         await log(`Reading ${label}`);
         try {
@@ -62,6 +66,7 @@ export const gather = internalAction({
               if (record.worksCount !== null) identity.worksCount = record.worksCount;
               identity.city = record.city;
               identity.country = record.country;
+              topics = record.topics;
             }
             await log(
               `${plural(identity.topicWorks, "computational drug discovery work")} since ${WORKS_FROM.slice(0, 4)}`,
@@ -93,34 +98,100 @@ export const gather = internalAction({
         toolCalls: http.stats.calls,
       });
       let modelText = "";
-      if (agent === "scientific" && mode === "model" && !extracted) {
-        await log("Asking the model to label passages the keyword rules may have missed");
-        const pool = (await ctx.runQuery(internal.research.modelSources, { runId })).sort(
-          (a, b) =>
-            Number(b.attribution === "lead") - Number(a.attribution === "lead") ||
-            sourceKey(a).localeCompare(sourceKey(b)),
-        );
-        const r = await ctx.runAction(internal.ai.extract, {
-          agentRunId,
-          sources: pool.slice(0, 12),
-        });
-        await ctx.runMutation(internal.research.saveModelClaims, {
-          agentRunId,
-          claims: r.claims,
-          rejected: r.rejected,
-        });
-        if (r.warning) warnings.push(r.warning);
-        else modelText = ` The model proposed ${plural(r.claims.length, "claim")} for checking.`;
+      const useAi = mode === "model" && !asked;
+      const docs = useAi
+        ? readableByAi(await ctx.runQuery(internal.research.modelSources, { runId, agent }))
+        : [];
+      const facts =
+        useAi && agent === "organization" && (topics.length || docs.length)
+          ? companyFacts({ ...org, ...identity, topics })
+          : null;
+      if (docs.length || facts) {
+        const jobs = [
+          ...(facts ? ["describing them in plain words"] : []),
+          ...(docs.length
+            ? [`reading ${plural(docs.length, "record")} for work the word search missed`]
+            : []),
+        ];
+        await log(`${RESEARCH_MODEL_NAME} is ${jobs.join(" and ")}`);
+        const ask = readingAsk(org.name, docs, facts);
+        const reply = await askModel(ctx, agentRunId, ask);
+        const about = facts ? parseAbout(reply.text, ask.prompt) : null;
+        const found = docs.length ? parseAiClaims(reply.text, docs) : null;
+        if (about || found)
+          await ctx.runMutation(internal.research.saveReading, {
+            agentRunId,
+            ...(found ?? { claims: [], rejected: 0 }),
+            about,
+          });
+        if (about) modelText += " The AI described them in plain words.";
+        if (found)
+          modelText += found.claims.length
+            ? ` The AI proposed ${plural(found.claims.length, "more claim")} for checking.`
+            : " The AI found nothing the word search missed.";
+        if (reply.warning) warnings.push(reply.warning);
+        else if (docs.length && !found)
+          warnings.push("The AI gave no usable reply, so rules were used instead");
+        else if (facts && !about)
+          await log("The AI's description did not pass the checks, so it was not used");
       }
       await ctx.runMutation(internal.research.endAgent, {
         agentRunId,
         warnings,
-        result: `${fresh ? `${stored.added} new and ${stored.updated} refreshed public records` : `${stored.total} stored public records used`}.${modelText}`,
+        result: `${
+          !fresh
+            ? `${stored.total} stored public records used`
+            : stored.added || stored.updated
+              ? `${stored.added} new and ${stored.updated} refreshed public records`
+              : "No new public records"
+        }.${modelText}`,
       });
     } catch (e) {
       await ctx.runMutation(internal.research.recordError, { agentRunId, error: messageOf(e) });
       throw e;
     }
+    return null;
+  },
+});
+
+const THINKING = {
+  verification: "is taking a second look at every claim the AI proposed",
+  fit: "is putting the score into plain words",
+  architect: "is writing questions about their own work",
+  outreach: "is writing the message",
+};
+
+/**
+ * Asks the model on behalf of an agent that decides. The answer is only stored: the agent checks it and
+ * decides in its own step, with or without one.
+ */
+export const think = internalAction({
+  args: {
+    runId: v.id("researchRuns"),
+    agent: v.union(
+      v.literal("verification"),
+      v.literal("fit"),
+      v.literal("architect"),
+      v.literal("outreach"),
+    ),
+  },
+  handler: async (ctx, { runId, agent }): Promise<null> => {
+    const job = await ctx.runMutation(internal.research.beginAgent, { runId, agent });
+    if (job?.mode !== "model" || job.asked) return null;
+    const { agentRunId } = job;
+    const question = await ctx.runQuery(internal.research.preview, { runId, agent });
+    if (!question) return null;
+    await ctx.runMutation(internal.research.log, {
+      agentRunId,
+      text: `${RESEARCH_MODEL_NAME} ${THINKING[agent]}`,
+    });
+    const { text: answer, warning } = await askModel(ctx, agentRunId, question.ask);
+    await ctx.runMutation(internal.research.saveAnswer, {
+      agentRunId,
+      about: question.about,
+      answer,
+      warning,
+    });
     return null;
   },
 });

@@ -342,7 +342,7 @@ export const SCRIPTS: Record<string, WorkflowScript> = {
 };
 
 /** One spoken sentence per published result. A test checks each figure against the quote in `published.ts`. */
-const PROOF_LINES: Partial<Record<PublishedKey, string>> = {
+export const PROOF_LINES: Partial<Record<PublishedKey, string>> = {
   parallel_md:
     "In a test Mirror Physics published, Axon ran 120 simulation setups in parallel, from a few simple prompts.",
   screening:

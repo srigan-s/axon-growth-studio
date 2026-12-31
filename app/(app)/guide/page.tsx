@@ -1,3 +1,4 @@
+import { RESEARCH_MODEL_NAME } from "../../../domain/budget";
 import { AGENTS, METRICS, RUBRICS } from "../../../domain/explain";
 import { DEFAULT_WEIGHTS, DIMENSION_LABELS, DIMENSIONS } from "../../../domain/scoring";
 import { human } from "../../../domain/stages";
@@ -61,8 +62,9 @@ export default function GuidePage() {
       </Section>
       <Section id="agents" title="The seven agents">
         <p className="muted lead">
-          They run in this order, and each uses what the ones before it stored. By default they
-          follow fixed rules with no AI model. AI reading of sources is optional.
+          They run in this order, and each uses what the ones before it stored. With an OpenAI key,
+          each one also asks {RESEARCH_MODEL_NAME} for help, and code checks every answer. Without a
+          key they follow fixed rules.
         </p>
         <ol className="guide-list">
           {AGENTS.map((a, i) => (
@@ -78,6 +80,7 @@ export default function GuidePage() {
                 </p>
                 <p>Reads: {a.reads}.</p>
                 <p>Produces: {a.produces}.</p>
+                <p>With AI: {a.ai}.</p>
               </div>
             </li>
           ))}

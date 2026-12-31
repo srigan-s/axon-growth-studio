@@ -26,9 +26,9 @@ import {
 import { inSentence } from "../../domain/taxonomy";
 import { listed } from "../../domain/text";
 import { formatDay } from "../_lib/format";
-import { hexagon } from "../_lib/hex";
+import { hexagon, TICK } from "../_lib/hex";
 import { Section } from "./kit";
-import { Ask, Cells, TICK, useMarking } from "./Marking";
+import { Ask, Cells, useMarking } from "./Marking";
 import { ResultPage } from "./ResultPage";
 import { useTask } from "./studio";
 import { Notice } from "./ui";

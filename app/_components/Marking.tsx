@@ -19,7 +19,6 @@ export interface Marked {
   target: number | null;
   tries: number;
 }
-export const TICK = "M12 22.5 17.5 28 28 17";
 
 /** Which question is on screen, and when to move to the next one. `save` says whether it worked. */
 export function useMarking(

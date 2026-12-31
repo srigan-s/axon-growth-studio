@@ -12,7 +12,7 @@ import {
   Star,
 } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { human } from "../../../domain/stages";
 import { MetricNote } from "../../_components/explain";
@@ -20,6 +20,7 @@ import { AskedFor, askedTwice } from "../../_components/FieldNotes";
 import { HexMap } from "../../_components/HexMap";
 import { LatestJobs } from "../../_components/Jobs";
 import { Journey, PageHeader, Section } from "../../_components/kit";
+import { planDecisions, WhereTheyAre } from "../../_components/Plan";
 import { Fit, Loading, label, OrgLink, orgHref, useTask } from "../../_components/studio";
 import { EmptyState } from "../../_components/ui";
 import { WarmLeads } from "../../_components/Warmth";
@@ -33,9 +34,19 @@ export default function OverviewPage() {
   const { busy, run, feedback } = useTask();
   const orgs = useQuery(api.organizations.list, { workspaceId });
   const asks = useQuery(api.asks.list, { workspaceId });
+  const customers = useQuery(api.plans.list, { workspaceId });
+  const [now] = useState(() => Date.now());
   if (!d) return <Loading what="overview" />;
   const twice = asks ? askedTwice(asks) : 0;
   const decisions = [
+    ...d.waiting.map((o) => ({
+      key: `asked-${o.id}`,
+      hue: "outreach",
+      count: o.questions as number | null,
+      text: `question${o.questions === 1 ? "" : "s"} from ${o.name} to answer`,
+      href: orgHref(o.id, "outreach#page"),
+    })),
+    ...planDecisions(customers ?? [], now).map((x) => ({ ...x, hue: "value", count: null })),
     {
       key: "drafts",
       hue: "outreach",
@@ -153,6 +164,7 @@ export default function OverviewPage() {
               <p className="muted">Nothing is waiting for you.</p>
             )}
           </Section>
+          {customers?.length ? <WhereTheyAre customers={customers} now={now} /> : null}
           <Section
             title="Everyone we know about"
             id="map"

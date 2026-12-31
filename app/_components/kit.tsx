@@ -2,7 +2,14 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { formatInt } from "../_lib/format";
 
 /** Shared design-system primitives (docs/DESIGN_SYSTEM.md). Route files compose these; they do not restyle them. */
@@ -304,5 +311,22 @@ export function Toast({
     <output className={`toast toast-${tone}`} aria-live="polite">
       {message}
     </output>
+  );
+}
+
+/** Loaded from Mirror Physics' site rather than copied. It gives way to the text when it can't load. */
+export function Picture({ src }: { src: string }) {
+  const [broken, setBroken] = useState(false);
+  return broken ? null : (
+    <span className="demo-picture">
+      {/* biome-ignore lint/performance/noImgElement: resizing it here would mean storing a copy. */}
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setBroken(true)}
+      />
+    </span>
   );
 }

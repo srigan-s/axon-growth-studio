@@ -251,7 +251,6 @@ export default function DiscoveryPage() {
                                         workspaceId,
                                         organizationId: o._id,
                                         fresh: true,
-                                        mode: "rules",
                                       }),
                                     `Research started for ${o.name}`,
                                   )

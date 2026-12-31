@@ -6,6 +6,9 @@ export function hexagon(cx: number, cy: number, radius: number) {
   }).join(" ");
 }
 
+/** A tick for a 40 by 44 hexagon. */
+export const TICK = "M12 22.5 17.5 28 28 17";
+
 const RING = [
   [1, 0],
   [0, 1],

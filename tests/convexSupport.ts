@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import workflowTest from "@convex-dev/workflow/test";
+import workpoolTest from "@convex-dev/workpool/test";
 import { convexTest } from "convex-test";
 import { vi } from "vitest";
 import { internal } from "../convex/_generated/api";
@@ -12,10 +13,11 @@ const modules = import.meta.glob("../convex/**/*.ts");
 export const ISSUER = "https://issuer.test";
 export const tokenOf = (subject: string) => `${ISSUER}|${subject}`;
 
-/** In-memory Convex with the real schema and functions, the Workflow component and enforced limits. */
+/** In-memory Convex with the real schema and functions, its components and enforced limits. */
 export function newTest() {
   const t = convexTest({ schema, modules, transactionLimits: true });
   workflowTest.register(t, "workflow");
+  workpoolTest.register(t, "readers");
   return t;
 }
 export type T = ReturnType<typeof newTest>;
@@ -95,8 +97,10 @@ export async function ingest(
   }));
 }
 
-export function stubFetch(handler: (url: string) => Response | Promise<Response>) {
-  const mock = vi.fn(async (input: unknown) => handler(String(input)));
+export function stubFetch(
+  handler: (url: string, init?: RequestInit) => Response | Promise<Response>,
+) {
+  const mock = vi.fn(async (input: unknown, init?: RequestInit) => handler(String(input), init));
   vi.stubGlobal("fetch", mock);
   return mock;
 }

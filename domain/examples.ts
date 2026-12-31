@@ -355,7 +355,7 @@ export function readSource({ content, ...source }: PublicSource): Reading {
 }
 
 /** One source names both the subject and the work, two sources name one each, only the subject, only the work. */
-const FITS = ["both", "apart", "subject", "work"] as const;
+const FITS = ["agent", "both", "apart", "subject", "work"] as const;
 export type Fit = (typeof FITS)[number];
 
 export interface Proof {
@@ -365,6 +365,8 @@ export interface Proof {
   quote: string;
   /** The subject or the work it names. */
   names: string;
+  /** The exact words that show it. Without them, the first that match `names`. */
+  words?: string;
 }
 export interface DemoMatch {
   key: string;
@@ -377,6 +379,8 @@ export interface DemoMatch {
   papers: boolean;
   /** The work they name, as a workflow key. */
   work: string | null;
+  /** What those papers are about, when an agent read them. */
+  about?: string;
   proof: Proof;
   /** The source that names the work, when it isn't the one above. */
   also: Proof | null;
@@ -419,6 +423,14 @@ const most = (work: string[], sources: Reading[]) =>
   work
     .map((key) => ({ key, of: naming(sources, key) }))
     .reduce((a, b) => (b.of.length > a.of.length ? b : a), { key: "", of: [] as Reading[] });
+
+/** Where the words that made the match are, to point them out. */
+export function spot({ names, words }: Pick<Proof, "names" | "words">, text: string) {
+  const at = words ? text.indexOf(words) : -1;
+  if (words) return at < 0 ? null : { at, length: words.length };
+  const hit = termOf(names)?.exec(text);
+  return hit ? { at: hit.index, length: hit[0].length } : null;
+}
 
 const onGpcr = (m: DemoMatch) => m.fit !== "work" && demoOf(m.key)?.subject === "gpcr";
 /** A shared kind of target says more than a shared kind of drug. General examples come last. */
@@ -523,11 +535,17 @@ export function demoFor(capabilityKey: string, matches: DemoMatch[]) {
   return demo ? { demo, match: match ?? null } : null;
 }
 
-/** The demo for a message about one tool. It shows that tool, unless only another one is on their GPCR work. */
+/** On a kind of target or drug that says more than which tool is shown. Words alone are only enough for a GPCR. */
+const onTheirs = (m: DemoMatch) =>
+  onGpcr(m) || (m.fit === "agent" && demoOf(m.key)?.subject !== "small_molecule");
+
+/** The demo for a message about one tool. It shows that tool, unless only another one is on their kind of target or drug. */
 export function demoToSend(capabilityKey: string, matches: DemoMatch[]) {
   const shown = demoFor(capabilityKey, matches);
   const match =
-    shown?.match ?? matches.find(onGpcr) ?? (shown ? null : matches.find((m) => m.fit !== "work"));
+    shown?.match ??
+    matches.find(onTheirs) ??
+    (shown ? null : matches.find((m) => m.fit !== "work"));
   const demo = match && demoOf(match.key);
   return demo ? { demo, match } : shown;
 }
@@ -541,12 +559,17 @@ export function demoLine(capabilityKey: string, matches: DemoMatch[]): string | 
   return `There is also a public example of Axon ${work}${on}: ${demo.url}`;
 }
 
+/** That line in a message written earlier, which may be about another demo. */
+export const demoLineIn = (body: string) =>
+  body.match(/^There is also a public example of Axon .+$/m)?.[0] ?? null;
+
 /** Why this demo was picked. `whose` is "your" when the organization itself is reading. */
 export function why(m: DemoMatch, whose = "their"): string {
   const some = (n: number, of: string) => (n === 1 ? `One of ${of} ` : `${n} of ${of} `);
   const mention = (n: number) => (n === 1 ? "mentions" : "mention");
-  const who =
-    some(m.count, `${whose} ${m.papers ? "papers" : "public sources"}`) + mention(m.count);
+  const counted = some(m.count, `${whose} ${m.papers ? "papers" : "public sources"}`);
+  if (m.about) return `${counted}${m.count === 1 ? "is" : "are"} about ${m.about}.`;
+  const who = counted + mention(m.count);
   const subject = SUBJECTS[demoOf(m.key)?.subject ?? "small_molecule"].name;
   const work = m.work ? inSentence(workName(m.work)) : "";
   if (m.fit === "work") return `${who} ${work}. This is a general example of that work.`;

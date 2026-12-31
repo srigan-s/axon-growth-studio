@@ -10,7 +10,7 @@ export const JOURNEY = [
   { key: "research", name: "Research", tab: "evidence" },
   { key: "plan", name: "Plan", tab: "match" },
   { key: "video", name: "Send the video", tab: "outreach#film" },
-  { key: "yes", name: "They say yes", tab: "outreach#film" },
+  { key: "yes", name: "They say yes", tab: "outreach#page" },
   { key: "pilot", name: "Pilot", tab: "pilot" },
   { key: "feedback", name: "Their feedback", tab: "pilot#feedback" },
   { key: "teams", name: "Other teams", tab: "pilot#teams" },

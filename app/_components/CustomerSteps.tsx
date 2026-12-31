@@ -5,13 +5,15 @@ import type { FunctionReturnType } from "convex/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
+import { theirAnswer } from "../../domain/customerPage";
 import { aboutThisTry, readFeedback } from "../../domain/feedback";
 import { filmMatches } from "../../domain/film";
 import { JOURNEY, nothingToSend, readJourney, type StepState } from "../../domain/journey";
 import { readScorecard } from "../../domain/pilot";
+import { isReady, nextStep } from "../../domain/plans";
 import type { Stage } from "../../domain/stages";
-import { hexagon } from "../_lib/hex";
-import { TICK } from "./Marking";
+import { formatDate, formatDay } from "../_lib/format";
+import { hexagon, TICK } from "../_lib/hex";
 import { orgHref, useTask } from "./studio";
 import { useWorkspace } from "./Workspace";
 
@@ -33,9 +35,11 @@ export function CustomerSteps({
   const args = { workspaceId, organizationId: org._id };
   const pilot = useQuery(api.pilots.get, args);
   const said = useQuery(api.feedback.forOrg, args);
+  const theirs = useQuery(api.pages.forOrg, args);
+  const plan = useQuery(api.plans.forOrg, args);
   const setStage = useMutation(api.organizations.setStage);
   const { busy, run, feedback } = useTask();
-  const loading = !pilot || !said;
+  const loading = !pilot || !said || !theirs || !plan;
   const card = pilot?.cards[0];
   const answers = aboutThisTry(said?.answers ?? [], card);
   const planned = opportunities.length > 0 || Boolean(proposal);
@@ -43,7 +47,7 @@ export function CustomerSteps({
     stage: org.stage,
     researched: org.researchStatus === "completed" || planned,
     planned,
-    begun: Boolean(pilot?.ready.length || card),
+    begun: Boolean(pilot?.ready.length || card || plan?.step),
     passed: Boolean(card?.tries && readScorecard(card).passed),
     liked: readFeedback(answers).liked,
   });
@@ -66,6 +70,19 @@ export function CustomerSteps({
     </Link>
   );
 
+  const page = theirs?.page?.open ? theirs.page : null;
+  const later =
+    theirAnswer(theirs?.answers.map((a) => a.answer) ?? []) === "later" &&
+    theirs?.answers.find((a) => a.answer === "later")?.again;
+  const heard = !film
+    ? "You wrote to them. What did they say?"
+    : later
+      ? `They said not now. Ask them again on ${formatDate(later)}.`
+      : !page
+        ? "They have the video. What did they say?"
+        : page.firstAt
+          ? `They opened their page on ${formatDay(page.firstAt)}. Their answer shows up here, or write it down yourself.`
+          : "They haven't opened their page yet. Their answer shows up here, or write it down yourself.";
   const next: Partial<Record<NonNullable<typeof now>, [string, ReactNode?]>> = {
     research:
       org.researchStatus === "running"
@@ -74,9 +91,11 @@ export function CustomerSteps({
     plan: [nothingToSend(org)],
     video: film
       ? [
-          "Send them their video with a short message.",
+          page
+            ? "Send them the link to their page with a short message."
+            : "Make a page with their video and send them the link.",
           <>
-            {go("Open the video", "outreach#film")}
+            {go(page ? "Copy their link" : "Make their page", "outreach#page")}
             {go("See the demo that fits", "match#demo")}
             {record("contacted", "I sent it", "Sent the video")}
           </>,
@@ -88,16 +107,18 @@ export function CustomerSteps({
           record("contacted", "I wrote to them", "Wrote to them"),
         ],
     yes: [
-      film ? "They have the video. What did they say?" : "You wrote to them. What did they say?",
+      heard,
       <>
         {record("pilot_discussion", "They said yes", "They said yes to a pilot", true)}
         {record("lost", "They said no", "They said no to a pilot")}
       </>,
     ],
-    pilot: [
-      "They said yes, so run the pilot with them.",
-      go("Open the pilot", card ? "pilot#scorecard" : "pilot#ready"),
-    ],
+    pilot: plan?.step
+      ? [
+          "They said yes, so run the pilot with them.",
+          go("Open the pilot", card ? "pilot#scorecard" : "pilot#ready"),
+        ]
+      : ["They said yes. Start their free weeks.", go("Start them", "pilot#plan")],
     feedback: answers.length
       ? [
           "It worked, but they aren't sure yet. Fix what they asked for, then ask again.",
@@ -106,7 +127,15 @@ export function CustomerSteps({
       : ["It worked. Ask the people who used it.", go("Ask them", "pilot#feedback")],
     teams: [
       "They want to keep using it. Show how it fits their other teams.",
-      go("See the teams", "pilot#teams"),
+      <>
+        {go("See the teams", "pilot#teams")}
+        {go(
+          plan && isReady(plan.needs)
+            ? `Move them to ${nextStep(plan.step)?.name}`
+            : "See their plan",
+          "pilot#plan",
+        )}
+      </>,
     ],
   };
   const [text, action] = now

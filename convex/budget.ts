@@ -1,11 +1,13 @@
 import { v } from "convex/values";
 import {
   AI_MODEL,
+  type BudgetState,
   canReserve,
   costMicros,
   DEFAULT_BUDGET_MICROS,
   DEFAULT_MODEL_RUNS,
-  EXTRACTION_RESERVE_MICROS,
+  RESEARCH_MODEL,
+  RUN_RESERVE_MICROS,
 } from "../domain/budget";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -36,19 +38,25 @@ export async function budgetRow(
   return (await ctx.db.get(id)) as Doc<"aiBudget">;
 }
 
-/** Counts a model-assisted run against the run limit before any work starts. */
-export async function admitModelRun(ctx: MutationCtx, workspaceId: Id<"workspaces">) {
-  if (!process.env.ANTHROPIC_API_KEY)
-    fail("CONFLICT", "Model-assisted extraction needs ANTHROPIC_API_KEY on the Convex deployment.");
+/** Which limit stops another run with a paid model, or null. */
+export function aiLimit(state: BudgetState): string | null {
+  const ok = canReserve(state, RUN_RESERVE_MICROS, true);
+  if (ok.ok) return null;
+  return ok.reason === "run_limit_reached"
+    ? "The limit on AI runs has been reached"
+    : "The AI budget is used up";
+}
+
+/** Counts a run with a paid model against the run limit before any work starts. */
+export async function admitModelRun(
+  ctx: MutationCtx,
+  workspaceId: Id<"workspaces">,
+  key: "OPENAI_API_KEY" | "ANTHROPIC_API_KEY",
+) {
+  if (!process.env[key]) fail("CONFLICT", `This needs ${key} on the Convex deployment.`);
   const row = await budgetRow(ctx, workspaceId);
-  const ok = canReserve(row, EXTRACTION_RESERVE_MICROS, true);
-  if (!ok.ok)
-    fail(
-      "CONFLICT",
-      ok.reason === "run_limit_reached"
-        ? "The limit on model-assisted runs has been reached."
-        : "The AI budget is used up.",
-    );
+  const limit = aiLimit(row);
+  if (limit) fail("CONFLICT", `${limit}.`);
   await ctx.db.patch(row._id, {
     realRunsStarted: row.realRunsStarted + 1,
     updatedAt: Date.now(),
@@ -56,31 +64,51 @@ export async function admitModelRun(ctx: MutationCtx, workspaceId: Id<"workspace
 }
 
 /** Holds the worst-case cost before the paid call. Null means the budget can't cover it. */
+async function hold(
+  ctx: MutationCtx,
+  workspaceId: Id<"workspaces">,
+  micros: number,
+  model: string,
+  agentRunId?: Id<"agentRuns">,
+): Promise<Id<"aiUsageEvents"> | null> {
+  const row = await budgetRow(ctx, workspaceId);
+  if (!canReserve(row, micros, false).ok) return null;
+  await ctx.db.patch(row._id, {
+    reservedMicros: row.reservedMicros + micros,
+    updatedAt: Date.now(),
+  });
+  const usageId = await ctx.db.insert("aiUsageEvents", {
+    workspaceId,
+    ...(agentRunId ? { agentRunId } : {}),
+    model,
+    status: "reserved",
+    reservedMicros: micros,
+    costMicros: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+    at: Date.now(),
+  });
+  await ctx.scheduler.runAfter(EXPIRY_MS, internal.budget.settle, { usageId, usage: null });
+  return usageId;
+}
+
 export const reserve = internalMutation({
-  args: { agentRunId: v.id("agentRuns") },
-  handler: async (ctx, { agentRunId }): Promise<Id<"aiUsageEvents"> | null> => {
+  args: { agentRunId: v.id("agentRuns"), micros: v.number() },
+  handler: async (ctx, { agentRunId, micros }): Promise<Id<"aiUsageEvents"> | null> => {
     const run = await ctx.db.get(agentRunId);
     if (!run) return null;
-    const row = await budgetRow(ctx, run.workspaceId);
-    if (!canReserve(row, EXTRACTION_RESERVE_MICROS, false).ok) return null;
-    await ctx.db.patch(row._id, {
-      reservedMicros: row.reservedMicros + EXTRACTION_RESERVE_MICROS,
-      updatedAt: Date.now(),
-    });
-    const usageId = await ctx.db.insert("aiUsageEvents", {
-      workspaceId: run.workspaceId,
-      agentRunId,
-      model: AI_MODEL,
-      status: "reserved",
-      reservedMicros: EXTRACTION_RESERVE_MICROS,
-      costMicros: 0,
-      inputTokens: 0,
-      outputTokens: 0,
-      at: Date.now(),
-    });
-    await ctx.scheduler.runAfter(EXPIRY_MS, internal.budget.settle, { usageId, usage: null });
-    return usageId;
+    const id = await hold(ctx, run.workspaceId, micros, RESEARCH_MODEL, agentRunId);
+    // Marked before the call, so an agent that has to start again never pays for a second one.
+    if (id) await ctx.db.patch(agentRunId, { model: RESEARCH_MODEL });
+    return id;
   },
+});
+
+/** For one call that isn't part of a research run. */
+export const reserveCall = internalMutation({
+  args: { workspaceId: v.id("workspaces"), micros: v.number() },
+  handler: (ctx, { workspaceId, micros }): Promise<Id<"aiUsageEvents"> | null> =>
+    hold(ctx, workspaceId, micros, AI_MODEL),
 });
 
 const usageArg = v.object({

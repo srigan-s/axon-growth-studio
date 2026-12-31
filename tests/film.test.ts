@@ -44,7 +44,7 @@ const film = (
 ) =>
   buildFilm({
     company: "Example Bio",
-    opportunity: { capabilityKey, score: 70, observed: [], value },
+    opportunity: { capabilityKey, observed: [], value },
     sources,
     demo,
   });

@@ -42,11 +42,16 @@ The hexagon is the shared shape. Each one stands for real data, never decoration
 | Software bars | Organizations, Hiring view | Teams naming each tool in a job post. Blue is a tool Mirror Physics lists for Axon. Choose one to filter the jobs |
 | Team cells | Pilot tab, Other teams | One cell per person. Blue is your first team, orange cells in it could introduce you, purple is a team to meet next |
 | Ready tiles | Pilot tab, Ready to start | One tile per thing a pilot needs. Green with a tick once someone has said who or what |
-| Score cells | Pilot tab, Pilot scorecard | One cell per question. Green with a tick is right, amber with a cross is wrong, white is still to ask. The bar below marks the target and the first try. The customer sees the same cells on their own page |
+| Score cells | Pilot tab, Pilot scorecard | One cell per question. Green with a tick is right, amber with a cross is wrong, white is still to ask. The bar below marks the target and the first try. The customer sees the same cells on their feedback page |
 | Voices | Pilot tab, Their feedback | One cell per person who answered. Green with a tick would keep using it |
 | Request cells | Overview, What customers ask for | The number of organizations that asked. Green once there are two |
+| Steps of the demo agent | Axon match tab | A magnifier is a search and a page is a paper it opened. A green check is a match that counts, and a gray cross is one it turned down, with the reason. The newest step is on top while it works |
 | Demo video | Outreach tab | One cell per public source, then one cell per hands-on hour. Dark green hours are given back, light green only at best. In between, Mirror Physics' picture of a demo sits beside the sentence that picked it |
 | Agent strip | Research | Seven agents in order, with the status of each |
+| Page tiles | Outreach tab, Their page | One tile each for opened, questions and answer. Green with a tick once they opened it, once every question is answered, and once they said yes |
+| Plan steps | Pilot tab, Their plan, and the customer's page | One cell per step on Mirror Physics' pricing page. Green with a tick is done, blue is now, white is next. The small cells under the current step count its days, or its weeks in the paid test |
+| What they need | Pilot tab, Their plan | One cell per thing to have before the next step. A tick is yes, a cross is not yet, a question mark is not known |
+| Where each customer is | Overview | One column per step, with everyone who said yes and what they still need |
 
 Every visual has the same facts in text nearby: the table, the score list or the agent list. Map cells are links, reached with one Tab stop and the arrow keys.
 
@@ -73,11 +78,14 @@ Every visual has the same facts in text nearby: the table, the score list or the
 | `app/_components/HexMap.tsx`, `HexScore.tsx` | The two hexagon visuals; geometry is in `app/_lib/hex.ts` |
 | `app/_components/Jobs.tsx` | The Hiring view, the open jobs of one organization and the list on Overview |
 | `app/_components/CustomerSteps.tsx` | Where one customer is and what to do next |
-| `app/_components/Feedback.tsx`, `Marking.tsx` | What the customer said, and the marking cells shared with their own page in `app/feedback/` |
+| `app/_components/Feedback.tsx`, `Marking.tsx` | What the customer said, and the marking cells shared with their feedback page in `app/feedback/` |
 | `app/_components/Teams.tsx` | Their other teams, how Axon fits each one and who could introduce you |
 | `app/_components/Ready.tsx`, `Scorecard.tsx`, `ResultPage.tsx` | What a pilot needs before it starts, whether it worked, and the page to show the next team |
 | `app/_components/FieldNotes.tsx` | What one organization asked for, and the list of every request on Overview |
-| `app/_components/FilmPlayer.tsx`, `film/` | The demo video: player and download, then the drawing, the demo's picture, sound and file writing |
+| `app/_components/FilmPlayer.tsx`, `film/` | The demo video: choosing and downloading it, then the player (shared with the customer's page), the drawing, the demo's picture, sound and file writing |
+| `app/_components/TheirPage.tsx`, `PrivateLink.tsx`, `LinkBox.tsx` | The customer's page from our side, and a private link with its phone code (shared with Feedback) |
+| `app/_components/Plan.tsx`, `PlanSteps.tsx` | Their plan and the board on Overview, and the steps the customer sees too |
+| `app/_components/CustomerShell.tsx`, `app/for/`, `app/feedback/` | The two pages a customer opens, with no account and no menu. Nothing there may import from the signed-in app |
 | `app/_components/ui.tsx` | `Badge`, `Notice`, `EmptyState`, `Spinner` |
 | `app/_components/studio.tsx` | `Fit`, `StatusBadge`, `OrgLink`, `External`, `Select`, `Segments`, and the `useTask` and `useUrlState` hooks |
 

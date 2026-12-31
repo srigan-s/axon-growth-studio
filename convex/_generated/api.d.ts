@@ -8,11 +8,11 @@
  * @module
  */
 
-import type * as ai from "../ai.js";
 import type * as asks from "../asks.js";
 import type * as bootstrap from "../bootstrap.js";
 import type * as budget from "../budget.js";
 import type * as dashboard from "../dashboard.js";
+import type * as demoAgent from "../demoAgent.js";
 import type * as demos from "../demos.js";
 import type * as feedback from "../feedback.js";
 import type * as ingest from "../ingest.js";
@@ -21,10 +21,16 @@ import type * as jobReader from "../jobReader.js";
 import type * as jobs from "../jobs.js";
 import type * as leads from "../leads.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_claude from "../lib/claude.js";
 import type * as lib_demos from "../lib/demos.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_evidence from "../lib/evidence.js";
+import type * as lib_links from "../lib/links.js";
+import type * as lib_models from "../lib/models.js";
+import type * as lib_openai from "../lib/openai.js";
+import type * as lib_pages from "../lib/pages.js";
 import type * as lib_pilots from "../lib/pilots.js";
+import type * as lib_plans from "../lib/plans.js";
 import type * as lib_snapshotTypes from "../lib/snapshotTypes.js";
 import type * as lib_solutions from "../lib/solutions.js";
 import type * as lib_stages from "../lib/stages.js";
@@ -32,7 +38,9 @@ import type * as lib_validators from "../lib/validators.js";
 import type * as memberships from "../memberships.js";
 import type * as organizations from "../organizations.js";
 import type * as outreach from "../outreach.js";
+import type * as pages from "../pages.js";
 import type * as pilots from "../pilots.js";
+import type * as plans from "../plans.js";
 import type * as research from "../research.js";
 import type * as researchActions from "../researchActions.js";
 import type * as researchWorkflow from "../researchWorkflow.js";
@@ -47,11 +55,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  ai: typeof ai;
   asks: typeof asks;
   bootstrap: typeof bootstrap;
   budget: typeof budget;
   dashboard: typeof dashboard;
+  demoAgent: typeof demoAgent;
   demos: typeof demos;
   feedback: typeof feedback;
   ingest: typeof ingest;
@@ -60,10 +68,16 @@ declare const fullApi: ApiFromModules<{
   jobs: typeof jobs;
   leads: typeof leads;
   "lib/auth": typeof lib_auth;
+  "lib/claude": typeof lib_claude;
   "lib/demos": typeof lib_demos;
   "lib/errors": typeof lib_errors;
   "lib/evidence": typeof lib_evidence;
+  "lib/links": typeof lib_links;
+  "lib/models": typeof lib_models;
+  "lib/openai": typeof lib_openai;
+  "lib/pages": typeof lib_pages;
   "lib/pilots": typeof lib_pilots;
+  "lib/plans": typeof lib_plans;
   "lib/snapshotTypes": typeof lib_snapshotTypes;
   "lib/solutions": typeof lib_solutions;
   "lib/stages": typeof lib_stages;
@@ -71,7 +85,9 @@ declare const fullApi: ApiFromModules<{
   memberships: typeof memberships;
   organizations: typeof organizations;
   outreach: typeof outreach;
+  pages: typeof pages;
   pilots: typeof pilots;
+  plans: typeof plans;
   research: typeof research;
   researchActions: typeof researchActions;
   researchWorkflow: typeof researchWorkflow;
@@ -108,4 +124,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   workflow: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"workflow">;
+  readers: import("@convex-dev/workpool/_generated/component.js").ComponentApi<"readers">;
 };

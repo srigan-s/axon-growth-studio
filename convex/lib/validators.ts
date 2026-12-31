@@ -10,6 +10,8 @@ const nullable = <T extends ReturnType<typeof v.string> | ReturnType<typeof v.nu
   v.union(x, v.null());
 export const text = nullable(v.string());
 export const num = nullable(v.number());
+/** A short text a model wrote, and which one. */
+export const written = v.object({ text: v.string(), model: v.string() });
 
 export const provider = v.union(
   v.literal("openalex"),
@@ -254,6 +256,40 @@ export const demoPapers = v.object({
   ),
 });
 
+/** One thing the demo agent did, in the shape of `Step` in domain/demoAgent.ts. */
+export const demoStep = v.union(
+  v.object({ kind: v.literal("search"), query: v.string(), found: v.number() }),
+  v.object({ kind: v.literal("read"), title: v.string(), url: v.string() }),
+  v.object({
+    kind: v.literal("check"),
+    question: v.string(),
+    url: v.string(),
+    words: v.string(),
+    no: v.union(v.literal("other"), v.literal("mention"), v.null()),
+  }),
+);
+/** Which model looks, where it runs, and how many papers and pages it can search. */
+export const demoSearch = { model: v.string(), local: v.boolean(), papers: v.number() };
+export const demoAgent = v.object({
+  ...demoSearch,
+  at: v.number(),
+  read: v.number(),
+  picks: v.array(
+    v.object({
+      demo: v.string(),
+      question: v.string(),
+      title: v.string(),
+      url: v.string(),
+      date: text,
+      paper: v.boolean(),
+      quote: v.string(),
+      words: v.string(),
+      count: v.number(),
+    }),
+  ),
+  steps: v.array(demoStep),
+});
+
 export const readyItem = v.union(
   v.literal("data"),
   v.literal("access"),
@@ -324,3 +360,10 @@ export const orgIdentity = {
   worksCount: num,
   topicWorks: num,
 };
+
+export const pageAnswer = v.union(v.literal("yes"), v.literal("later"), v.literal("no"));
+export const planStep = v.union(
+  v.literal("explore"),
+  v.literal("evaluate"),
+  v.literal("enterprise"),
+);

@@ -1,4 +1,6 @@
 import type { WithoutSystemFields } from "convex/server";
+import { compareValues, type Value } from "convex/values";
+import { fitFacts, fromAi } from "../../domain/ai";
 import { CAPABILITIES } from "../../domain/capabilities";
 import type { ExtractedClaim } from "../../domain/extraction";
 import { buildProfile, PIPELINE_VERSION, type Profile, sourceKey } from "../../domain/profile";
@@ -12,6 +14,8 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
 export const WORKS_FROM = "2021-01-01";
 export const MAX_SOURCES = 90;
 const today = () => new Date().toISOString().slice(0, 10);
+/** Compares values, not text: the database returns the fields of an object in its own order. */
+export const same = (a: unknown, b: unknown) => compareValues(a as Value, b as Value) === 0;
 
 /** Total research output. It says how much an organization publishes, not how many people it employs. */
 export const sizeBand = (worksCount: number | null): string | null =>
@@ -63,13 +67,19 @@ export async function otherPapers(ctx: QueryCtx, organizationId: Id<"organizatio
     .query("demoChecks")
     .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
     .unique();
-  return [...(teams?.found?.teams ?? []), ...(demos?.found?.papers ?? [])].map((p) => p.url);
+  return [
+    ...(teams?.found?.teams ?? []),
+    ...(demos?.found?.papers ?? []),
+    ...(demos?.agent?.picks ?? []),
+  ].map((p) => p.url);
 }
 
 export async function profileOf(
   ctx: QueryCtx,
   org: Doc<"organizations">,
   extra: ExtractedClaim[] = [],
+  /** Claims a model proposed earlier that it now turns down. */
+  refused: ReadonlySet<string> = new Set(),
 ): Promise<Profile> {
   const sources = await orgSources(ctx, org._id);
   // Model-found claims are kept between runs, but always re-checked against the source as stored now.
@@ -78,7 +88,7 @@ export async function profileOf(
       .query("claims")
       .withIndex("by_org", (q) => q.eq("organizationId", org._id))
       .take(2000)
-  ).filter((c) => c.extractor.startsWith("claude"));
+  ).filter((c) => fromAi(c.extractor) && !refused.has(c.ref));
   return buildProfile({
     name: org.name,
     topicWorks: org.topicWorks,
@@ -154,12 +164,16 @@ export const latestAssessment = (ctx: QueryCtx, organizationId: Id<"organization
     .order("desc")
     .first();
 
-/** Same evidence and same algorithm means the same assessment, so nothing new is written. */
+export const factsOf = (org: Doc<"organizations">, p: Profile) =>
+  fitFacts(org.name, combine(p.dimensions, DEFAULT_WEIGHTS, org.disposition), p.dimensions);
+
+/** Same evidence and same algorithm means the same assessment, so nothing new is written but the note. */
 export async function writeAssessment(
   ctx: MutationCtx,
   org: Doc<"organizations">,
   p: Profile,
   trigger: string,
+  note: Doc<"assessments">["note"] | null = null,
 ) {
   const now = Date.now();
   const last = await latestAssessment(ctx, org._id);
@@ -169,8 +183,8 @@ export async function writeAssessment(
     last.inputHash === p.inputHash &&
     last.pipelineVersion === PIPELINE_VERSION &&
     last.rankingScore === fit.rankingScore &&
-    JSON.stringify(last.matches) === JSON.stringify(p.matches);
-  if (unchanged) await ctx.db.patch(last._id, { checkedAt: now });
+    same(last.matches, p.matches);
+  if (unchanged) await ctx.db.patch(last._id, { checkedAt: now, ...(note ? { note } : {}) });
   else
     await ctx.db.insert("assessments", {
       workspaceId: org.workspaceId,
@@ -182,6 +196,7 @@ export async function writeAssessment(
       dimensions: p.dimensions,
       matches: p.matches,
       ...fit,
+      ...(note ? { note } : {}),
       at: now,
       checkedAt: now,
     });

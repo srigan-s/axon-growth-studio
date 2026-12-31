@@ -228,6 +228,9 @@
   .progress-indeterminate > span {
     animation: indeterminate 1.4s var(--ease-out) infinite;
   }
+  .demo-looking .demo-trail > li {
+    animation: fade-in var(--dur-base) var(--ease-out);
+  }
 }
 
 /* Spinner and indeterminate bar (static shapes when motion is reduced; the text states the status). */

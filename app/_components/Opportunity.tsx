@@ -3,6 +3,7 @@
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../convex/_generated/api";
+import { modelName } from "../../domain/budget";
 import { CAPABILITIES } from "../../domain/capabilities";
 import type { DemoMatch } from "../../domain/examples";
 import { estimateValue, exampleInputs, hoursText } from "../../domain/value";
@@ -108,6 +109,13 @@ export function Opportunity({
                 <li key={x}>{x}</li>
               ))}
             </ul>
+            {o.written ? (
+              <p className="muted small">
+                {modelName(o.written.model)} wrote the first{" "}
+                {o.written.questions.length === 1 ? "one" : o.written.questions.length} from their
+                own work.
+              </p>
+            ) : null}
           </section>
         </div>
         <div className="row">

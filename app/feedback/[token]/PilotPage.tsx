@@ -1,24 +1,20 @@
 "use client";
 
-import { ConvexProvider, ConvexReactClient, useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { ConvexError } from "convex/values";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { CHANGE_LENGTH, HELPED_LENGTH, USE, type Use } from "../../../domain/feedback";
 import { readScorecard, tryName } from "../../../domain/pilot";
+import { CustomerShell, Foot, NotOpen, Opening, problemOf } from "../../_components/CustomerShell";
 import { Section } from "../../_components/kit";
 import { Ask, Cells, useMarking } from "../../_components/Marking";
-import { Notice, Spinner } from "../../_components/ui";
+import { Notice } from "../../_components/ui";
 import { hexagon } from "../../_lib/hex";
+import { whoAmI } from "../../_lib/visitor";
 
 type Pilot = NonNullable<FunctionReturnType<typeof api.feedback.read>>;
 type Sent = { use: Use; helped: string; change: string; share: boolean };
-
-const problemOf = (e: unknown) =>
-  e instanceof ConvexError && typeof (e.data as { message?: unknown })?.message === "string"
-    ? (e.data as { message: string }).message
-    : "That didn't save. Check your connection and try again.";
 
 /** Kept in this browser, so opening the page again shows what was sent and lets them change it. */
 function remembered(key: string): Sent | null {
@@ -26,18 +22,6 @@ function remembered(key: string): Sent | null {
     return JSON.parse(localStorage.getItem(key) ?? "null") as Sent | null;
   } catch {
     return null;
-  }
-}
-function whoAmI() {
-  const KEY = "axon-pilot-who";
-  try {
-    const known = localStorage.getItem(KEY);
-    if (known) return known;
-    const made = crypto.randomUUID();
-    localStorage.setItem(KEY, made);
-    return made;
-  } catch {
-    return crypto.randomUUID();
   }
 }
 
@@ -227,41 +211,17 @@ function Open({ token, pilot }: { token: string; pilot: Pilot }) {
 
 function Loaded({ token }: { token: string }) {
   const pilot = useQuery(api.feedback.read, { token });
-  if (pilot === undefined)
-    return (
-      <div className="told-wait">
-        <Spinner /> Opening your page…
-      </div>
-    );
-  if (!pilot)
-    return (
-      <>
-        <h1>This page isn't open</h1>
-        <p className="told-lead">
-          The link may be old, or the page was closed. Ask whoever sent it to you for a new one.
-        </p>
-      </>
-    );
+  if (pilot === undefined) return <Opening />;
+  if (!pilot) return <NotOpen />;
   return <Open token={token} pilot={pilot} />;
 }
 
 /** What a scientist on the pilot sees. No account, no menu, and nothing about how we score companies. */
 export function PilotPage({ token }: { token: string }) {
-  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
-  const client = useMemo(() => (url ? new ConvexReactClient(url) : null), [url]);
   return (
-    <main className="told-page">
-      {client ? (
-        <ConvexProvider client={client}>
-          <Loaded token={token} />
-        </ConvexProvider>
-      ) : (
-        <Notice tone="error" title="This page can't reach its server right now" />
-      )}
-      <footer className="muted small">
-        Only people with this link can open it. Made with an independent demonstration, not a Mirror
-        Physics product.
-      </footer>
-    </main>
+    <CustomerShell>
+      <Loaded token={token} />
+      <Foot />
+    </CustomerShell>
   );
 }

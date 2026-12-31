@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { RESEARCH_MODEL_NAME } from "../../../domain/budget";
 import { PageHeader, Section } from "../../_components/kit";
 import { RunView } from "../../_components/RunView";
 import { Loading, OrgLink, StatusBadge, useTask, useUrlState } from "../../_components/studio";
@@ -23,8 +24,9 @@ export default function ResearchPage() {
   const { get, set } = useUrlState();
   const [org, setOrg] = useState("");
   const [fresh, setFresh] = useState(true);
-  const [model, setModel] = useState(false);
+  const [wanted, setWanted] = useState(true);
   if (!runs || !orgs || !settings) return <Loading what="research" />;
+  const canUseAi = settings.modelAvailable && !settings.aiLimit;
   const choices = [...orgs]
     .filter((o) => o.researchStatus !== "running")
     .sort((a, b) => Number(b.shortlisted) - Number(a.shortlisted) || a.name.localeCompare(b.name));
@@ -50,7 +52,7 @@ export default function ResearchPage() {
               workspaceId,
               organizationId: org as Id<"organizations">,
               fresh,
-              mode: model ? "model" : "rules",
+              mode: wanted && canUseAi ? "model" : "rules",
             });
             set({ run: id });
           });
@@ -80,11 +82,12 @@ export default function ResearchPage() {
         <label className="check">
           <input
             type="checkbox"
-            checked={model}
-            disabled={!settings.modelAvailable}
-            onChange={(e) => setModel(e.target.checked)}
+            checked={wanted && canUseAi}
+            disabled={!canUseAi}
+            onChange={(e) => setWanted(e.target.checked)}
           />{" "}
-          Add AI reading{settings.modelAvailable ? "" : " (no API key set)"}
+          Use AI ({RESEARCH_MODEL_NAME}
+          {canUseAi ? "" : settings.modelAvailable ? ", limit reached" : ", no API key set"})
         </label>
         <button type="submit" className="btn btn-primary" disabled={busy !== null || !org}>
           <FlaskConical size={15} aria-hidden /> {busy ? "Starting…" : "Start research"}
@@ -122,7 +125,8 @@ export default function ResearchPage() {
         </div>
       ) : (
         <EmptyState title="No research yet">
-          Choose an organization above. A run usually takes under ten seconds without AI reading.
+          Choose an organization above. A run usually takes a minute with AI, or under ten seconds
+          without it.
         </EmptyState>
       )}
     </>

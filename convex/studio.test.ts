@@ -28,6 +28,7 @@ vi.mock("../domain/sources/registries", async (load) => {
 beforeEach(() => {
   vi.useFakeTimers();
   broken.on = false;
+  vi.stubEnv("OPENAI_API_KEY", "");
   stubFetch(() => new Response("unavailable", { status: 404 }));
 });
 afterEach(() => {
@@ -394,9 +395,237 @@ describe("proposal versions", () => {
   });
 });
 
+/** Work the word search can't see: it says "conformers" in other words. */
+const SHAPES = "We also looked at the shapes each ligand can take.";
+const withShapes = [
+  paper(1, { content: `${paper(1).content} ${SHAPES}` }),
+  paper(2),
+  paper(3, { provider: "website", sourceType: "website", attribution: "owner", content: SHAPES }),
+  paper(4, { provider: "nih_reporter", sourceType: "grant", content: SHAPES }),
+];
+const ABOUT = "Fixture Bio is a small company that designs medicines on a computer.";
+const NOTE = "Their papers show the work well. Their budget is unknown, so ask about that first.";
+const QUESTION = "Who decides which of the shapes each ligand can take you look at next?";
+const LINE = "It looks at the shapes each ligand can take, which is why I am writing.";
+
+const lines = (prompt: string) =>
+  prompt.split("\n").flatMap((l) => (l.startsWith("{") ? [JSON.parse(l)] : []));
+const reading = (about: string) => (prompt: string) => ({
+  about,
+  claims: lines(prompt).flatMap((r) =>
+    r.text?.includes(SHAPES)
+      ? { source_id: r.source_id, claim_type: "workflow", claim_key: "conformers", excerpt: SHAPES }
+      : [],
+  ),
+});
+
+/** Answers as OpenAI would. Every call costs $0.003. `web` answers for the other sites, which are down otherwise. */
+function fakeOpenAi(
+  change: Record<string, (prompt: string) => unknown> = {},
+  web: (url: string) => unknown = () => null,
+) {
+  vi.stubEnv("OPENAI_API_KEY", "test");
+  const answers: Record<string, (prompt: string) => unknown> = {
+    claims: reading(ABOUT),
+    second_look: (prompt) => ({
+      verdicts: lines(prompt).map(({ id, kind }) => ({
+        id,
+        verdict: kind === "website" ? "passing_mention" : "supported",
+      })),
+    }),
+    fit_note: () => ({ note: NOTE }),
+    questions: () => ({ questions: [QUESTION] }),
+    message: (prompt) => {
+      const [, subject, body] =
+        /^Draft subject\n(.*)\n\nDraft message\n([\s\S]*)\n\nQuotes from/.exec(prompt) ?? [];
+      return { subject, body: body?.replace("\n\n", `\n\n${LINE} `) };
+    },
+    ...change,
+  };
+  const asked: string[] = [];
+  stubFetch((url, init) => {
+    if (!url.startsWith("https://api.openai.com/")) {
+      const page = web(url);
+      return page ? Response.json(page) : new Response("unavailable", { status: 404 });
+    }
+    const { input, text } = JSON.parse(String(init?.body));
+    asked.push(text.format.name);
+    const answer = JSON.stringify(answers[text.format.name]?.(input[1].content));
+    return Response.json({
+      status: "completed",
+      output: [{ content: [{ type: "output_text", text: answer }] }],
+      usage: { input_tokens: 1_000, output_tokens: 100 },
+    });
+  });
+  return asked;
+}
+const EACH_ONCE = ["claims", "claims", "claims", "fit_note", "message", "questions", "second_look"];
+
+describe("research with AI", () => {
+  async function withAi(fresh = false, sources = withShapes) {
+    const s = await studio(sources);
+    const args = { workspaceId: s.workspaceId, organizationId: s.organizationId };
+    const again = async (mode?: "rules") => {
+      const runId = await s.ana.mutation(api.research.start, {
+        ...args,
+        fresh,
+        ...(mode ? { mode } : {}),
+      });
+      await settle(s.t, finished(s.t, runId));
+      return runOf(s.t, runId);
+    };
+    return {
+      ...s,
+      args,
+      again,
+      run: await again(),
+      get: () => s.ana.query(api.organizations.get, args),
+    };
+  }
+
+  it("asks each agent once, and uses only what the checks let through", async () => {
+    const asked = fakeOpenAi();
+    const s = await withAi();
+    expect(s.run).toMatchObject({ status: "completed", mode: "model", costMicros: 7 * 3_000 });
+    expect(asked.toSorted()).toEqual(EACH_ONCE);
+    expect(s.run.agents.map((a) => a.costMicros)).toEqual(Array(7).fill(3_000));
+    const d = await s.get();
+    const kind = new Map(d.sources.map((x) => [x.key, x.sourceType]));
+    const added = d.claims.filter((c) => c.claimKey === "conformers");
+    // The second look refused the one from the website, so it was never stored.
+    expect(added.map((c) => kind.get(c.sourceId)).toSorted()).toEqual(["grant", "publication"]);
+    expect(d.org.about?.text).toBe(ABOUT);
+    expect(d.assessment?.note?.text).toBe(NOTE);
+    expect(d.opportunities[0]?.validate[0]).toBe(QUESTION);
+    expect(d.drafts[0]).toMatchObject({ origin: "model", status: "pending_review" });
+    expect(d.drafts[0]?.body).toContain(LINE);
+  });
+
+  it("says who they are from the public registry when their website can't be read", async () => {
+    let given = "";
+    const asked = fakeOpenAi(
+      {
+        claims: (prompt) => {
+          if (prompt.startsWith("Facts")) given = prompt;
+          return reading(ABOUT)(prompt);
+        },
+      },
+      (url) =>
+        url.startsWith("https://api.openalex.org/institutions")
+          ? {
+              results: [
+                {
+                  id: "https://openalex.org/I1",
+                  display_name: "Fixture Bio",
+                  topics: [{ display_name: "Kinase inhibitors", count: 12 }],
+                },
+              ],
+            }
+          : url.startsWith("https://api.openalex.org/") && { meta: { count: 3 }, results: [] },
+    );
+    const s = await withAi(
+      true,
+      withShapes.filter((x) => x.sourceType !== "website"),
+    );
+    expect(asked.toSorted()).toEqual(EACH_ONCE);
+    expect(given).toContain("Kinase inhibitors");
+    expect(given).not.toContain("Records");
+    expect((await s.get()).org.about?.text).toBe(ABOUT);
+  });
+
+  it("keeps the AI's work through a run with rules only", async () => {
+    fakeOpenAi();
+    const s = await withAi();
+    const before = await s.get();
+    expect(await s.again("rules")).toMatchObject({ status: "completed", costMicros: 0 });
+    const after = await s.get();
+    expect(after.org.observedFit).toBe(before.org.observedFit);
+    expect(after.claims).toHaveLength(before.claims.length);
+    expect(after.org.about?.text).toBe(ABOUT);
+    expect(after.assessment?.note?.text).toBe(NOTE);
+    expect(after.drafts[0]?.body).toBe(before.drafts[0]?.body);
+    // Nothing changed, so there is no new score and no new brief.
+    expect(after.history).toHaveLength(before.history.length);
+    expect(after.proposalVersions).toHaveLength(before.proposalVersions.length);
+  });
+
+  it("drops a claim it once confirmed only after a clear no", async () => {
+    fakeOpenAi();
+    const s = await withAi();
+    const left = async () =>
+      (await s.get()).claims.filter((c) => c.claimKey === "conformers").length;
+    fakeOpenAi({ second_look: () => "Sorry" });
+    await s.again();
+    expect(await left()).toBe(2);
+    fakeOpenAi({
+      second_look: () => ({ verdicts: [1, 2, 3].map((id) => ({ id, verdict: "someone_else" })) }),
+    });
+    await s.again();
+    expect(await left()).toBe(0);
+  });
+
+  it("drops wording that breaks the checks and goes on with its rules", async () => {
+    fakeOpenAi({
+      claims: reading("They ran 480 trials last year, more than any other company."),
+      second_look: () => "Sorry",
+      fit_note: () => ({ note: "They would save 480 hours a year, so they are sure to buy it." }),
+      questions: () => ({ questions: ["Tell me about your biggest problem."] }),
+      message: () => ({ subject: "Hello", body: "Axon is guaranteed to work for you." }),
+    });
+    const s = await withAi();
+    expect(s.run.status).toBe("completed");
+    const d = await s.get();
+    expect(d.claims.filter((c) => c.claimKey === "conformers")).toEqual([]);
+    expect(d.org.about ?? null).toBeNull();
+    expect(d.assessment?.note ?? null).toBeNull();
+    expect(d.opportunities[0]?.written ?? null).toBeNull();
+    expect(d.drafts[0]?.origin).toBe("rules");
+    expect(
+      s.run.agents
+        .at(-1)
+        ?.steps.map((x) => x.text)
+        .join(),
+    ).toContain("did not pass the checks, so it was not used");
+  });
+
+  it("says so and goes on with its rules when OpenAI refuses, at no cost", async () => {
+    fakeOpenAi();
+    stubFetch(() => new Response("no", { status: 401 }));
+    const s = await withAi();
+    expect(s.run).toMatchObject({ status: "completed", costMicros: 0 });
+    expect(s.run.warnings.join()).toContain("(401), so rules were used instead");
+    expect((await s.get()).drafts[0]?.origin).toBe("rules");
+  });
+
+  it("never pays an agent's question twice, even when the agent starts again", async () => {
+    const asked = fakeOpenAi();
+    broken.on = true;
+    const s = await withAi(true);
+    expect(s.run.status).toBe("failed");
+    broken.on = false;
+    await s.ana.mutation(api.research.retry, { workspaceId: s.workspaceId, runId: s.run._id });
+    await settle(s.t, finished(s.t, s.run._id));
+    expect((await runOf(s.t, s.run._id)).status).toBe("completed");
+    expect(asked.toSorted()).toEqual(EACH_ONCE);
+  });
+
+  it("goes back to rules, and says why, once the limit on AI runs is reached", async () => {
+    const asked = fakeOpenAi();
+    const s = await withAi();
+    asked.length = 0;
+    await s.t.run(async (ctx) => {
+      const b = await ctx.db.query("aiBudget").first();
+      if (b) await ctx.db.patch(b._id, { realRunsLimit: 1 });
+    });
+    const run = await s.again();
+    expect(run).toMatchObject({ status: "completed", mode: "rules" });
+    expect(run.warnings.join()).toContain("limit on AI runs has been reached");
+    expect(asked).toEqual([]);
+  });
+});
+
 describe("AI budget", () => {
   it("refuses model mode without a key", async () => {
-    vi.stubEnv("ANTHROPIC_API_KEY", "");
     const s = await studio();
     await expect(
       s.ana.mutation(api.research.start, {
@@ -405,17 +634,18 @@ describe("AI budget", () => {
         fresh: false,
         mode: "model",
       }),
-    ).rejects.toThrow("ANTHROPIC_API_KEY");
+    ).rejects.toThrow("OPENAI_API_KEY");
   });
 
   it("holds the worst case, charges it once when the outcome is unknown, and stops at the limit", async () => {
     const s = await researched();
     const agentRunId = (await runOf(s.t, s.runId)).agents[1]?._id as Id<"agentRuns">;
-    const usageId = await s.t.mutation(internal.budget.reserve, { agentRunId });
+    const hold = { agentRunId, micros: 1_000 };
+    const usageId = await s.t.mutation(internal.budget.reserve, hold);
     if (!usageId) throw new Error("no hold");
     const row = () => s.t.run((ctx) => ctx.db.query("aiBudget").first());
     const held = (await row())?.reservedMicros ?? 0;
-    expect(held).toBeGreaterThan(0);
+    expect(held).toBe(hold.micros);
     await s.t.mutation(internal.budget.settle, { usageId, usage: null });
     await s.t.mutation(internal.budget.settle, { usageId, usage: null });
     expect(await row()).toMatchObject({ reservedMicros: 0, spentMicros: held });
@@ -423,6 +653,6 @@ describe("AI budget", () => {
       const b = await ctx.db.query("aiBudget").first();
       if (b) await ctx.db.patch(b._id, { limitMicros: held });
     });
-    expect(await s.t.mutation(internal.budget.reserve, { agentRunId })).toBeNull();
+    expect(await s.t.mutation(internal.budget.reserve, hold)).toBeNull();
   });
 });
